@@ -17,12 +17,12 @@ A website like Reddit where people can sign up, create communities, post, vote, 
 
 | Name | Student ID | GitHub Username |
 |------|------------|-----------------|
-| Mohamed Sami Moussa Shahin | 24P0090  |  |
-| Abdelrahman Amro Hussein Mansour | 24P0350 | |
-| Omar Ramy Mohamed Ahmed Salama | 24P0252 |  |
-| Ahmed Baher Amir Mahmoud El Damhougy | 24P0274 | |
+| Mohamed Sami Moussa Shahin | 24P0090  |mohamedsami2005-dev |
+| Abdelrahman Amro Hussein Mansour | 24P0350 |Abdelrahman0350 |
+| Omar Ramy Mohamed Ahmed Salama | 24P0252 |omarramy997  |
+| Ahmed Baher Amir Mahmoud El Damhougy | 24P0274 |Ahmedbaher905-png|
 | Aly Ahmed Mohamed Elsayed Eltallawy | 24P0279 | Aly-Tallawy |
-| Jana Hisham Waheed Aly Mogahed | 24P0297 | |
+| Jana Hisham Waheed Aly Mogahed | 24P0297 |jana-hisham |
 
 
 Who builds what is listed in [docs/contributions.md](docs/contributions.md).
@@ -31,39 +31,74 @@ Who builds what is listed in [docs/contributions.md](docs/contributions.md).
 
 - GitHub: https://github.com/Aly-Tallawy/reddit-clone
 
-## Feature checklist
+## Feature Checklist
 
-Tick a box when the feature works on `main`.
+Check a feature only when it has been implemented, tested, and merged into `main`.
 
-- [ ] Sign up, log in, log out 
-- [ ] Profile page 
-- [ ] Create a community 
-- [ ] Join and leave a community 
-- [ ] Community page with its posts 
-- [ ] Sorting (new or top) and endless scrolling 
-- [ ] Create a post 
-- [ ] Home feed 
-- [ ] Search 
-- [ ] Up and down voting 
-- [ ] AI summary of a post 
-- [ ] Comments 
-- [ ] Replies to replies 
-- [ ] Edit and delete your own posts and comments 
-- [ ] Moderator removes posts and comments 
+### Authentication & Users
+- [ ] User registration, login, and logout
+- [ ] View and edit user profiles
 
-## Folders
+### Communities
+- [ ] Create communities
+- [ ] Join and leave communities
+- [ ] View community pages and their posts
+- [ ] Community moderation (remove posts and comments)
 
-```
-client/              the website (React)
-  src/pages/         one file per page
-  src/components/    pieces reused on many pages
-server/              the server (Express)
-  src/models/        how data is stored in MongoDB
-  src/routes/        the web addresses the server answers
-  src/controllers/   what happens when an address is called
-  src/middleware/    shared checks (login, errors, input)
-  tests/             server tests
-docs/                api.md, database.md, contributions.md
+### Posts & Feed
+- [ ] Create posts
+- [ ] View the home feed
+- [ ] View posts within a community
+- [ ] Sort posts by New and Top
+- [ ] Pagination or infinite scrolling
+- [ ] Edit and delete your own posts
+
+### Voting
+- [ ] Upvote and downvote posts
+- [ ] Change or remove an existing vote
+- [ ] Handle concurrent votes correctly
+
+### Comments
+- [ ] Add comments to posts
+- [ ] Reply to comments (nested threads)
+- [ ] Edit and delete your own comments
+
+### Search & AI
+- [ ] Search for users and communities
+- [ ] AI-powered post summarization
+
+## Project Structure
+
+The repository separates the React frontend, Express backend, and project documentation.
+
+```text
+reddit-clone/
+├── client/                  # React frontend
+│   └── src/
+│       ├── pages/           # Application pages
+│       ├── components/      # Reusable UI components
+│       ├── context/         # Shared React state
+│       ├── assets/          # Images, icons, and other assets
+│       └── styles/          # CSS and styling
+│
+├── server/                  # Node.js + Express backend
+│   ├── src/
+│   │   ├── config/          # Database and app configuration
+│   │   ├── models/          # MongoDB data models
+│   │   ├── routes/          # API endpoints
+│   │   ├── controllers/     # Request handling
+│   │   ├── services/        # Business logic
+│   │   └── middleware/      # Authentication, validation, errors
+│   └── tests/               # Backend tests
+│
+├── docs/
+│   ├── api.md               # API documentation
+│   ├── database.md          # Database schema documentation
+│   └── contributions.md     # Team responsibilities
+│
+├── package.json             # Root development scripts
+├── .gitignore
+└── README.md
 ```
 
 ## Get the code
@@ -93,3 +128,5 @@ cd reddit-clone
 4. On GitHub, open a **Pull Request**. Another member reads it and clicks **Merge**.
 5. Before editing a file owned by someone else, pull first and tell the owner.
 6. Never upload passwords or the `.env` file. Use `.env.example` to show which settings are needed.
+
+
