@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
+
 export default function ForgotPassword() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const emailOk = EMAIL_RE.test(email.trim());
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -14,8 +19,8 @@ export default function ForgotPassword() {
     setMessage('');
     setSubmitting(true);
     try {
-      const data = await api('/auth/forgot-password', { method: 'POST', body: { email } });
-      setMessage(data.message);   // same message whether or not the email exists
+      const data = await api('/auth/forgot-password', { method: 'POST', body: { email: email.trim() } });
+      setMessage(data.message);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -24,25 +29,37 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="auth-page">
-      <h1>Forgot password</h1>
-      <p className="muted">Enter your email and we'll send you a reset link.</p>
+    <div className="signup-overlay">
+      <div className="signup-card">
+        <form onSubmit={handleSubmit} className="signup-step">
+          <button type="button" className="icon-btn top-left" onClick={() => navigate('/login')} aria-label="Back">←</button>
 
-      <form onSubmit={handleSubmit} className="auth-form">
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                 required autoComplete="email" />
-        </label>
+          <h1>Reset your password</h1>
+          <p className="signup-sub">
+            Enter your email address and we'll send you a link to reset your password.
+          </p>
 
-        {message && <p className="success">{message}</p>}
-        {error && <p className="error">{error}</p>}
+          <div className="field">
+            <label htmlFor="fp-email">Email<span className="req">*</span></label>
+            <input
+              id="fp-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              autoFocus
+            />
+            {emailOk && <span className="field-ok">✓</span>}
+          </div>
 
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Sending...' : 'Send reset link'}
-        </button>
-      </form>
-      <p><Link to="/login">Back to login</Link></p>
+          {message && <p className="success">{message}</p>}
+          {error && <p className="error">{error}</p>}
+
+          <button type="submit" className="signup-continue" disabled={!emailOk || submitting}>
+            {submitting ? 'Sending...' : 'Reset password'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

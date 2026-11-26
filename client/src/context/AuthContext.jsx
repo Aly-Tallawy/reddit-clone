@@ -35,15 +35,15 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const register = async (username, email, password) => {
+  const register = async (signupToken, username, password) => {
     const data = await api('/auth/register', {
       method: 'POST',
-      body: { username, email, password },
+      body: { signupToken, username, password },
     });
     saveSession(data);
     return data.user;
   };
-
+  
   const logout = async () => {
     try {
       await api('/auth/logout', { method: 'POST' });

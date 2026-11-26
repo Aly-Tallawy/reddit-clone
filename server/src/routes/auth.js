@@ -1,9 +1,21 @@
-const express = require('express');
-const rateLimit = require('express-rate-limit');
+const express = require("express");
+const rateLimit = require("express-rate-limit");
 const {
-  register, login, logout, me, forgotPassword, resetPassword,
-} = require('../controllers/authController');
-const { protect } = require('../middleware/auth');
+  register,
+  login,
+  logout,
+  me,
+  forgotPassword,
+  resetPassword,
+} = require("../controllers/authController");
+const { protect } = require("../middleware/auth");
+const {
+  startSignup,
+  verifyCode,
+  checkUsername,
+  suggestUsername,
+  getInterests,
+} = require("../controllers/signupController");
 
 const router = express.Router();
 
@@ -11,14 +23,25 @@ const router = express.Router();
 const resetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
-  message: { message: 'Too many requests, please try again in 15 minutes' },
+  message: { message: "Too many requests, please try again in 15 minutes" },
 });
 
-router.post('/register', register);
-router.post('/login', login);
-router.post('/logout', logout);
-router.get('/me', protect, me);
-router.post('/forgot-password', resetLimiter, forgotPassword);
-router.post('/reset-password/:token', resetLimiter, resetPassword);
+const signupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: { message: "Too many attempts, try again in 15 minutes" },
+});
+
+router.post("/register", register);
+router.post("/login", login);
+router.post("/logout", logout);
+router.get("/me", protect, me);
+router.post("/forgot-password", resetLimiter, forgotPassword);
+router.post("/reset-password/:token", resetLimiter, resetPassword);
+router.post("/signup/start", signupLimiter, startSignup);
+router.post("/signup/verify", signupLimiter, verifyCode);
+router.get("/username-available", checkUsername);
+router.get("/username-suggestion", suggestUsername);
+router.get("/interests", getInterests);
 
 module.exports = router;
