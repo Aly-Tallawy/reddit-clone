@@ -64,7 +64,7 @@ export default function Register() {
           {submitting ? 'Creating...' : 'Sign up'}
         </button>
       </form>
-      <p>Already have an account? <Link to="/login">Log in</Link></p>
+      <p>Already a redditor? <Link to="/login">Log in</Link></p>
     </div>
   );
 }

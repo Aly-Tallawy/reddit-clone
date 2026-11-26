@@ -44,13 +44,15 @@ export default function Login() {
                  onChange={handleChange} required autoComplete="current-password" />
         </label>
 
+        {location.state?.message && <p className="success">{location.state.message}</p>}
         {error && <p className="error">{error}</p>}
 
         <button type="submit" disabled={submitting}>
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-      <p>New here? <Link to="/register">Create an account</Link></p>
+      <p><Link to="/forgot-password">Forgot password?</Link></p>
+      <p>New to Reddit? <Link to="/register">Create an account</Link></p>
     </div>
   );
 }

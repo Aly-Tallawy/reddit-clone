@@ -20,11 +20,16 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     // 2. The user might have been deleted after the token was issued.
-    const user = await User.findById(decoded.id);
+    // passwordChangedAt has select:false, so request it explicitly.
+    const user = await User.findById(decoded.id).select('+passwordChangedAt');
     if (!user) {
       return res.status(401).json({ message: 'User no longer exists' });
     }
 
+    // Token issued BEFORE the last password change: no longer valid.
+    if (user.changedPasswordAfter(decoded.iat)) {
+      return res.status(401).json({ message: 'Password was changed, please log in again' });
+    }
     // 3. Attach to the request. Every later handler can read req.user.
     req.user = user;
     next();

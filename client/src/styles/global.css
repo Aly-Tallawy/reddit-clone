@@ -51,3 +51,4 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .error { color: #d93a00; font-size: 0.9rem; margin: 0; }
 .muted { color: #787c7e; font-size: 0.85rem; }
 .avatar { border-radius: 50%; object-fit: cover; }
+.success { color: #2e7d32; font-size: 0.9rem; margin: 0; }
