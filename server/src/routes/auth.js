@@ -1,8 +1,12 @@
-/*  */
 const express = require('express');
+const { register, login, logout, me } = require('../controllers/authController');
+const { protect } = require('../middleware/auth');
+
 const router = express.Router();
 
-// Temporary test route. Replaced in Step 8.
-router.get('/ping', (req, res) => res.json({ message: 'auth routes working' }));
+router.post('/register', register);
+router.post('/login', login);
+router.post('/logout', logout);
+router.get('/me', protect, me); // bouncer first, then handler
 
 module.exports = router;

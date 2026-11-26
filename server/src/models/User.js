@@ -44,4 +44,14 @@ userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };
 
+
+// Remove sensitive/internal fields whenever a user is sent as JSON.
+userSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.__v;
+    return ret;
+  },
+});
+
 module.exports = mongoose.model('User', userSchema);
