@@ -1,0 +1,169 @@
+const mongoose = require('mongoose');
+const Post = require('../models/Post');
+const Vote = require('../models/Vote');
+const Comment = require('../models/Comment');
+const Community = require('../models/Community');
+const { attachMyVotes } = require('../services/voteService');
+const { handleDbError } = require('./authController');
+
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 25;
+
+// Community field that stores its moderator
+const MODERATOR_FIELD = 'creator';
+
+const AUTHOR_FIELDS = 'username avatarUrl';
+const COMMUNITY_FIELDS = 'name iconUrl';
+
+// _id is the last tie-breaker so pages never overlap or skip posts
+const SORTS = {
+  new: { createdAt: -1, _id: -1 },
+  top: { score: -1, createdAt: -1, _id: -1 },
+};
+
+const findCommunityByName = (name) =>
+  Community.findOne({ name: String(name) })
+    .collation({ locale: 'en', strength: 2 })
+    .select('_id name');
+
+const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
+
+const listPosts = async (req, res) => {
+  const sort = SORTS[req.query.sort] ? req.query.sort : 'new';
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1), MAX_LIMIT);
+
+  try {
+    const filter = {};
+    if (req.query.community) {
+      const community = await findCommunityByName(req.query.community);
+      if (!community) return res.status(404).json({ message: 'Community not found' });
+      filter.community = community._id;
+    }
+
+    const docs = await Post.find(filter)
+      .sort(SORTS[sort])
+      .skip((page - 1) * limit)
+      .limit(limit + 1) // one extra post tells us whether another page exists
+      .select('-summaryHash -__v')
+      .populate('author', AUTHOR_FIELDS)
+      .populate('community', COMMUNITY_FIELDS)
+      .lean();
+
+    const hasMore = docs.length > limit;
+    const posts = docs.slice(0, limit);
+
+    res.json({
+      posts: await attachMyVotes(posts, req.user?._id),
+      page,
+      hasMore,
+      sort,
+    });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+const getPost = async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(404).json({ message: 'Post not found' });
+
+  try {
+    const post = await Post.findById(req.params.id)
+      .select('-summaryHash -__v')
+      .populate('author', AUTHOR_FIELDS)
+      .populate('community', COMMUNITY_FIELDS)
+      .lean();
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+
+    const [withVote] = await attachMyVotes([post], req.user?._id);
+    res.json({ post: withVote });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+const createPost = async (req, res) => {
+  const { title, body, community: communityName } = req.body || {};
+  if (!communityName) return res.status(400).json({ message: 'Choose a community' });
+
+  try {
+    const community = await findCommunityByName(communityName);
+    if (!community) return res.status(404).json({ message: 'Community not found' });
+
+    const post = await Post.create({
+      title,
+      body,
+      author: req.user._id,
+      community: community._id,
+    });
+    res.status(201).json({ post });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+const updatePost = async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(404).json({ message: 'Post not found' });
+
+  const newBody = req.body?.body;
+  if (typeof newBody !== 'string') {
+    return res.status(400).json({ message: 'Body is required' });
+  }
+
+  try {
+    // author in the filter: the ownership check and the update are one atomic step
+    const post = await Post.findOneAndUpdate(
+      { _id: req.params.id, author: req.user._id },
+      { body: newBody, edited: true },
+      { returnDocument: 'after', runValidators: true }
+    ).select('body edited updatedAt');
+
+    if (!post) {
+      const exists = await Post.exists({ _id: req.params.id });
+      return exists
+        ? res.status(403).json({ message: 'You can only edit your own posts' })
+        : res.status(404).json({ message: 'Post not found' });
+    }
+    res.json({ post });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+const removePostAndChildren = async (postId) => {
+  await Promise.all([
+    Post.deleteOne({ _id: postId }),
+    Vote.deleteMany({ post: postId }),
+    Comment.deleteMany({ post: postId }),
+  ]);
+};
+
+const deletePost = async (req, res) => {
+  if (!isValidId(req.params.id)) return res.status(404).json({ message: 'Post not found' });
+
+  try {
+    const post = await Post.findById(req.params.id).select('author community');
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+
+    let allowed = post.author.equals(req.user._id);
+    if (!allowed) {
+      const community = await Community.findById(post.community).select(MODERATOR_FIELD);
+      allowed = Boolean(community?.[MODERATOR_FIELD]?.equals?.(req.user._id));
+    }
+    if (!allowed) return res.status(403).json({ message: 'You cannot delete this post' });
+
+    await removePostAndChildren(post._id);
+    res.json({ message: 'Post deleted' });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+module.exports = {
+  listPosts,
+  getPost,
+  createPost,
+  updatePost,
+  deletePost,
+  removePostAndChildren,
+};
