@@ -1,70 +1,68 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import EmailStep from '../components/signup/EmailStep';
+import VerifyStep from '../components/signup/VerifyStep';
+import AccountStep from '../components/signup/AccountStep';
+import AboutStep from '../components/signup/AboutStep';
+import InterestsStep from '../components/signup/InterestsStep';
 
 export default function Register() {
-  const { register } = useAuth();
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '' });
-  const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [step, setStep] = useState('email');
+  const [email, setEmail] = useState('');
+  const [retryIn, setRetryIn] = useState(0);
+  const [signupToken, setSignupToken] = useState('');
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  if (loading) return null;
+  if (user?.onboarded) return <Navigate to="/" replace />;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+  // once the account exists, the first three steps are behind us
+  const current = user && ['email', 'verify', 'account'].includes(step) ? 'about' : step;
 
-    // Quick client-side checks: instant feedback, no server round trip.
-    // The server still validates everything; never trust the client.
-    if (form.password.length < 6) return setError('Password must be at least 6 characters');
-    if (form.password !== form.confirm) return setError('Passwords do not match');
-
-    setSubmitting(true);
-    try {
-      await register(form.username, form.email, form.password);
-      navigate('/', { replace: true });   // already logged in after registering
-    } catch (err) {
-      setError(err.message);              // e.g. "username is already taken"
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const goHome = () => navigate('/', { replace: true });
 
   return (
-    <div className="auth-page">
-      <h1>Create account</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <label>
-          Username
-          <input name="username" value={form.username} onChange={handleChange}
-                 required minLength={3} maxLength={20}
-                 pattern="[a-zA-Z0-9_]+" title="Letters, numbers and underscores only" />
-        </label>
-        <label>
-          Email
-          <input type="email" name="email" value={form.email}
-                 onChange={handleChange} required autoComplete="email" />
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" value={form.password}
-                 onChange={handleChange} required autoComplete="new-password" />
-        </label>
-        <label>
-          Confirm password
-          <input type="password" name="confirm" value={form.confirm}
-                 onChange={handleChange} required autoComplete="new-password" />
-        </label>
+    <div className="signup-overlay">
+      <div className="signup-card">
+        {current === 'email' && (
+          <EmailStep
+            initialEmail={email}
+            onClose={goHome}
+            onSent={(sentTo, wait) => {
+              setEmail(sentTo);
+              setRetryIn(wait);
+              setStep('verify');
+            }}
+          />
+        )}
 
-        {error && <p className="error">{error}</p>}
+        {current === 'verify' && (
+          <VerifyStep
+            email={email}
+            retryIn={retryIn}
+            onBack={() => setStep('email')}
+            onVerified={(token) => {
+              setSignupToken(token);
+              setStep('account');
+            }}
+          />
+        )}
 
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Creating...' : 'Sign up'}
-        </button>
-      </form>
-      <p>Already have an account? <Link to="/login">Log in</Link></p>
+        {current === 'account' && (
+          <AccountStep
+            signupToken={signupToken}
+            onBack={() => setStep('email')}
+            onCreated={() => setStep('about')}
+          />
+        )}
+
+        {current === 'about' && <AboutStep onDone={() => setStep('interests')} />}
+
+        {current === 'interests' && <InterestsStep onDone={goHome} />}
+      </div>
     </div>
   );
 }

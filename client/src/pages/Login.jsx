@@ -1,56 +1,97 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
+
 export default function Login() {
-  const { login } = useAuth();
+  const { user, loading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // One handler for all inputs: uses each input's "name" attribute.
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  if (loading) return null;
+  if (user) return <Navigate to="/" replace />;
+
+  const emailOk = EMAIL_RE.test(email.trim());
+  const canSubmit = emailOk && password.length > 0 && !submitting;
 
   const handleSubmit = async (e) => {
-    e.preventDefault();               // stop the browser reloading the page
+    e.preventDefault();
     setError('');
     setSubmitting(true);
     try {
-      await login(form.email, form.password);
-      // Go back to the page RequireAuth bounced them from, or home.
+      await login(email.trim(), password);
       navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
-      setError(err.message);          // e.g. "Invalid email or password"
-    } finally {
+      setError(err.message);
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <h1>Log in</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <label>
-          Email
-          <input type="email" name="email" value={form.email}
-                 onChange={handleChange} required autoComplete="email" />
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" value={form.password}
-                 onChange={handleChange} required autoComplete="current-password" />
-        </label>
+    <div className="signup-overlay">
+      <div className="signup-card">
+        <form onSubmit={handleSubmit} className="signup-step">
+          <button type="button" className="icon-btn top-right" onClick={() => navigate('/')} aria-label="Close">✕</button>
 
-        {error && <p className="error">{error}</p>}
+          <h1>Log In</h1>
+          <p className="signup-sub">
+            By continuing, you agree to our <a href="#">User Agreement</a> and acknowledge
+            that you understand the <a href="#">Privacy Policy</a>.
+          </p>
 
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Logging in...' : 'Log in'}
-        </button>
-      </form>
-      <p>New here? <Link to="/register">Create an account</Link></p>
+          {location.state?.message && <p className="success">{location.state.message}</p>}
+
+          <div className="field">
+            <label htmlFor="li-email">Email<span className="req">*</span></label>
+            <input
+              id="li-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              autoFocus
+            />
+            {emailOk && <span className="field-ok">✓</span>}
+          </div>
+
+          <div className="field">
+            <label htmlFor="li-password">Password<span className="req">*</span></label>
+            <input
+              id="li-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? '🙈' : '👁'}
+            </button>
+          </div>
+
+          {error && <p className="error">{error}</p>}
+
+          <div className="signup-links">
+            <Link to="/forgot-password">Forgot password?</Link>
+            <span>New to Reddit? <Link to="/register">Sign Up</Link></span>
+          </div>
+
+          <button type="submit" className="signup-continue" disabled={!canSubmit}>
+            {submitting ? 'Logging in...' : 'Log In'}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
