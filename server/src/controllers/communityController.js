@@ -103,10 +103,91 @@ const getMyCommunities = async (req, res) => {
   }
 };
 
+// POST /api/communities/:name/join   (login required)
+const joinCommunity = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    // The unique (user, community) index blocks a second card.
+    try {
+      await Membership.create({
+        user: req.user._id,
+        community: community._id,
+        role: "member",
+      });
+    } catch (err) {
+      if (err.code === 11000) {
+        return res
+          .status(409)
+          .json({ message: "You are already a member of this community" });
+      }
+      throw err; // a real problem: let the catch below answer
+    }
+
+    // $inc adds 1 inside the database itself, so two people joining at the
+    // same moment still give the right number.
+    const updated = await Community.findByIdAndUpdate(
+      community._id,
+      { $inc: { memberCount: 1 } },
+      { returnDocument: "after" }, // give me the community AFTER the change
+    );
+
+    res.json({ community: updated, isMember: true });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+// POST /api/communities/:name/leave   (login required)
+const leaveCommunity = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    const membership = await getMembership(req.user._id, community._id);
+    if (!membership) {
+      return res
+        .status(409)
+        .json({ message: "You are not a member of this community" });
+    }
+    if (membership.role === "moderator") {
+      return res
+        .status(403)
+        .json({ message: "The moderator cannot leave the community" });
+    }
+
+    // deletedCount is 0 if the card was already gone (two clicks at once),
+    // and then we must NOT subtract twice.
+    const result = await Membership.deleteOne({ _id: membership._id });
+    if (result.deletedCount === 0) {
+      return res
+        .status(409)
+        .json({ message: "You are not a member of this community" });
+    }
+
+    const updated = await Community.findByIdAndUpdate(
+      community._id,
+      { $inc: { memberCount: -1 } },
+      { returnDocument: "after" },
+    );
+
+    res.json({ community: updated, isMember: false });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
 module.exports = {
   createCommunity,
   getCommunity,
   getMyCommunities,
+  joinCommunity,
+  leaveCommunity,
   findByName,
   getMembership,
 };
