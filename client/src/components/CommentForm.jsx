@@ -1,7 +1,15 @@
 import { useState } from "react";
-function CommentForm({ onSubmit, placeholder = "Join the conversation", initialContent = "" }) 
-{
+import "../styles/comments.css";
+
+function CommentForm({
+  onSubmit,
+  onCancel,
+  placeholder = "Join the conversation",
+  initialContent = "",
+  submitLabel = "Comment",
+}) {
   const [content, setContent] = useState(initialContent);
+  const [isExpanded, setIsExpanded] = useState(Boolean(onCancel));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -13,13 +21,43 @@ function CommentForm({ onSubmit, placeholder = "Join the conversation", initialC
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-        <textarea 
-          placeholder={placeholder}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
+    <form
+      className={isExpanded ? "comment-form comment-form-expanded" : "comment-form"}
+      onSubmit={handleSubmit}
+    >
+        <textarea
+            aria-label={placeholder}
+            placeholder={placeholder}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            onFocus={() => setIsExpanded(true)}
         />
-        <button type="submit">Comment</button>
+       {isExpanded && (
+        <div className="comment-form-actions">
+            <button
+                type="button"
+                className="comment-cancel"
+                onClick={() => {
+                    if (onCancel) {
+                        onCancel();
+                        return;
+                    }
+                    setContent(initialContent);
+                    setIsExpanded(false);
+                }}
+            >
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                className="comment-submit"
+                disabled={!content.trim()}
+            >
+                {submitLabel}
+            </button>
+        </div>
+      )}
     </form>
   );
 }

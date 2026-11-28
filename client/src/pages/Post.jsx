@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import CommentForm from "../components/CommentForm";
 import CommentList from "../components/CommentList";
 import { useAuth } from "../context/AuthContext";
@@ -6,15 +7,20 @@ import { useAuth } from "../context/AuthContext";
 function Post() {
     const { user } = useAuth();
     const currentUserId = user?._id;
- const [comments, setComments] = useState([
+    const location = useLocation();
+ const [comments, setComments] = useState(() => [
     {
         _id: "1",
-        content: "Nice post!",
+        content: "Nice post! Really interesting.",
+        username: "Sample_User",
+        createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
         parentCommentId: null
     },
     {
         _id: "2",
-        content: "I agree!",
+        content: "I completely agree!",
+        username: "Another_User",
+        createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
         parentCommentId: "1"
     }
  ]);
@@ -24,6 +30,9 @@ function Post() {
     const newComment = {
         _id: crypto.randomUUID(),
         authorId: currentUserId,
+        username: user.username,
+        avatarUrl: user.avatarUrl,
+        createdAt: new Date().toISOString(),
         content: content,
         parentCommentId: parentCommentId
     };
@@ -34,7 +43,7 @@ function Post() {
   const deleteComment = (commentId) => {
     setComments((prev) =>
         prev.map((comment) =>
-            comment._id === commentId
+            currentUserId && comment._id === commentId && comment.authorId === currentUserId && !comment.isDeleted
                 ? { ...comment, content: "[deleted]", isDeleted: true }
                 : comment
         )
@@ -44,15 +53,21 @@ function Post() {
   const editComment = (commentId, newContent) => {
     setComments((prev) =>
         prev.map((comment) =>
-            comment._id === commentId
+            currentUserId && comment._id === commentId && comment.authorId === currentUserId && !comment.isDeleted
                 ? { ...comment, content: newContent }
                 : comment
         )
      );
    };
  return (
-    <div>
-        <CommentForm onSubmit={addComment} />
+    <div className="comments-section">
+        {currentUserId ? (
+            <CommentForm onSubmit={addComment} />
+        ) : (
+            <Link className="comment-form comment-composer-link" to="/login" state={{ from: location, returnOnCancel: true }}>
+                <span className="comment-composer-placeholder">Join the conversation</span>
+            </Link>
+        )}
         <CommentList
             comments={comments}
             onReply={addComment}
