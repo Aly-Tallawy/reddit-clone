@@ -1,8 +1,11 @@
 import { useState } from "react";
 import CommentForm from "../components/CommentForm";
 import CommentList from "../components/CommentList";
+import { useAuth } from "../context/AuthContext";
 
 function Post() {
+    const { user } = useAuth();
+    const currentUserId = user?._id;
  const [comments, setComments] = useState([
     {
         _id: "1",
@@ -17,8 +20,10 @@ function Post() {
  ]);
 
  const addComment = (content, parentCommentId = null) => {
+    if (!currentUserId) return;
     const newComment = {
         _id: crypto.randomUUID(),
+        authorId: currentUserId,
         content: content,
         parentCommentId: parentCommentId
     };
@@ -53,6 +58,7 @@ function Post() {
             onReply={addComment}
             onDelete={deleteComment}
             onEdit={editComment}
+            currentUserId={currentUserId}
         />
     </div>
   );

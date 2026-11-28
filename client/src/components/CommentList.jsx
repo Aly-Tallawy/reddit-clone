@@ -1,7 +1,7 @@
 import { useState } from "react";
 import CommentForm from "./CommentForm";
 
-function CommentList({ comments, onReply, onDelete, onEdit}) {
+function CommentList({ comments, onReply, onDelete, onEdit,currentUserId }) {
 
     const [replyingTo, setReplyingTo] = useState(null);
     const [editingId, setEditingId] = useState(null);
@@ -13,6 +13,7 @@ function CommentList({ comments, onReply, onDelete, onEdit}) {
     };
     const renderComment = (comment) => 
     { const replies = getReplies(comment._id);
+      const isOwner = !!currentUserId && comment.authorId === currentUserId;
         return (
             <div key={comment._id}>
                 <p>{comment.content}</p>
@@ -30,15 +31,17 @@ function CommentList({ comments, onReply, onDelete, onEdit}) {
                         }}
                     />
                 )}
-                <button onClick={() => onDelete(comment._id)}>
-                    Delete
-                </button>
-                {!comment.isDeleted && (
+                {isOwner && !comment.isDeleted && (
+                    <button onClick={() => onDelete(comment._id)}>
+                        Delete
+                    </button>
+                )}
+                {isOwner && !comment.isDeleted && (
                     <button onClick={() => setEditingId(comment._id)}>
                         Edit
                     </button>
                 )}
-                {!comment.isDeleted && editingId === comment._id && (
+                {isOwner && !comment.isDeleted && editingId === comment._id && (
                     <CommentForm
                         initialContent={comment.content}
                         onSubmit={(content) => {
