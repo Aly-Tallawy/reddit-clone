@@ -25,6 +25,11 @@ const commentSchema = new mongoose.Schema(
       ref: "Comment",
       default: null,
     },
+
+    isDeleted: {
+      type:Boolean,
+      default: false,
+    }
   },
   { timestamps: true }
 );
