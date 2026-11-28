@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import Profile from './pages/Profile';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Post from './pages/Post';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/u/:username" element={<Profile />} />
+          <Route path="/post/:id" element={<Post />} />
 
           {/* Add routes as members finish their pages, e.g.:
               <Route path="/submit" element={<RequireAuth><CreatePost /></RequireAuth>} />
