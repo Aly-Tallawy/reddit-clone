@@ -8,6 +8,10 @@ export default function Login() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { from, returnOnCancel } = location.state ?? {};
+  const returnTo = from?.pathname
+    ? { pathname: from.pathname, search: from.search, hash: from.hash }
+    : '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +20,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   if (loading) return null;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={returnTo} replace />;
 
   const emailOk = EMAIL_RE.test(email.trim());
   const canSubmit = emailOk && password.length > 0 && !submitting;
@@ -27,7 +31,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      navigate(location.state?.from?.pathname || '/', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err.message);
       setSubmitting(false);
@@ -38,7 +42,12 @@ export default function Login() {
     <div className="signup-overlay">
       <div className="signup-card">
         <form onSubmit={handleSubmit} className="signup-step">
-          <button type="button" className="icon-btn top-right" onClick={() => navigate('/')} aria-label="Close">✕</button>
+          <button
+            type="button"
+            className="icon-btn top-right"
+            onClick={() => returnOnCancel ? navigate(returnTo, { replace: true }) : navigate('/')}
+            aria-label="Close"
+          >✕</button>
 
           <h1>Log In</h1>
           <p className="signup-sub">
