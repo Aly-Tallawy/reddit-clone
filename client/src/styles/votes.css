@@ -1,0 +1,25 @@
+.vote-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  padding: 8px 4px;
+  background: #f8f9fa;
+}
+
+.vote-arrow {
+  padding: 2px;
+  border-radius: 2px;
+  background: none;
+  color: #878a8c;
+  line-height: 0;
+}
+.vote-arrow:hover { background: #e8e8e8; }
+.vote-arrow.up:hover, .vote-arrow.up.active { color: #ff4500; }
+.vote-arrow.down:hover, .vote-arrow.down.active { color: #7193ff; }
+
+.vote-score { font-size: 12px; font-weight: 700; margin: 2px 0; }
+.vote-score.up { color: #ff4500; }
+.vote-score.down { color: #7193ff; }
+
+.vote-error { font-size: 10px; color: #d93a00; text-align: center; }
