@@ -133,3 +133,14 @@
 }
 .post-ui .create-form textarea { resize: vertical; min-height: 160px; }
 .post-ui .create-actions { display: flex; justify-content: flex-end; }
+
+
+.post-ui .feed-toolbar { align-items: center; }
+.post-ui .feed-create { margin-left: auto; height: 36px; font-size: 13px; border-radius: 999px; }
+
+.post-ui .post-meta-right { display: flex; align-items: center; gap: 4px; }
+.post-ui .post-join {
+  height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600;
+  background: var(--rd-blue); color: #fff;
+}
+.post-ui .post-join:hover:not(:disabled) { background: var(--rd-blue-hover); }

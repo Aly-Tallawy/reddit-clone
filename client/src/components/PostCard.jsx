@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import VoteButtons from './VoteButtons';
 import '../styles/posts.css';
 
+const joinPath = (name) => `/communities/${encodeURIComponent(name)}/join`;
+
 export function timeAgo(date) {
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(date)) / 1000));
   if (seconds < 60) return 'just now';
@@ -19,16 +21,19 @@ export function timeAgo(date) {
   return `${Math.floor(days / 365)} yr. ago`;
 }
 
-export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted }) {
+export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted, onJoined }) {
   const { user } = useAuth();
   const [post, setPost] = useState(initialPost);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [joining, setJoining] = useState(false);
+  const [joinedHere, setJoinedHere] = useState(false);
 
   const isAuthor = Boolean(user && post.author && post.author._id === user._id);
   const postPath = `/post/${post._id}`;
+  const canJoin = Boolean(user && showCommunity && post.community && !initialPost.joined && !joinedHere);
 
   const handleSave = async () => {
     setSaving(true);
@@ -41,6 +46,20 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
       setError(err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleJoin = async () => {
+    setJoining(true);
+    setError('');
+    try {
+      await api(joinPath(post.community.name), { method: 'POST' });
+      setJoinedHere(true);
+      onJoined?.(post.community._id);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setJoining(false);
     }
   };
 
@@ -75,6 +94,11 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
           </time>
           {post.edited && <span className="post-edited">• Edited</span>}
         </div>
+        {canJoin && (
+          <button className="post-join" onClick={handleJoin} disabled={joining}>
+            {joining ? 'Joining...' : 'Join'}
+          </button>
+        )}
       </header>
 
       <h2 className="post-title">

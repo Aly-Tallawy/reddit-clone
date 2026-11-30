@@ -3,6 +3,7 @@ const Post = require('../models/Post');
 const Vote = require('../models/Vote');
 const Comment = require('../models/Comment');
 const Community = require('../models/Community');
+const Membership = require('../models/Membership');
 const { attachMyVotes } = require('../services/voteService');
 const { handleDbError } = require('./authController');
 
@@ -27,6 +28,21 @@ const findCommunityByName = (name) =>
     .select('_id name');
 
 const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
+
+// Adds joined: true/false to each post (has the reader joined its community?)
+const attachJoined = async (posts, userId) => {
+  const communityId = (p) => String(p.community?._id ?? p.community);
+  if (!userId) return posts.map((p) => ({ ...p, joined: false }));
+
+  const memberships = await Membership.find({
+    user: userId,
+    community: { $in: [...new Set(posts.map(communityId))] },
+  })
+    .select('community')
+    .lean();
+  const joinedIds = new Set(memberships.map((m) => String(m.community)));
+  return posts.map((p) => ({ ...p, joined: joinedIds.has(communityId(p)) }));
+};
 
 const listPosts = async (req, res) => {
   const sort = SORTS[req.query.sort] ? req.query.sort : 'new';
@@ -54,7 +70,7 @@ const listPosts = async (req, res) => {
     const posts = docs.slice(0, limit);
 
     res.json({
-      posts: await attachMyVotes(posts, req.user?._id),
+      posts: await attachJoined(await attachMyVotes(posts, req.user?._id), req.user?._id),
       page,
       hasMore,
       sort,
@@ -76,7 +92,8 @@ const getPost = async (req, res) => {
     if (!post) return res.status(404).json({ message: 'Post not found' });
 
     const [withVote] = await attachMyVotes([post], req.user?._id);
-    res.json({ post: withVote });
+    const [withJoined] = await attachJoined([withVote], req.user?._id);
+    res.json({ post: withJoined });
   } catch (err) {
     handleDbError(err, res);
   }

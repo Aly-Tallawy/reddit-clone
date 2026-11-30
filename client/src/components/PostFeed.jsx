@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../context/AuthContext';
 import PostCard from './PostCard';
 import '../styles/posts.css';
 
 const PAGE_SIZE = 10;
 
 export default function PostFeed({ community, canModerate = false }) {
+  const { user } = useAuth();
   const [sort, setSort] = useState('new');
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
@@ -38,6 +41,9 @@ export default function PostFeed({ community, canModerate = false }) {
 
   const removePost = (id) => setPosts((old) => old.filter((p) => p._id !== id));
 
+  const markJoined = (communityId) =>
+    setPosts((old) => old.map((p) => (p.community?._id === communityId ? { ...p, joined: true } : p)));
+
   return (
     <section className="post-ui feed">
       <div className="feed-toolbar">
@@ -46,12 +52,18 @@ export default function PostFeed({ community, canModerate = false }) {
             {s === 'new' ? 'New' : 'Top'}
           </button>
         ))}
+        {user && (
+          <Link to={community ? `/submit?community=${encodeURIComponent(community)}` : '/submit'}
+                className="post-btn post-btn-primary feed-create">
+            + Create Post
+          </Link>
+        )}
       </div>
 
       {posts.map((post) => (
         <div key={post._id}>
           <hr className="feed-divider" />
-          <PostCard post={post} showCommunity={!community} canModerate={canModerate} onDeleted={removePost} />
+          <PostCard post={post} showCommunity={!community} canModerate={canModerate} onDeleted={removePost} onJoined={markJoined} />
         </div>
       ))}
 
