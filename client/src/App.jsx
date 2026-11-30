@@ -6,12 +6,16 @@ import Profile from './pages/Profile';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 <<<<<<< HEAD
+<<<<<<< HEAD
 import Home from './pages/Home';
 import CreatePost from './pages/CreatePost';
 import { RequireAuth } from './context/AuthContext';
 =======
 import Post from './pages/Post';
 >>>>>>> origin/feature/comments
+=======
+import Search from './pages/Search';
+>>>>>>> origin/feature/base-search
 
 export default function App() {
   return (
@@ -24,7 +28,11 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/u/:username" element={<Profile />} />
+<<<<<<< HEAD
           <Route path="/post/:id" element={<Post />} />
+=======
+          <Route path="/search" element={<Search />} />
+>>>>>>> origin/feature/base-search
 
           {/* Add routes as members finish their pages, e.g.:
               <Route path="/submit" element={<RequireAuth><CreatePost /></RequireAuth>} />
