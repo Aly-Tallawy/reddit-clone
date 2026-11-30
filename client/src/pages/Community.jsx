@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
-import { fetchStubPosts } from "../stubPosts";
 import "../styles/Community.css";
 
 export default function Community() {
@@ -14,12 +13,6 @@ export default function Community() {
   const [status, setStatus] = useState("loading"); // loading, ready, missing, error
   const [busy, setBusy] = useState(false); // true while join or leave runs
   const [actionError, setActionError] = useState("");
-
-  const [posts, setPosts] = useState([]);
-  const [sort, setSort] = useState("new"); // "new" or "top"
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [postsLoading, setPostsLoading] = useState(false);
 
   // Runs once when the page opens, and again if the name in the address changes.
   useEffect(() => {
@@ -41,25 +34,6 @@ export default function Community() {
       active = false;
     };
   }, [name]);
-
-  // STUB: swap fetchStubPosts for Member 3's real API when it is merged.
-  const loadPosts = async (sortValue, pageNumber, append) => {
-    setPostsLoading(true);
-    const result = await fetchStubPosts({
-      sort: sortValue,
-      page: pageNumber,
-      pageSize: 3,
-    });
-    setPosts((old) => (append ? [...old, ...result.posts] : result.posts));
-    setPage(pageNumber);
-    setHasMore(result.hasMore);
-    setPostsLoading(false);
-  };
-
-  // Load page 1 again whenever the community or the sorting changes.
-  useEffect(() => {
-    loadPosts(sort, 1, false);
-  }, [name, sort]);
 
   const toggleMembership = async () => {
     if (!user) return navigate("/login"); // visitors must log in first
@@ -114,68 +88,7 @@ export default function Community() {
 
       <div className="c-body">
         <section className="c-posts">
-          <div className="c-toolbar">
-            <button
-              className="c-create-post"
-              disabled
-              title="Member 3's create post page is not ready yet"
-            >
-              Create post
-            </button>
-
-            <div className="c-sort">
-              <button
-                className={sort === "new" ? "c-sort-on" : ""}
-                onClick={() => setSort("new")}
-              >
-                New
-              </button>
-              <button
-                className={sort === "top" ? "c-sort-on" : ""}
-                onClick={() => setSort("top")}
-              >
-                Top
-              </button>
-            </div>
-          </div>
-
-          {posts.length === 0 && !postsLoading && (
-            <p className="c-empty muted">No posts yet.</p>
-          )}
-
-          {posts.map((post) => (
-            <article key={post._id} className="c-post">
-              <div className="c-score">
-                {post.score}
-                <span>votes</span>
-              </div>
-
-              <div className="c-post-main">
-                <h3>{post.title}</h3>
-                <p className="muted">
-                  Posted by u/{post.author} on{" "}
-                  {new Date(post.createdAt).toLocaleDateString()}
-                </p>
-              </div>
-
-              {/* Only the moderator sees this. It is wired up in Step 13. */}
-              {isModerator && (
-                <button className="c-remove" disabled title="Not connected yet">
-                  Remove
-                </button>
-              )}
-            </article>
-          ))}
-
-          {hasMore && (
-            <button
-              className="c-more"
-              onClick={() => loadPosts(sort, page + 1, true)}
-              disabled={postsLoading}
-            >
-              {postsLoading ? "Loading..." : "Load more"}
-            </button>
-          )}
+          <p className="muted">No posts yet.</p>
         </section>
 
         <aside className="c-about">
@@ -200,4 +113,4 @@ export default function Community() {
       </div>
     </div>
   );
-}   
+}
