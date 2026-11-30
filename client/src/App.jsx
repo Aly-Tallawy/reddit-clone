@@ -1,10 +1,13 @@
-import { Route, Routes } from 'react-router-dom';
-import Header from './components/Header';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Profile from './pages/Profile';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
+import { Route, Routes } from "react-router-dom";
+import { RequireAuth } from "./context/AuthContext";
+import Header from "./components/Header";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import CreateCommunity from "./pages/CreateCommunity";
+import Community from "./pages/Community";
 
 export default function App() {
   return (
@@ -22,6 +25,16 @@ export default function App() {
               <Route path="/r/:name" element={<Community />} />
               <Route path="/post/:id" element={<Post />} />
               <Route path="/search" element={<Search />} /> */}
+
+          <Route
+            path="/communities/new"
+            element={
+              <RequireAuth>
+                <CreateCommunity />
+              </RequireAuth>
+            }
+          />
+          <Route path="/r/:name" element={<Community />} />
 
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
