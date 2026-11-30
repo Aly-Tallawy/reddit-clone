@@ -1,0 +1,83 @@
+/* Change these six lines to restyle the whole page. */
+.community {
+  --c-accent: #ff4500;
+  --c-card: #ffffff;
+  --c-border: #cccccc;
+  --c-muted: #787c7e;
+  --c-radius: 8px;
+  --c-banner-height: 80px;
+}
+
+.c-banner {
+  height: var(--c-banner-height);
+  background: var(--c-accent);
+  border-radius: var(--c-radius) var(--c-radius) 0 0;
+}
+
+/* The white strip that sits over the bottom of the banner. */
+.c-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--c-card);
+  padding: 12px 20px 16px;
+  border-radius: 0 0 var(--c-radius) var(--c-radius);
+}
+
+.c-icon {
+  width: 56px;
+  height: 56px;
+  margin-top: -28px; /* lifts the circle onto the banner */
+  border-radius: 50%;
+  border: 4px solid var(--c-card);
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c-head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  flex: 1; /* pushes the button to the right edge */
+}
+
+.c-join {
+  background: var(--c-accent);
+  padding: 8px 22px;
+}
+.c-mod-badge {
+  color: var(--c-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.c-action-error {
+  margin: 10px 2px 0;
+}
+
+/* Posts on the left, the about card on the right. */
+.c-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.c-posts,
+.c-about {
+  background: var(--c-card);
+  border-radius: var(--c-radius);
+  padding: 16px;
+}
+
+/* One column on a narrow screen. */
+@media (max-width: 700px) {
+  .c-body {
+    grid-template-columns: 1fr;
+  }
+}
