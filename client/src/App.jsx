@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
+import Layout, { PlainLayout } from './components/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
@@ -15,24 +16,26 @@ export default function App() {
   return (
     <>
       <Header />
-      <main>
-        <Routes>
+      <Routes>
+        {/* Pages with the sidebar. Add new member pages HERE, e.g.:
+            <Route path="/r/:name" element={<Community />} /> */}
+        <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/submit" element={<RequireAuth><CreatePost /></RequireAuth>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/u/:username" element={<Profile />} />
           <Route path="/post/:id" element={<Post />} />
           <Route path="/search" element={<Search />} />
+          <Route path="*" element={<p>Page not found</p>} />
+        </Route>
 
-          {/* Add routes as members finish their pages, e.g.:
-              <Route path="/r/:name" element={<Community />} /> */}
-
+        {/* Full-screen pages without the sidebar */}
+        <Route element={<PlainLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
-          <Route path="*" element={<p>Page not found</p>} />
-        </Routes>
-      </main>
+        </Route>
+      </Routes>
     </>
   );
 }
