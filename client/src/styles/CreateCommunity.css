@@ -1,0 +1,84 @@
+/* Change these five lines to restyle the whole page. */
+.create-community {
+  --cc-accent: #ff4500;
+  --cc-card: #ffffff;
+  --cc-border: #cccccc;
+  --cc-muted: #787c7e;
+  --cc-radius: 8px;
+
+  max-width: 520px;
+  margin: 24px auto;
+  padding: 24px;
+  background: var(--cc-card);
+  border-radius: var(--cc-radius);
+}
+
+.create-community h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+
+.cc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.cc-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* The box that holds "r/" and the name input side by side. */
+.cc-name-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius);
+  padding: 0 10px;
+}
+.cc-name-box:focus-within {
+  border-color: var(--cc-accent);
+}
+.cc-prefix {
+  color: var(--cc-muted);
+  font-weight: 400;
+}
+.cc-name-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 10px 4px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.create-community textarea {
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius);
+  padding: 10px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.create-community textarea:focus {
+  outline: none;
+  border-color: var(--cc-accent);
+}
+
+.cc-counter {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--cc-muted);
+  align-self: flex-end;
+}
+
+.cc-submit {
+  background: var(--cc-accent);
+  align-self: flex-end;
+  padding: 10px 24px;
+}

@@ -1,0 +1,198 @@
+/* Change these six lines to restyle the whole page. */
+.community {
+  --c-accent: #ff4500;
+  --c-card: #ffffff;
+  --c-border: #cccccc;
+  --c-muted: #787c7e;
+  --c-radius: 8px;
+  --c-banner-height: 80px;
+}
+
+.c-banner {
+  height: var(--c-banner-height);
+  background: var(--c-accent);
+  border-radius: var(--c-radius) var(--c-radius) 0 0;
+}
+
+/* The white strip that sits over the bottom of the banner. */
+.c-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--c-card);
+  padding: 12px 20px 16px;
+  border-radius: 0 0 var(--c-radius) var(--c-radius);
+}
+
+.c-icon {
+  width: 56px;
+  height: 56px;
+  margin-top: -28px; /* lifts the circle onto the banner */
+  border-radius: 50%;
+  border: 4px solid var(--c-card);
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c-head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  flex: 1; /* pushes the button to the right edge */
+}
+
+.c-join {
+  background: var(--c-accent);
+  padding: 8px 22px;
+}
+.c-mod-badge {
+  color: var(--c-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.c-action-error {
+  margin: 10px 2px 0;
+}
+
+/* Posts on the left, the about card on the right. */
+.c-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+/* The left column is a stack of cards, not one big card. */
+.c-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.c-toolbar,
+.c-post,
+.c-empty,
+.c-about {
+  background: var(--c-card);
+  border-radius: var(--c-radius);
+  padding: 16px;
+}
+.c-empty {
+  margin: 0;
+}
+
+.c-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.c-create-post {
+  background: var(--c-accent);
+  flex: 1;
+  text-align: left;
+}
+.c-sort {
+  display: flex;
+  gap: 6px;
+}
+.c-sort button {
+  background: transparent;
+  color: var(--c-muted);
+  padding: 6px 14px;
+}
+.c-sort button:hover {
+  background: #f0f0f0;
+}
+.c-sort .c-sort-on {
+  background: var(--c-accent);
+  color: #fff;
+}
+
+.c-post {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+.c-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  font-weight: 700;
+  color: var(--c-accent);
+}
+.c-score span {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--c-muted);
+}
+.c-post-main {
+  flex: 1;
+}
+.c-post-main h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+.c-post-main p {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.c-remove {
+  background: transparent;
+  color: #d93a00;
+  border: 1px solid var(--c-border);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.c-more {
+  background: transparent;
+  color: var(--c-accent);
+  border: 1px solid var(--c-border);
+  align-self: center;
+  padding: 8px 20px;
+}
+
+.c-about h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.c-about p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+}
+.c-about dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.c-about dl > div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--c-border);
+  padding-top: 8px;
+}
+.c-about dt {
+  color: var(--c-muted);
+}
+.c-about dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* One column on a narrow screen. */
+@media (max-width: 700px) {
+  .c-body {
+    grid-template-columns: 1fr;
+  }
+}
