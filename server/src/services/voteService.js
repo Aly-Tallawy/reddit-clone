@@ -31,7 +31,7 @@ async function castVote(userId, postId, value) {
   const post = await Post.findByIdAndUpdate(
     postId,
     { $inc: { score: delta } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after', timestamps: false }
   ).select('score');
 
   if (!post) {
