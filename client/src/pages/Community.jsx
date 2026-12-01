@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import "../styles/Community.css";
+import PostFeed from "../components/PostFeed";
 
 export default function Community() {
   const { name } = useParams(); // the name in the address, r/<name>
@@ -88,7 +89,7 @@ export default function Community() {
 
       <div className="c-body">
         <section className="c-posts">
-          <p className="muted">No posts yet.</p>
+         <PostFeed community={community.name} canModerate={isModerator} />
         </section>
 
         <aside className="c-about">

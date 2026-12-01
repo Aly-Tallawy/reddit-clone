@@ -45,7 +45,10 @@ export default function Search() {
             <Link key={c._id} to={`/r/${c.name}`} className="result-card">
               <div>
                 <strong>r/{c.name}</strong>
-                {c.description && <p className="muted result-bio">{c.description}</p>}
+                <p className="muted result-bio">
+                  {c.memberCount} {c.memberCount === 1 ? 'member' : 'members'}
+                  {c.description && ` · ${c.description}`}
+                </p>
               </div>
             </Link>
           ))}
