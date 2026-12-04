@@ -5,9 +5,6 @@ import Register from './pages/Register';
 import Profile from './pages/Profile';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-import Home from './pages/Home';
-import CreatePost from './pages/CreatePost';
-import { RequireAuth } from './context/AuthContext';
 
 export default function App() {
   return (
@@ -15,8 +12,7 @@ export default function App() {
       <Header />
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/submit" element={<RequireAuth><CreatePost /></RequireAuth>} />
+          <Route path="/" element={<p>Home feed (Member 3)</p>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/u/:username" element={<Profile />} />
