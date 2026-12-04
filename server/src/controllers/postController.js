@@ -24,17 +24,29 @@ const SORTS = {
   top: { score: -1, createdAt: -1, _id: -1 },
 };
 
-const findCommunityByName = (name) =>
-  Community.findOne({ nameLower: String(name).toLowerCase() }).select(
-    "_id name",
-  );
-
-const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
-
 // Community search: case-insensitive, ignores spaces, "_" and "-" (so "web dev" finds r/web_dev)
 const SEPARATORS = /[\s_-]+/g;
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const normalize = (text) => text.toLowerCase().replace(SEPARATORS, "");
+
+// By nameLower first; the exact name (any case) covers communities saved without nameLower
+const findCommunityByName = (name) => {
+  const lower = String(name).trim().toLowerCase();
+  return Community.findOne({
+    $or: [
+      { nameLower: lower },
+      { name: { $regex: `^${escapeRegex(lower)}$`, $options: "i" } },
+    ],
+  }).select("_id name");
+};
+
+// The picked community's id when there is one, otherwise its typed name
+const findCommunityForPost = ({ communityId, community }) =>
+  isValidId(communityId)
+    ? Community.findById(communityId).select("_id name")
+    : findCommunityByName(community);
+
+const isValidId = (id) => mongoose.isObjectIdOrHexString(id);
 
 // Adds joined: true/false to each post (is the reader a member of its community?)
 const attachJoined = async (posts, userId) => {
@@ -154,12 +166,15 @@ const searchCommunities = async (req, res) => {
 
 // POST /api/posts   body: { title, body?, community: <name> }
 const createPost = async (req, res) => {
-  const { title, body, community: communityName } = req.body || {};
-  if (!communityName)
+  const { title, body, communityId, community: communityName } = req.body || {};
+  if (!communityId && !communityName)
     return res.status(400).json({ message: "Choose a community" });
 
   try {
-    const community = await findCommunityByName(communityName);
+    const community = await findCommunityForPost({
+      communityId,
+      community: communityName,
+    });
     if (!community)
       return res.status(404).json({ message: "Community not found" });
 
@@ -200,6 +215,47 @@ const updatePost = async (req, res) => {
         : res.status(404).json({ message: "Post not found" });
     }
     res.json({ post });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+// POST /api/posts/:id/join   Join the community of this post (found by its id)
+const joinPostCommunity = async (req, res) => {
+  if (!isValidId(req.params.id))
+    return res.status(404).json({ message: "Post not found" });
+
+  try {
+    const post = await Post.findById(req.params.id).select("community");
+    if (!post) return res.status(404).json({ message: "Post not found" });
+
+    const community = await Community.findById(post.community).select("_id");
+    if (!community)
+      return res.status(404).json({ message: "Community not found" });
+
+    try {
+      await Membership.create({
+        user: req.user._id,
+        community: community._id,
+        role: "member",
+      });
+    } catch (err) {
+      if (err.code === 11000) {
+        return res
+          .status(409)
+          .json({ message: "You are already a member of this community" });
+      }
+      throw err;
+    }
+
+    // $inc keeps the count right when several people join at once
+    const updated = await Community.findByIdAndUpdate(
+      community._id,
+      { $inc: { memberCount: 1 } },
+      { returnDocument: "after" },
+    ).select("name memberCount");
+
+    res.json({ community: updated, isMember: true });
   } catch (err) {
     handleDbError(err, res);
   }
@@ -248,4 +304,5 @@ module.exports = {
   updatePost,
   deletePost,
   removePostAndChildren,
+  joinPostCommunity,
 };

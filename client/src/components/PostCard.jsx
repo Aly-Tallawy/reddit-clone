@@ -70,12 +70,9 @@ export default function PostCard({
     setJoining(true);
     setError("");
     try {
-      await api(
-        `/communities/${encodeURIComponent(post.community.name)}/join`,
-        {
-          method: "POST",
-        },
-      );
+      await api(`/posts/${post._id}/join`, {
+        method: "POST",
+      });
       setJoinedHere(true);
       onJoined?.(post.community._id);
     } catch (err) {

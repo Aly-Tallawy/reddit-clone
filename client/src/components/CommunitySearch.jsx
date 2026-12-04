@@ -7,7 +7,7 @@ const DEBOUNCE_MS = 200;
 const membersText = (count = 0) => `${count} member${count === 1 ? "" : "s"}`;
 
 // "r/ ____" box that searches communities while typing.
-// value = the community name, onChange(name) = called on typing and on picking a result.
+// value = the community name. onChange(name, community) runs on typing (community = null) and on picking a result.
 export default function CommunitySearch({ value, onChange }) {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
@@ -53,7 +53,7 @@ export default function CommunitySearch({ value, onChange }) {
   }, [open]);
 
   const pick = (community) => {
-    onChange(community.name);
+    onChange(community.name, community);
     setOpen(false);
   };
 
@@ -85,7 +85,7 @@ export default function CommunitySearch({ value, onChange }) {
         <input
           value={value}
           onChange={(e) => {
-            onChange(e.target.value);
+            onChange(e.target.value, null);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}

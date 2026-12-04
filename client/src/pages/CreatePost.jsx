@@ -13,6 +13,7 @@ export default function CreatePost() {
   const [community, setCommunity] = useState(
     searchParams.get("community") || "",
   );
+  const [communityId, setCommunityId] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
@@ -28,7 +29,12 @@ export default function CreatePost() {
     try {
       await api("/posts", {
         method: "POST",
-        body: { community: community.trim(), title: title.trim(), body },
+        body: {
+          communityId,
+          community: community.trim(),
+          title: title.trim(),
+          body,
+        },
       });
       navigate("/");
     } catch (err) {
@@ -41,7 +47,13 @@ export default function CreatePost() {
     <div className="post-ui create-post">
       <h1>Create post</h1>
 
-      <CommunitySearch value={community} onChange={setCommunity} />
+      <CommunitySearch
+        value={community}
+        onChange={(name, picked) => {
+          setCommunity(name);
+          setCommunityId(picked ? picked._id : "");
+        }}
+      />
 
       <form onSubmit={handleSubmit} className="create-form">
         <div className="create-field">

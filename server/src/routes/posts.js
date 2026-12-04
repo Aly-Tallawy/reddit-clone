@@ -6,6 +6,7 @@ const {
   createPost,
   updatePost,
   deletePost,
+  joinPostCommunity,
 } = require("../controllers/postController");
 const { protect, optionalAuth } = require("../middleware/auth");
 
@@ -17,6 +18,7 @@ router.get("/", optionalAuth, listPosts);
 router.get("/:id", optionalAuth, getPost);
 
 router.post("/", protect, createPost);
+router.post("/:id/join", protect, joinPostCommunity);
 router.patch("/:id", protect, updatePost);
 router.delete("/:id", protect, deletePost);
 
