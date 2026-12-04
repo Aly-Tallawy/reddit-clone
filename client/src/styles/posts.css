@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap');
+
+.post-ui {
+  --rd-text: #0f1a1c;
+  --rd-text-weak: #576f76;
+  --rd-border: #e5ebee;
+  --rd-hover: #f2f4f5;
+  --rd-pill: #e5ebee;
+  --rd-pill-hover: #d2dadd;
+  --rd-blue: #0a449b;
+  --rd-blue-hover: #115bca;
+  --rd-link: #0045ac;
+  --rd-orange: #d93900;
+  --rd-danger: #b8001f;
+  font-family: 'Reddit Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--rd-text);
+}
+
+.post-ui button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  cursor: pointer;
+}
+.post-ui button:disabled { cursor: not-allowed; opacity: 0.5; }
+.post-ui :focus-visible { outline: 2px solid var(--rd-link); outline-offset: 2px; }
+.post-ui a { color: inherit; text-decoration: none; }
+
+.post-ui .post-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600;
+}
+.post-ui .post-btn-primary { background: var(--rd-blue); color: #fff; }
+.post-ui .post-btn-primary:hover:not(:disabled) { background: var(--rd-blue-hover); }
+.post-ui .post-btn-secondary { background: var(--rd-pill); color: var(--rd-text); }
+.post-ui .post-btn-secondary:hover { background: var(--rd-pill-hover); }
+.post-ui .post-btn-danger { background: var(--rd-danger); color: #fff; }
+.post-ui .post-error { color: var(--rd-danger); font-size: 13px; margin: 4px 0; }
+
+.post-ui .feed-tab {
+  height: 32px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--rd-text-weak);
+}
+.post-ui .feed-tab:hover { background: var(--rd-hover); }
+.post-ui .feed-tab.active { background: var(--rd-pill); color: var(--rd-text); }
+.post-ui .feed-more { display: flex; justify-content: center; margin-top: 12px; }
+.post-ui.feed {
+  background: #fff;
+  border-radius: 16px;
+  padding: 8px 8px 16px;
+  max-width: 756px;
+  margin: 0 auto;
+}
+.post-ui .feed-toolbar { display: flex; gap: 4px; padding: 4px 8px; }
+.post-ui .feed-divider { border: none; border-top: 1px solid var(--rd-border); margin: 4px 16px; }
+.post-ui .feed-message { text-align: center; padding: 40px 16px; color: var(--rd-text-weak); }
+
+.post-ui.post-card {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 16px;
+}
+.post-ui.post-card:hover { background: var(--rd-hover); }
+.post-ui.post-card-full { cursor: default; background: #fff; }
+.post-ui.post-card-full:hover { background: #fff; }
+
+.post-ui .post-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--rd-text-weak); min-height: 32px;
+}
+.post-ui .post-meta-left { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.post-ui .post-community { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--rd-text); }
+.post-ui .post-community:hover, .post-ui .post-author:hover { color: var(--rd-link); }
+.post-ui .post-author { font-weight: 600; color: var(--rd-text); }
+.post-ui .post-dot { margin: 0 2px; }
+
+.post-ui .post-title { font-size: 18px; line-height: 22px; font-weight: 600; margin: 4px 0 6px; word-break: break-word; }
+.post-ui.post-card-full .post-title { font-size: 24px; line-height: 30px; font-weight: 700; }
+.post-ui .post-title-link:visited { color: #6b6f71; }
+
+.post-ui .post-body {
+  font-size: 14px; line-height: 20px; color: var(--rd-text-weak);
+  white-space: pre-wrap; word-break: break-word; margin: 0 0 8px;
+}
+.post-ui.post-card-full .post-body { color: var(--rd-text); font-size: 15px; line-height: 22px; }
+
+.post-ui .post-body-clamp {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+
+.post-ui .post-edited { font-style: italic; }
+
+.post-ui .post-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.post-ui .post-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  background: var(--rd-pill); color: var(--rd-text); font-size: 12px; font-weight: 600;
+}
+.post-ui .post-pill:hover { background: var(--rd-pill-hover); }
+
+.post-ui .post-edit textarea {
+  width: 100%; padding: 12px 16px; font: inherit; font-size: 14px;
+  border: 1px solid var(--rd-pill-hover); border-radius: 16px; resize: vertical;
+}
+.post-ui .post-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0; }
+
+.post-ui.create-post {
+  max-width: 756px; margin: 0 auto; padding: 24px; background: #fff; border-radius: 16px;
+}
+.post-ui.create-post h1 { font-size: 24px; font-weight: 700; margin: 0 0 16px; }
+
+.post-ui .create-community { position: relative; display: inline-block; margin-bottom: 16px; }
+
+.post-ui .create-community-text {
+  display: inline-flex; align-items: center; gap: 4px; margin-bottom: 16px;
+  height: 40px; padding: 0 16px; border-radius: 999px; background: var(--rd-pill); font-weight: 600;
+}
+.post-ui .create-community-text input { border: none; background: transparent; font: inherit; outline: none; }
+
+.post-ui .create-form { display: flex; flex-direction: column; gap: 12px; }
+.post-ui .create-field { position: relative; display: flex; flex-direction: column; }
+.post-ui .create-form input, .post-ui .create-form textarea {
+  width: 100%; padding: 14px 16px; font: inherit; font-size: 14px;
+  border: 1px solid var(--rd-pill-hover); border-radius: 20px; background: #fff;
+}
+.post-ui .create-form input:focus, .post-ui .create-form textarea:focus { border-color: var(--rd-text-weak); outline: none; }
+.post-ui .create-form input[aria-label='Title'] { padding-right: 72px; }
+.post-ui .create-counter {
+  position: absolute; right: 16px; top: 16px; font-size: 12px; color: var(--rd-text-weak);
+}
+.post-ui .create-form textarea { resize: vertical; min-height: 160px; }
+.post-ui .create-actions { display: flex; justify-content: flex-end; }
+
+.post-ui .feed-toolbar { align-items: center; }
+.post-ui .feed-create { margin-left: auto; height: 36px; font-size: 13px; border-radius: 999px; }
+.post-ui .post-join { height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600; background: var(--rd-blue); color: #fff; }
+.post-ui .community-search { position: relative; display: inline-block; }
+.post-ui .community-search-list { position: absolute; top: 44px; left: 0; z-index: 20; width: 300px; list-style: none; margin: 0; padding: 8px; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
+.post-ui .community-search-list button { display: flex; justify-content: space-between; width: 100%; padding: 8px; border-radius: 8px; font-weight: 600; }
+.post-ui .community-search-list button.highlighted { background: var(--rd-hover); }
+.post-ui .community-search-list > .muted { padding: 8px; }
