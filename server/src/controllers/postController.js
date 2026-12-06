@@ -134,7 +134,7 @@ const removePostAndChildren = async (postId) => {
   await Promise.all([
     Post.deleteOne({ _id: postId }),
     Vote.deleteMany({ post: postId }),
-    Comment.deleteMany({ post: postId }),
+    Comment.deleteMany({ postId: postId }),
   ]);
 };
 

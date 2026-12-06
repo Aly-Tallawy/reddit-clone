@@ -3,7 +3,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CommentForm from "./CommentForm";
 import "../styles/comments.css";
 
-const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" });
+const relativeTime = new Intl.RelativeTimeFormat("en", {
+    numeric: "auto",
+    style: "narrow"
+});
+
 const timestampUnits = [
     ["year", 31536000],
     ["month", 2592000],
@@ -15,76 +19,120 @@ const timestampUnits = [
 function formatTimestamp(date) {
     const secondsAgo = Math.max(0, (Date.now() - date.getTime()) / 1000);
     const unit = timestampUnits.find(([, seconds]) => secondsAgo >= seconds);
-    return unit ? relativeTime.format(-Math.floor(secondsAgo / unit[1]), unit[0]) : "just now";
+    return unit
+        ? relativeTime.format(-Math.floor(secondsAgo / unit[1]), unit[0])
+        : "just now";
 }
 
 function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
+    const [sortBy, setSortBy] = useState("new");
+
     const threadId = useId();
     const location = useLocation();
     const navigate = useNavigate();
 
     const startReply = (commentId) => {
         if (!currentUserId) {
-            navigate("/login", { state: { from: location, returnOnCancel: true } });
+            navigate("/login", {
+                state: { from: location, returnOnCancel: true }
+            });
             return;
         }
+
         setActiveForm({ commentId, mode: "reply" });
     };
 
     const toggleThread = (commentId) => {
         setCollapsedThreads((previous) => {
             const next = new Set(previous);
+
             if (next.has(commentId)) {
                 next.delete(commentId);
             } else {
                 next.add(commentId);
             }
+
             return next;
         });
     };
-    const commentsByParent = Map.groupBy(comments, (comment) => comment.parentCommentId);
+
+    const sortedComments = [...comments].sort((a, b) =>
+        sortBy === "new"
+            ? new Date(b.createdAt) - new Date(a.createdAt)
+            : new Date(a.createdAt) - new Date(b.createdAt)
+    );
+
+    const commentsByParent = Map.groupBy(
+        sortedComments,
+        (comment) => comment.parentCommentId
+    );
+
     const rootComments = commentsByParent.get(null) ?? [];
 
     const renderComment = (comment, isReply = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
-        const isOwner = !!currentUserId && comment.authorId === currentUserId;
+        const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         const isCollapsed = collapsedThreads.has(comment._id);
-        const formMode = activeForm?.commentId === comment._id ? activeForm.mode : null;
+
+        const formMode =
+            activeForm?.commentId === comment._id
+                ? activeForm.mode
+                : null;
+
         const repliesId = `${threadId}-replies-${comment._id}`;
         const menuId = `${threadId}-actions-${comment._id}`;
         const createdAt = comment.createdAt ? new Date(comment.createdAt) : null;
         const hasTimestamp = createdAt && Number.isFinite(createdAt.getTime());
+
         return (
             <div key={comment._id} className="comment-item">
-                {isReply && <span className="comment-branch" aria-hidden="true" />}
+
+                {isReply && (
+                    <span className="comment-branch" aria-hidden="true" />
+                )}
+
                 <div className="comment-body">
                     <span className="comment-avatar" aria-hidden="true">
-                        {!comment.isDeleted && comment.avatarUrl && (
+                        {!comment.isDeleted && comment.authorId?.avatarUrl && (
                             <img
-                                key={comment.avatarUrl}
-                                src={comment.avatarUrl}
+                                key={comment.authorId.avatarUrl}
+                                src={comment.authorId.avatarUrl}
                                 alt=""
-                                onError={(event) => { event.currentTarget.hidden = true; }}
+                                onError={(event) => {
+                                    event.currentTarget.hidden = true;
+                                }}
                             />
                         )}
                     </span>
+
                     {replies.length > 0 && !isCollapsed && (
                         <span className="comment-thread-stem" aria-hidden="true" />
                     )}
+
                     <div className="comment-main">
                         <div className="comment-meta">
                             <span className="comment-username">
-                                {comment.isDeleted ? "[deleted]" : comment.username || "Unknown user"}
+                                {comment.isDeleted
+                                    ? "[deleted]"
+                                    : comment.authorId?.username || "Unknown user"}
                             </span>
+
                             {hasTimestamp && (
-                                <time dateTime={createdAt.toISOString()} title={createdAt.toLocaleString()}>
+                                <time
+                                    dateTime={createdAt.toISOString()}
+                                    title={createdAt.toLocaleString()}
+                                >
                                     {formatTimestamp(createdAt)}
                                 </time>
                             )}
                         </div>
-                        <p className="comment-content">{comment.content}</p>
+
+                        <p className="comment-content">
+                            {comment.content}
+                        </p>
+
                         <div className="comment-actions">
                             {replies.length > 0 && (
                                 <button
@@ -95,70 +143,141 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                     aria-controls={repliesId}
                                     onClick={() => toggleThread(comment._id)}
                                 >
-                                    <span aria-hidden="true">{isCollapsed ? "+" : "−"}</span>
+                                    <span aria-hidden="true">
+                                        {isCollapsed ? "+" : "−"}
+                                    </span>
                                 </button>
                             )}
+
                             {!comment.isDeleted && (
-                                <button type="button" className="comment-action"
-                                    onClick={() => startReply(comment._id)}>
-                                    <span className="comment-reply-icon" aria-hidden="true" /> Reply
+                                <button
+                                    type="button"
+                                    className="comment-action"
+                                    onClick={() => startReply(comment._id)}
+                                >
+                                    <span
+                                        className="comment-reply-icon"
+                                        aria-hidden="true"
+                                    />
+                                    Reply
                                 </button>
                             )}
+
                             {isOwner && !comment.isDeleted && (
                                 <>
-                                    <button type="button" className="comment-action comment-more"
-                                        popoverTarget={menuId} aria-label="More comment actions">
+                                    <button
+                                        type="button"
+                                        className="comment-action comment-more"
+                                        popoverTarget={menuId}
+                                        aria-label="More comment actions"
+                                    >
                                         <span aria-hidden="true">⋯</span>
                                     </button>
-                                    <div className="comment-menu" id={menuId} popover="auto" aria-label="Comment actions">
-                                        <button type="button" popoverTarget={menuId} popoverTargetAction="hide"
-                                            onClick={() => setActiveForm({ commentId: comment._id, mode: "edit" })}>
+
+                                    <div
+                                        className="comment-menu"
+                                        id={menuId}
+                                        popover="auto"
+                                        aria-label="Comment actions"
+                                    >
+                                        <button
+                                            type="button"
+                                            popoverTarget={menuId}
+                                            popoverTargetAction="hide"
+                                            onClick={() =>
+                                                setActiveForm({
+                                                    commentId: comment._id,
+                                                    mode: "edit"
+                                                })
+                                            }
+                                        >
                                             Edit
                                         </button>
-                                        <button type="button" popoverTarget={menuId} popoverTargetAction="hide"
-                                            onClick={() => onDelete(comment._id)}>
+
+                                        <button
+                                            type="button"
+                                            popoverTarget={menuId}
+                                            popoverTargetAction="hide"
+                                            onClick={async () => {
+                                                try {
+                                                    await onDelete(comment._id);
+                                                } catch (error) {
+                                                    // Error is displayed in Post.jsx.
+                                                }
+                                            }}
+                                        >
                                             Delete
                                         </button>
                                     </div>
                                 </>
                             )}
                         </div>
+
                         {!!currentUserId && !comment.isDeleted && formMode === "reply" && (
                             <CommentForm
                                 placeholder="Write a reply..."
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
-                                onSubmit={(content) => {
-                                    onReply(content, comment._id);
+                                onSubmit={async (content) => {
+                                    await onReply(content, comment._id);
                                     setActiveForm(null);
                                 }}
                             />
                         )}
+
                         {isOwner && !comment.isDeleted && formMode === "edit" && (
                             <CommentForm
                                 initialContent={comment.content}
                                 placeholder="Edit your comment"
                                 submitLabel="Save"
                                 onCancel={() => setActiveForm(null)}
-                                onSubmit={(content) => {
-                                    onEdit(comment._id, content);
+                                onSubmit={async (content) => {
+                                    await onEdit(comment._id, content);
                                     setActiveForm(null);
                                 }}
                             />
                         )}
                     </div>
                 </div>
+
                 {replies.length > 0 && (
-                    <div id={repliesId} className="comment-replies" hidden={isCollapsed}>
+                    <div
+                        id={repliesId}
+                        className="comment-replies"
+                        hidden={isCollapsed}
+                    >
                         {replies.map((reply) => renderComment(reply, true))}
                     </div>
                 )}
             </div>
         );
     };
+
     return (
         <div className="comment-list">
-            {rootComments.map((comment) => renderComment(comment))}
+
+            {comments.length > 0 && (
+                <div className="comment-sort">
+                    <label htmlFor="comment-sort">Sort by: </label>
+                    <select
+                        id="comment-sort"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                    >
+                        <option value="new">New</option>
+                        <option value="old">Old</option>
+                    </select>
+                </div>
+            )}
+
+            {comments.length === 0 ? (
+                <p className="comments-empty">
+                    No comments yet. Be the first to share your thoughts!
+                </p>
+            ) : (
+                rootComments.map((comment) => renderComment(comment))
+            )}
+
         </div>
     );
 }

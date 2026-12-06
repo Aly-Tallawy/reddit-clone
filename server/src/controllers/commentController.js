@@ -8,7 +8,8 @@ const getComments = async (req,res,next) => {
       if (!mongoose.isObjectIdOrHexString(postId)) {
         return res.status(400).json({ message: "Invalid post ID" });
       }
-      const comments = await Comment.find({postId:postId});
+      const comments = await Comment.find({ postId: postId })
+       .populate("authorId", "username avatarUrl");
       res.status(200).json(comments);
     } catch (error) {
         next(error);
@@ -50,6 +51,11 @@ const createComment = async (req,res,next) => {
                 message: "Parent comment belongs to a different post"
             });
         }
+        if (parentComment.isDeleted) {
+            return res.status(400).json({
+                message: "Cannot reply to a deleted comment"
+            });
+        }
         }  
 
         const comment = await Comment.create({
@@ -59,6 +65,7 @@ const createComment = async (req,res,next) => {
             parentCommentId: parentCommentId
         });
 
+        await comment.populate("authorId", "username avatarUrl");
         return res.status(201).json(comment);
     } 
     catch (error) {
@@ -97,6 +104,7 @@ const editComment= async (req,res,next) => {
         comment.content=content;
 
         await comment.save();
+        await comment.populate("authorId", "username avatarUrl");
         return res.status(200).json(comment);
     } catch (error) {
         next(error);
