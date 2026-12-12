@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import '../styles/votes.css';
@@ -18,9 +18,10 @@ function Arrow({ filled, down }) {
   );
 }
 
-export default function VoteButtons({ postId, initialScore, initialVote = 0 }) {
+export default function VoteButtons({ postId, commentId, initialScore = 0, initialVote = 0 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [score, setScore] = useState(initialScore);
   const [vote, setVote] = useState(initialVote);
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,11 @@ export default function VoteButtons({ postId, initialScore, initialVote = 0 }) {
   }, [initialScore, initialVote]);
 
   const cast = async (direction) => {
-    if (!user) return navigate('/login');
+    if (!user) {
+      return navigate('/login', commentId
+        ? { state: { from: location, returnOnCancel: true } }
+        : undefined);
+    }
     if (busy) return;
 
     const next = vote === direction ? 0 : direction;
@@ -44,7 +49,8 @@ export default function VoteButtons({ postId, initialScore, initialVote = 0 }) {
     setVote(next);
     setBusy(true);
     try {
-      const data = await api(`/votes/${postId}`, { method: 'POST', body: { value: next } });
+      const path = commentId ? `/comments/${commentId}/vote` : `/votes/${postId}`;
+      const data = await api(path, { method: 'POST', body: { value: next } });
       setScore(data.score);
       setVote(data.myVote);
     } catch {
@@ -69,7 +75,7 @@ export default function VoteButtons({ postId, initialScore, initialVote = 0 }) {
               aria-label="Downvote" aria-pressed={vote === -1} onClick={() => cast(-1)}>
         <Arrow filled={vote === -1} down />
       </button>
-      {error && <span className="vote-error">{error}</span>}
+      {error && <span className="vote-error" role="alert">{error}</span>}
     </div>
   );
 }

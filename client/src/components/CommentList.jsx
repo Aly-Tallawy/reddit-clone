@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CommentForm from "./CommentForm";
+import VoteButtons from "./VoteButtons";
 import "../styles/comments.css";
 
 const relativeTime = new Intl.RelativeTimeFormat("en", {
@@ -147,6 +148,14 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                         {isCollapsed ? "+" : "−"}
                                     </span>
                                 </button>
+                            )}
+
+                            {!comment.isDeleted && (
+                                <VoteButtons
+                                    commentId={comment._id}
+                                    initialScore={comment.score}
+                                    initialVote={comment.myVote}
+                                />
                             )}
 
                             {!comment.isDeleted && (

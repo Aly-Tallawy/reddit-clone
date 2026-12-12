@@ -404,3 +404,9 @@
     font-size: 14px;
     margin: 8px 0;
 }
+.comments-loading {
+    text-align: center;
+    color: #576f76;
+    font-size: 14px;
+    padding: 32px;
+}

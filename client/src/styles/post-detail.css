@@ -1,0 +1,304 @@
+body:has(.post-detail) {
+    background: #fff;
+}
+
+main:has(> .post-detail) {
+    max-width: 816px;
+    margin-block: clamp(16px, 4vw, 36px);
+    padding-inline: clamp(16px, 4vw, 32px);
+}
+
+.post-detail {
+    --detail-ink: #17252c;
+    --detail-muted: #52636c;
+    --detail-surface: #f3f6f7;
+    --detail-border: #d5dfe3;
+    --detail-accent: #185776;
+    --detail-error: #a42432;
+    font-family: 'Reddit Sans', system-ui, sans-serif;
+    color: var(--detail-ink);
+}
+
+.post-detail :focus-visible {
+    outline: 2px solid var(--detail-accent);
+    outline-offset: 2px;
+}
+
+.post-detail .post-card-full {
+    padding: 0;
+    color: inherit;
+    --rd-pill: var(--detail-surface);
+    --rd-pill-hover: #e3ebee;
+    --rd-text-weak: var(--detail-muted);
+}
+
+.post-detail .post-meta-left {
+    overflow-wrap: anywhere;
+}
+
+.post-detail .post-card-full .post-title {
+    font-size: clamp(22px, 4vw, 30px);
+    line-height: 1.2;
+    margin: 6px 0 12px;
+}
+
+.post-detail .post-card-full .post-body {
+    color: inherit;
+    margin-bottom: 16px;
+}
+
+.post-detail .post-actions {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+.post-detail .post-actions .post-pill {
+    height: 36px;
+    font-size: 13px;
+}
+
+.post-detail .vote-col {
+    position: relative;
+    flex-direction: row;
+    gap: 2px;
+    width: auto;
+    padding: 0 2px;
+    border-radius: 999px;
+    background: var(--detail-surface);
+}
+
+.post-detail .vote-col .vote-arrow {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 36px;
+}
+
+.post-detail .vote-col .vote-arrow:hover {
+    background: var(--rd-pill-hover);
+}
+
+.post-detail .vote-col .vote-arrow svg {
+    width: 18px;
+    height: 18px;
+}
+
+.post-detail .vote-score {
+    min-width: 1ch;
+    text-align: center;
+    font-size: 13px;
+}
+
+.post-detail .vote-arrow.up:is(:hover, .active),
+.post-detail .vote-score.up {
+    color: #b83710;
+}
+
+.post-detail .vote-arrow.down:is(:hover, .active),
+.post-detail .vote-score.down {
+    color: #414bb2;
+}
+
+.post-detail .vote-error {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    color: var(--detail-error);
+    font-size: 12px;
+}
+
+.post-detail .post-actions:has(.vote-error) {
+    padding-bottom: 20px;
+}
+
+.post-detail .comment-actions {
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.post-detail .comment-actions:has(.vote-error) {
+    margin-bottom: 20px;
+}
+
+.post-detail .comment-actions .vote-col {
+    color: var(--detail-muted);
+    background: transparent;
+}
+
+.post-detail .comment-actions .vote-col .vote-arrow {
+    width: 28px;
+    height: 32px;
+    padding: 0;
+    color: inherit;
+}
+
+.post-detail .comment-actions .vote-col .vote-arrow.up:is(:hover, .active) {
+    color: #b83710;
+}
+
+.post-detail .comment-actions .vote-col .vote-arrow.down:is(:hover, .active) {
+    color: #414bb2;
+}
+
+.post-detail #comments {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--detail-border);
+    scroll-margin-block-start: 16px;
+}
+
+.post-detail .comments-heading {
+    margin: 0 0 12px;
+    color: inherit;
+}
+
+.post-detail .comment-form {
+    margin-bottom: 12px;
+    border-color: var(--detail-border);
+    background: #fff;
+}
+
+.post-detail .comment-form:focus-within {
+    border-color: var(--detail-accent);
+}
+
+.post-detail .comment-form textarea,
+.post-detail .comment-composer-placeholder {
+    color: var(--detail-ink);
+}
+
+.post-detail .comment-form textarea::placeholder,
+.post-detail .comment-composer-placeholder {
+    color: var(--detail-muted);
+}
+
+.post-detail .comment-composer-link:hover {
+    background: var(--detail-surface);
+}
+
+.post-detail .comment-form-expanded textarea {
+    min-height: 72px;
+}
+
+.post-detail .comment-form-actions {
+    flex-wrap: wrap;
+}
+
+.post-detail .comment-form-actions button {
+    min-height: 36px;
+    font: 600 13px/1.2 'Reddit Sans', system-ui, sans-serif;
+}
+
+.post-detail .comment-form .comment-submit {
+    background: var(--detail-accent);
+}
+
+.post-detail .comment-form .comment-submit:disabled {
+    background: var(--detail-surface);
+    color: var(--detail-muted);
+}
+
+.post-detail .comment-form .comment-cancel {
+    background: var(--detail-surface);
+    color: var(--detail-ink);
+}
+
+.post-detail .comment-sort {
+    margin-bottom: 16px;
+    color: var(--detail-muted);
+}
+
+.post-detail .comment-sort select {
+    min-height: 36px;
+    padding-inline: 10px;
+    background: var(--detail-surface);
+    color: var(--detail-ink);
+}
+
+.post-detail .comment-sort select:hover,
+.post-detail .comment-action:hover {
+    background: #e3ebee;
+}
+
+.post-detail .comment-list {
+    --comment-avatar-size: 32px;
+    --comment-indent: 40px;
+    --comment-thread-color: var(--detail-border);
+    --comment-thread-hover: #82949d;
+    --comment-thread-width: 1px;
+    --comment-toggle-size: 22px;
+    --comment-toggle-gap: 2px;
+    padding: 4px;
+}
+
+.post-detail .comment-body {
+    min-width: calc(var(--comment-indent) + 8.5rem);
+}
+
+.post-detail .comment-meta {
+    min-height: 24px;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.post-detail .comment-meta time,
+.post-detail .comment-action {
+    color: var(--detail-muted);
+}
+
+.post-detail .comment-content {
+    color: inherit;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.post-detail .comment-action {
+    min-height: 32px;
+    font-family: inherit;
+}
+
+.post-detail .comment-actions > .comment-thread-toggle {
+    border-width: 1px;
+    background: #fff;
+    color: var(--detail-ink);
+    box-shadow: 0 0 0 var(--comment-toggle-gap) #fff;
+}
+
+.post-detail .comment-actions > .comment-thread-toggle:hover {
+    background: var(--detail-surface);
+}
+
+.post-detail .post-detail-message,
+.post-detail .comments-empty {
+    margin: 0;
+    padding: 24px 16px;
+    border-radius: 12px;
+    background: var(--detail-surface);
+    color: var(--detail-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+.post-detail .post-detail-error,
+.post-detail .comments-error,
+.post-detail .post-error {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff3f4;
+    color: var(--detail-error);
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .post-detail .comment-list {
+        --comment-avatar-size: 26px;
+        --comment-indent: 32px;
+    }
+
+    .post-detail .comment-form textarea {
+        font-size: 16px;
+    }
+}

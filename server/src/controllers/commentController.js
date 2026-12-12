@@ -1,6 +1,7 @@
 const Comment = require("../models/Comment");
 const Post = require("../models/Post");
 const mongoose = require("mongoose");
+const { attachCommentVotes, castCommentVote } = require("../services/commentVoteService");
 
 const getComments = async (req,res,next) => {
     try {
@@ -8,12 +9,20 @@ const getComments = async (req,res,next) => {
       if (!mongoose.isObjectIdOrHexString(postId)) {
         return res.status(400).json({ message: "Invalid post ID" });
       }
-      const comments = await Comment.find({ postId: postId })
-       .populate("authorId", "username avatarUrl");
-      res.status(200).json(comments);
+      const comments = await Comment.find({postId:postId})
+     .populate("authorId", "username avatarUrl")
+     .lean();
+
+      const visibleComments = comments.map((comment) =>
+        comment.isDeleted
+            ? { ...comment, authorId: null }
+            : comment
+      );
+
+      res.status(200).json(await attachCommentVotes(visibleComments, req.user?._id));
     } catch (error) {
-        next(error);
-    }
+            next(error);
+        }
 }
 
 const createComment = async (req,res,next) => {
@@ -134,9 +143,15 @@ const deleteComment= async (req,res,next) => {
     }
 }
 
+const voteOnComment = async (req, res) => {
+    const result = await castCommentVote(req.user._id, req.params.commentId, req.body?.value);
+    res.json(result);
+};
+
 module.exports = {
     getComments,
     createComment,
     editComment,
-    deleteComment
+    deleteComment,
+    voteOnComment
 };

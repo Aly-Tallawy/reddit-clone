@@ -5,6 +5,7 @@ import CommentList from "../components/CommentList";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api";
 import PostCard from "../components/PostCard";
+import "../styles/post-detail.css";
 
 function Post() {
     const { user } = useAuth();
@@ -14,29 +15,45 @@ function Post() {
     const [post, setPost] = useState(null);
     const { id } = useParams();
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
     useEffect(() => {
-        const fetchPost = async () => {
+        let cancelled = false;
+
+        const fetchData = async () => {
+            setLoading(true);
+            setLoadError("");
+            setError("");
+            setPost(null);
+            setComments([]);
+
             try {
-                const data = await api(`/posts/${id}`);
-                setPost(data.post);
+                const postData = await api(`/posts/${id}`);
+                const commentsData = await api(`/comments/post/${id}`);
+
+                if (!cancelled) {
+                    setPost(postData.post);
+                    setComments(commentsData);
+                }
             } catch (error) {
-                console.error(error);
+                if (!cancelled) {
+                    setLoadError(
+                        error.status === 404
+                            ? "Post not found."
+                            : "Could not load the post or comments."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
-     fetchPost();
-   }, [id]);
+       fetchData();
 
-   useEffect(() => {
-        const fetchComments = async () => {
-            try {
-                const data = await api(`/comments/post/${id}`);
-                setComments(data);
-            } catch (error) {
-                console.error(error);
-            }
+        return () => {
+            cancelled = true;
         };
-
-        fetchComments();
     }, [id]);
 
   const addComment = async (content, parentCommentId = null) => {
@@ -66,7 +83,7 @@ function Post() {
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? { ...comment, content: "[deleted]", isDeleted: true }
+                    ? { ...comment, content: "[deleted]", isDeleted: true, authorId: null }
                     : comment
             )
         );
@@ -88,7 +105,7 @@ function Post() {
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? updatedComment
+                    ? { ...comment, ...updatedComment }
                     : comment
             )
         );
@@ -97,29 +114,55 @@ function Post() {
         throw error;
     }
   };
- return (
-    <div className="comments-section">
-        {post && <PostCard key={post._id} post={post} full={true} />}
-        <h3 className="comments-heading">
-            {error && <p className="comments-error">{error}</p>}
-            Comments ({comments.filter(comment => !comment.isDeleted).length})
-        </h3>
-        {currentUserId ? (
-            <CommentForm onSubmit={addComment} />
-        ) : (
-            <Link className="comment-form comment-composer-link" to="/login" state={{ from: location, returnOnCancel: true }}>
-                <span className="comment-composer-placeholder">Join the conversation</span>
-            </Link>
-        )}
-        <CommentList
-            comments={comments}
-            onReply={addComment}
-            onDelete={deleteComment}
-            onEdit={editComment}
-            currentUserId={currentUserId}
-        />
-    </div>
-  );
+
+    useEffect(() => {
+        if (!loading && !loadError && location.hash === "#comments") {
+            document.getElementById("comments")?.scrollIntoView();
+        }
+    }, [loading, loadError, location.hash]);
+
+    const commentCount = comments.filter((comment) => !comment.isDeleted).length;
+
+    return (
+        <div className="post-detail">
+            {loading ? (
+                <p className="post-detail-message" role="status">Loading post…</p>
+            ) : loadError ? (
+                <p className="post-detail-message post-detail-error" role="alert">{loadError}</p>
+            ) : (
+                <>
+                    {post && <PostCard key={post._id} post={post} full commentCount={commentCount} />}
+                    <section id="comments" aria-labelledby="comments-heading">
+                        <h2 id="comments-heading" className="comments-heading">
+                            Comments ({commentCount})
+                        </h2>
+                        {error && <p className="comments-error" role="alert">{error}</p>}
+                        {currentUserId ? (
+                            <CommentForm onSubmit={addComment} />
+                        ) : (
+                            <Link
+                                className="comment-form comment-composer-link"
+                                to="/login"
+                                state={{ from: location, returnOnCancel: true }}
+                            >
+                                <span className="comment-composer-placeholder">Join the conversation</span>
+                            </Link>
+                        )}
+                        <CommentList
+                            comments={comments}
+                            onReply={addComment}
+                            onDelete={deleteComment}
+                            onEdit={editComment}
+                            currentUserId={currentUserId}
+                        />
+                    </section>
+                </>
+            )}
+        </div>
+    );
 }
 
-export default Post;
+export default function PostPage() {
+    const { id } = useParams();
+    return <Post key={id} />;
+}

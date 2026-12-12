@@ -19,7 +19,7 @@ export function timeAgo(date) {
   return `${Math.floor(days / 365)} yr. ago`;
 }
 
-export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted }) {
+export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted, commentCount }) {
   const { user } = useAuth();
   const [post, setPost] = useState(initialPost);
   const [editing, setEditing] = useState(false);
@@ -61,7 +61,7 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
   );
 
   return (
-    <article className="post-ui post-card">
+    <article className={full ? 'post-ui post-card post-card-full' : 'post-ui post-card'}>
       <header className="post-meta">
         <div className="post-meta-left">
           {showCommunity && post.community ? (
@@ -99,7 +99,14 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
 
       <footer className="post-actions">
         <VoteButtons postId={post._id} initialScore={post.score} initialVote={post.myVote} />
-        <Link to={`${postPath}#comments`} className="post-pill">Comments</Link>
+        {commentCount === undefined ? (
+          <Link to={`${postPath}#comments`} className="post-pill">Comments</Link>
+        ) : (
+          <a href="#comments" className="post-pill" aria-label={`Comments (${commentCount})`}>
+            <span className="comment-reply-icon" aria-hidden="true" />
+            {commentCount}
+          </a>
+        )}
         {isAuthor && !editing && (
           <button className="post-pill" onClick={() => { setDraft(post.body); setEditing(true); }}>Edit</button>
         )}
