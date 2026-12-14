@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../api";
 import PostCard from "../components/PostCard";
 import "../styles/post-detail.css";
+import SummarizeButton from "../components/SummarizeButton";
 
 function Post() {
     const { user } = useAuth();
@@ -131,7 +132,8 @@ function Post() {
                 <p className="post-detail-message post-detail-error" role="alert">{loadError}</p>
             ) : (
                 <>
-                    {post && <PostCard key={post._id} post={post} full commentCount={commentCount} />}
+                    {post && <PostCard key={post._id} post={post} full commentCount={commentCount} onEdited={setPost} />}
+                    {post && <SummarizeButton key={`${post._id}:${post.body}`} postId={post._id} />}
                     <section id="comments" aria-labelledby="comments-heading">
                         <h2 id="comments-heading" className="comments-heading">
                             Comments ({commentCount})

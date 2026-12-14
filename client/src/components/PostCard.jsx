@@ -19,7 +19,7 @@ export function timeAgo(date) {
   return `${Math.floor(days / 365)} yr. ago`;
 }
 
-export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted, commentCount }) {
+export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted, onEdited, commentCount }) {
   const { user } = useAuth();
   const [post, setPost] = useState(initialPost);
   const [editing, setEditing] = useState(false);
@@ -35,7 +35,9 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
     setError('');
     try {
       const data = await api(`/posts/${post._id}`, { method: 'PATCH', body: { body: draft } });
-      setPost({ ...post, body: data.post.body, edited: true });
+      const updatedPost = { ...post, body: data.post.body, edited: true };
+      setPost(updatedPost);
+      onEdited?.(updatedPost);
       setEditing(false);
     } catch (err) {
       setError(err.message);
