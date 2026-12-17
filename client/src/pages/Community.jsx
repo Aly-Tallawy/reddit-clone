@@ -42,6 +42,11 @@ export default function Community() {
   const [savingColor, setSavingColor] = useState(false);
   const [colorNote, setColorNote] = useState("");
 
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [roleBusy, setRoleBusy] = useState(""); // the username being changed
+  const [memberNote, setMemberNote] = useState("");
+
   // Load the community when the page opens, or when the name changes.
   useEffect(() => {
     let active = true;
@@ -137,14 +142,56 @@ export default function Community() {
     setSavingColor(false);
   };
 
+  // The member list is private, so only fetch it once Mod tools is opened.
+  useEffect(() => {
+    if (!toolsOpen || !data?.isModerator) return undefined;
+    let active = true;
+    setMembersLoading(true);
+    setMemberNote("");
+
+    api(`/communities/${encodeURIComponent(name)}/members`)
+      .then((result) => {
+        if (active) setMembers(result.members);
+      })
+      .catch((err) => {
+        if (active) setMemberNote(err.message);
+      })
+      .finally(() => {
+        if (active) setMembersLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [toolsOpen, name, data?.isModerator]);
+
+  const changeRole = async (username, role) => {
+    setRoleBusy(username);
+    setMemberNote("");
+    try {
+      await api(
+        `/communities/${encodeURIComponent(name)}/members/${encodeURIComponent(username)}`,
+        { method: "PATCH", body: { role } },
+      );
+      // Change the one row instead of fetching the whole list again.
+      setMembers((old) =>
+        old.map((m) => (m.username === username ? { ...m, role } : m)),
+      );
+    } catch (err) {
+      setMemberNote(err.message);
+    }
+    setRoleBusy("");
+  };
+
   if (status === "loading") return <p className="c-state">Loading...</p>;
   if (status === "missing") return <p className="c-state">There is no community called r/{name}.</p>;
   if (status === "error")
     return <p className="c-state error">Something went wrong. Please refresh the page.</p>;
 
-  const { community, moderator, isMember, isModerator } = data;
+  const { community, moderator, isMember, isModerator, isCreator } = data;
   const accent = community.themeColor || DEFAULT_COLOR;
-  const members = community.memberCount === 1 ? "1 member" : `${community.memberCount} members`;
+  const memberLabel =
+    community.memberCount === 1 ? "1 member" : `${community.memberCount} members`;
   const created = new Date(community.createdAt).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
@@ -159,7 +206,7 @@ export default function Community() {
         <div className="c-icon">{community.name.charAt(0).toUpperCase()}</div>
         <div className="c-titles">
           <h1>r/{community.name}</h1>
-          <div className="c-sub">{members}</div>
+          <div className="c-sub">{memberLabel}</div>
         </div>
 
         <div className="c-headbtns">
@@ -315,7 +362,7 @@ export default function Community() {
 
             <div className="c-fact">Created {created}</div>
             <div className="c-fact">
-              Moderator {moderator ? `u/${moderator}` : "unknown"}
+              Owner {moderator ? `u/${moderator}` : "unknown"}
             </div>
 
             <div className="c-stats">
@@ -327,6 +374,7 @@ export default function Community() {
           </div>
 
           {isModerator && toolsOpen && (
+            <>
             <div className="c-card c-tools">
               <h3>Community colour</h3>
               <p>Used on this page, and other pages can use it too.</p>
@@ -361,6 +409,59 @@ export default function Community() {
                 <p className={colorNote === "Saved" ? "c-note" : "c-note error"}>{colorNote}</p>
               )}
             </div>
+
+            <div className="c-card c-tools">
+              <h3>Members</h3>
+              <p>
+                A moderator can remove posts and comments. Only the owner can
+                take that away again.
+              </p>
+
+              {membersLoading && <p className="c-note">Loading members...</p>}
+
+              {!membersLoading && members.length > 0 && (
+                <ul className="c-members">
+                  {members.map((m) => (
+                    <li key={m.username} className="c-member">
+                      <div className="c-mavatar">
+                        {m.username.charAt(0).toUpperCase()}
+                      </div>
+
+                      <div className="c-mname">
+                        u/{m.username}
+                        {m.isCreator && <span className="c-tag owner">Owner</span>}
+                        {!m.isCreator && m.role === "moderator" && (
+                          <span className="c-tag">Mod</span>
+                        )}
+                      </div>
+
+                      {!m.isCreator && m.role === "member" && (
+                        <button
+                          className="c-rolebtn"
+                          onClick={() => changeRole(m.username, "moderator")}
+                          disabled={roleBusy === m.username}
+                        >
+                          {roleBusy === m.username ? "..." : "Make moderator"}
+                        </button>
+                      )}
+
+                      {!m.isCreator && m.role === "moderator" && isCreator && (
+                        <button
+                          className="c-rolebtn danger"
+                          onClick={() => changeRole(m.username, "member")}
+                          disabled={roleBusy === m.username}
+                        >
+                          {roleBusy === m.username ? "..." : "Remove moderator"}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {memberNote && <p className="c-note error">{memberNote}</p>}
+            </div>
+            </>
           )}
         </aside>
       </div>
