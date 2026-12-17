@@ -19,8 +19,8 @@ app.use('/api/users', require('./routes/users'));
 // Empty route files crash the server ("handler must be a function").
 // app.use('/api/communities', require('./routes/communities')); // Member 2
 // app.use('/api/posts', require('./routes/posts'));             // Member 3
- app.use('/api/votes', require('./routes/votes'));             // Member 4
-// app.use('/api/ai', require('./routes/ai'));                   // Member 4
+app.use('/api/votes', require('./routes/votes'));             // Member 4
+app.use('/api/ai', require('./routes/ai'));                   // Member 4
 // app.use('/api/comments', require('./routes/comments'));       // Member 5
 // app.use('/api/search', require('./routes/search'));           // Member 6
 
