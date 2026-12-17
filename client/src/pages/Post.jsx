@@ -84,7 +84,7 @@ function Post() {
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? { ...comment, content: "[deleted]", isDeleted: true, authorId: null }
+                    ? { ...comment, content: "[deleted]", status: "deleted", authorId: null, score: 0, myVote: 0 }
                     : comment
             )
         );
@@ -122,7 +122,7 @@ function Post() {
         }
     }, [loading, loadError, location.hash]);
 
-    const commentCount = comments.filter((comment) => !comment.isDeleted).length;
+    const commentCount = comments.filter((comment) => comment.status === "active").length;
 
     return (
         <div className="post-detail">

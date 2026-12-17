@@ -19,7 +19,7 @@ async function getVoteTotals(commentIds, userId) {
 }
 
 async function attachCommentVotes(comments, userId) {
-  const ids = comments.filter((comment) => !comment.isDeleted).map((comment) => comment._id);
+  const ids = comments.filter((comment) => comment.status === 'active').map((comment) => comment._id);
   const totals = ids.length ? await getVoteTotals(ids, userId) : new Map();
 
   return comments.map((comment) => ({
@@ -32,8 +32,8 @@ async function castCommentVote(userId, commentId, value) {
   if (!mongoose.isObjectIdOrHexString(commentId)) throw new VoteError(400, 'Invalid comment ID');
   if (![-1, 0, 1].includes(value)) throw new VoteError(400, 'value must be -1, 0 or 1');
 
-  const comment = await Comment.findById(commentId).select('isDeleted').lean();
-  if (!comment || comment.isDeleted) throw new VoteError(404, 'Comment not found');
+  const comment = await Comment.exists(Comment.activeFilter(commentId));
+  if (!comment) throw new VoteError(404, 'Comment not found');
 
   const filter = { comment: comment._id, user: userId };
   const update = { $set: { value } };

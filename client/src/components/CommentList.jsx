@@ -59,11 +59,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
         });
     };
 
-    const sortedComments = [...comments].sort((a, b) =>
-        sortBy === "new"
+    const sortedComments = [...comments].sort((a, b) => {
+        if (sortBy === "top") {
+            return (b.score ?? 0) - (a.score ?? 0);
+        }
+
+        return sortBy === "new"
             ? new Date(b.createdAt) - new Date(a.createdAt)
-            : new Date(a.createdAt) - new Date(b.createdAt)
-    );
+            : new Date(a.createdAt) - new Date(b.createdAt);
+    });
 
     const commentsByParent = Map.groupBy(
         sortedComments,
@@ -74,6 +78,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
     const renderComment = (comment, isReply = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
+        const isActive = comment.status === "active";
+        const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         const isCollapsed = collapsedThreads.has(comment._id);
 
@@ -96,7 +102,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
                 <div className="comment-body">
                     <span className="comment-avatar" aria-hidden="true">
-                        {!comment.isDeleted && comment.authorId?.avatarUrl && (
+                        {isActive && comment.authorId?.avatarUrl && (
                             <img
                                 key={comment.authorId.avatarUrl}
                                 src={comment.authorId.avatarUrl}
@@ -115,8 +121,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                     <div className="comment-main">
                         <div className="comment-meta">
                             <span className="comment-username">
-                                {comment.isDeleted
-                                    ? "[deleted]"
+                                {!isActive
+                                    ? placeholder
                                     : comment.authorId?.username || "Unknown user"}
                             </span>
 
@@ -131,7 +137,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                         </div>
 
                         <p className="comment-content">
-                            {comment.content}
+                            {isActive ? comment.content : placeholder}
                         </p>
 
                         <div className="comment-actions">
@@ -150,7 +156,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                 </button>
                             )}
 
-                            {!comment.isDeleted && (
+                            {isActive && (
                                 <VoteButtons
                                     commentId={comment._id}
                                     initialScore={comment.score}
@@ -158,7 +164,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                 />
                             )}
 
-                            {!comment.isDeleted && (
+                            {isActive && (
                                 <button
                                     type="button"
                                     className="comment-action"
@@ -172,7 +178,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                 </button>
                             )}
 
-                            {isOwner && !comment.isDeleted && (
+                            {isOwner && isActive && (
                                 <>
                                     <button
                                         type="button"
@@ -222,7 +228,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                             )}
                         </div>
 
-                        {!!currentUserId && !comment.isDeleted && formMode === "reply" && (
+                        {!!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
                                 placeholder="Write a reply..."
                                 submitLabel="Reply"
@@ -234,7 +240,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                             />
                         )}
 
-                        {isOwner && !comment.isDeleted && formMode === "edit" && (
+                        {isOwner && isActive && formMode === "edit" && (
                             <CommentForm
                                 initialContent={comment.content}
                                 placeholder="Edit your comment"
@@ -275,6 +281,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                     >
                         <option value="new">New</option>
                         <option value="old">Old</option>
+                        <option value="top">Top</option>
                     </select>
                 </div>
             )}

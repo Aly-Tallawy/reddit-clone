@@ -13,11 +13,7 @@ const getComments = async (req,res,next) => {
      .populate("authorId", "username avatarUrl")
      .lean();
 
-      const visibleComments = comments.map((comment) =>
-        comment.isDeleted
-            ? { ...comment, authorId: null }
-            : comment
-      );
+      const visibleComments = comments.map(Comment.publicComment);
 
       res.status(200).json(await attachCommentVotes(visibleComments, req.user?._id));
     } catch (error) {
@@ -56,15 +52,15 @@ const createComment = async (req,res,next) => {
             }
         
             if (!parentComment.postId.equals(postId)) {
-            return res.status(400).json({
-                message: "Parent comment belongs to a different post"
-            });
-        }
-        if (parentComment.isDeleted) {
-            return res.status(400).json({
-                message: "Cannot reply to a deleted comment"
-            });
-        }
+                return res.status(400).json({
+                    message: "Parent comment belongs to a different post"
+                });
+            }
+            if (parentComment.status !== "active") {
+                return res.status(400).json({
+                    message: `Cannot reply to a ${parentComment.status} comment`
+                });
+            }
         }  
 
         const comment = await Comment.create({
@@ -104,17 +100,21 @@ const editComment= async (req,res,next) => {
         if(!comment.authorId.equals(authorId)){
             return res.status(403).json({message:"You can only edit your own comments"})
         }
-        if(comment.isDeleted){
+        if (comment.status !== "active") {
             return res.status(400).json({
-                message:"Cannot edit a deleted comment"
+                message: `Cannot edit a ${comment.status} comment`
             });
         }
 
-        comment.content=content;
-
-        await comment.save();
-        await comment.populate("authorId", "username avatarUrl");
-        return res.status(200).json(comment);
+        const updated = await Comment.findOneAndUpdate(
+            Comment.activeFilter(commentId),
+            { $set: { content } },
+            { returnDocument: "after", runValidators: true }
+        ).populate("authorId", "username avatarUrl");
+        if (!updated) {
+            return res.status(409).json({ message: "Comment is no longer active" });
+        }
+        return res.status(200).json(updated);
     } catch (error) {
         next(error);
     }
@@ -134,9 +134,18 @@ const deleteComment= async (req,res,next) => {
         if(!comment.authorId.equals(authorId)){
             return res.status(403).json({message:"you can only delete your own comments"});
         }
-        comment.isDeleted=true;
-        comment.content="[deleted]";
-        await comment.save();
+        if (comment.status === "removed") {
+            return res.status(400).json({ message: "Cannot delete a removed comment" });
+        }
+        if (comment.status === "active") {
+            const result = await Comment.updateOne(
+                Comment.activeFilter(commentId),
+                { $set: { status: "deleted", content: "[deleted]" } }
+            );
+            if (!result.matchedCount) {
+                return res.status(409).json({ message: "Comment is no longer active" });
+            }
+        }
         return res.status(200).json({message:"Comment deleted successfully"});
     } catch (error) {
         next(error);

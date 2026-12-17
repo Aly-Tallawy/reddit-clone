@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
 import VoteButtons from './VoteButtons';
 import '../styles/posts.css';
 
-export function timeAgo(date) {
+export function timeAgo(date, compact = false) {
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(date)) / 1000));
   if (seconds < 60) return 'just now';
+  if (compact) {
+    const [duration, unit] = [[31536000, 'y'], [2592000, 'mo'], [86400, 'd'], [3600, 'h'], [60, 'm']]
+      .find(([duration]) => seconds >= duration) ?? [];
+    return unit ? `${Math.floor(seconds / duration)}${unit} ago` : '';
+  }
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes} min. ago`;
   const hours = Math.floor(minutes / 60);
@@ -21,6 +26,7 @@ export function timeAgo(date) {
 
 export default function PostCard({ post: initialPost, full = false, showCommunity = true, canModerate = false, onDeleted, onEdited, commentCount }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [post, setPost] = useState(initialPost);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
@@ -29,6 +35,7 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
 
   const isAuthor = Boolean(user && post.author && post.author._id === user._id);
   const postPath = `/post/${post._id}`;
+  const hasCommunity = showCommunity && post.community;
 
   const handleSave = async () => {
     setSaving(true);
@@ -65,18 +72,35 @@ export default function PostCard({ post: initialPost, full = false, showCommunit
   return (
     <article className={full ? 'post-ui post-card post-card-full' : 'post-ui post-card'}>
       <header className="post-meta">
+        {full && (
+          <button type="button" className="post-back" aria-label="Go back"
+            onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/', { replace: true })}>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M18 10H2m8-8-8 8 8 8" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+        {full && hasCommunity && (
+          <Link className="post-community-icon" to={`/r/${post.community.name}`} aria-label={`r/${post.community.name}`}>
+            {post.community.name[0].toUpperCase()}
+            {post.community.iconUrl && (
+              <img src={post.community.iconUrl} alt="" onError={event => { event.currentTarget.hidden = true; }} />
+            )}
+          </Link>
+        )}
         <div className="post-meta-left">
-          {showCommunity && post.community ? (
+          {hasCommunity ? (
             <Link to={`/r/${post.community.name}`} className="post-community">r/{post.community.name}</Link>
           ) : (
             author
           )}
           <span className="post-dot">•</span>
           <time dateTime={post.createdAt} title={new Date(post.createdAt).toLocaleString()}>
-            {timeAgo(post.createdAt)}
+            {timeAgo(post.createdAt, full)}
           </time>
           {post.edited && <span className="post-edited">• Edited</span>}
         </div>
+        {full && hasCommunity && author}
       </header>
 
       <h2 className="post-title">
