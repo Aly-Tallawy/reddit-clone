@@ -22,4 +22,27 @@
 .vote-score.up { color: #ff4500; }
 .vote-score.down { color: #7193ff; }
 
+.vote-ratio { font-size: 10px; color: #878a8c; white-space: nowrap; }
 .vote-error { font-size: 10px; color: #d93a00; text-align: center; }
+
+/* the clicked arrow pops, the number slides in the direction it moved */
+.vote-arrow.pop { animation: vote-pop 250ms ease-out; }
+.vote-score.roll-up { animation: vote-roll-up 200ms ease-out; }
+.vote-score.roll-down { animation: vote-roll-down 200ms ease-out; }
+
+@keyframes vote-pop {
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes vote-roll-up {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes vote-roll-down {
+  from { transform: translateY(-6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-arrow.pop, .vote-score.roll-up, .vote-score.roll-down { animation: none; }
+}

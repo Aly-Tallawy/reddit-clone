@@ -61,7 +61,7 @@ export default function Profile() {
       )}
       <h1>u/{profile.username}</h1>
       <p className="muted">
-        Joined {new Date(profile.createdAt).toLocaleDateString()}
+        {profile.karma ?? 0} karma · Joined {new Date(profile.createdAt).toLocaleDateString()}
       </p>
 
       {!editing ? (

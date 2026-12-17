@@ -11,5 +11,7 @@ const voteSchema = new mongoose.Schema(
 
 // one vote per user per post
 voteSchema.index({ user: 1, post: 1 }, { unique: true });
+// counting ups and downs per post for the upvote ratio
+voteSchema.index({ post: 1, value: 1 });
 
 module.exports = mongoose.model('Vote', voteSchema);

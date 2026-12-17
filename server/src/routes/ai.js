@@ -1,6 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
-const { summarizePost } = require('../controllers/aiController');
+const { summarizePost, streamSummary } = require('../controllers/aiController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -13,5 +13,6 @@ const summaryLimiter = rateLimit({
 });
 
 router.post('/summarize/:postId', protect, summaryLimiter, summarizePost);
+router.post('/summarize/:postId/stream', protect, summaryLimiter, streamSummary);
 
 module.exports = router;

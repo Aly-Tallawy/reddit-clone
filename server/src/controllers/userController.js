@@ -6,7 +6,7 @@ const getProfile = async (req, res) => {
   try {
     // Public view: never expose email or role to strangers.
     const user = await User.findOne({ username: req.params.username }).select(
-      "username bio avatarUrl createdAt",
+      "username bio avatarUrl karma createdAt",
     );
 
     if (!user) return res.status(404).json({ message: "User not found" });
