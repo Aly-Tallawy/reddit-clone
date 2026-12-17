@@ -67,6 +67,7 @@ const userSchema = new mongoose.Schema(
       },
     },
     onboarded: { type: Boolean, default: false },
+    karma: { type: Number, default: 0 }, // sum of votes on this user's posts
   },
   { timestamps: true }, // adds createdAt, updatedAt
 );
