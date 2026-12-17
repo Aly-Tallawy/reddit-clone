@@ -10,6 +10,7 @@ import ResetPassword from "./pages/ResetPassword";
 import CreatePost from "./pages/CreatePost";
 import CreateCommunity from "./pages/CreateCommunity";
 import Community from "./pages/Community";
+import Post from "./pages/Post";
 import Search from "./pages/Search";
 
 export default function App() {
@@ -23,13 +24,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/u/:username" element={<Profile />} />
+          <Route path="/post/:id" element={<Post />} />
           <Route path="/search" element={<Search />} />
-
-          {/* Add routes as members finish their pages, e.g.:
-              <Route path="/submit" element={<RequireAuth><CreatePost /></RequireAuth>} />
-              <Route path="/r/:name" element={<Community />} />
-              <Route path="/post/:id" element={<Post />} /> */}
-
           <Route
             path="/communities/new"
             element={
