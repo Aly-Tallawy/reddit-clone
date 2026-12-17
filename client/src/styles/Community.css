@@ -164,3 +164,77 @@
 }
 
 .c-save { margin-left: auto; height: 32px; padding: 0 16px; font-size: 13px; }
+
+/* ---- Mod tools: the member list ---- */
+.community .c-members {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.community .c-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #EDEFF1;
+}
+.community .c-member:first-child {
+  border-top: none;
+}
+.community .c-mavatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.community .c-mname {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: #1C1C1C;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.community .c-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #EDEFF1;
+  color: #4F5255;
+  font-size: 11px;
+  font-weight: 600;
+}
+.community .c-tag.owner {
+  background: var(--c-accent);
+  color: #FFFFFF;
+}
+.community .c-rolebtn {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid #D7DADC;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #1C1C1C;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.community .c-rolebtn:hover:not(:disabled) {
+  background: #F6F7F8;
+}
+.community .c-rolebtn.danger {
+  border-color: #D93900;
+  color: #D93900;
+}
+.community .c-rolebtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

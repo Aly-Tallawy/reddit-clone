@@ -1,84 +1,127 @@
 /* Change these five lines to restyle the whole page. */
 .create-community {
   --cc-accent: #ff4500;
-  --cc-card: #ffffff;
-  --cc-border: #cccccc;
-  --cc-muted: #787c7e;
-  --cc-radius: 8px;
+  --cc-ink: #1a1a1b;
+  --cc-muted: #5c6c74;
+  --cc-line: #e4e6e7;
+  --cc-soft: #f6f8fa;
 
-  max-width: 520px;
-  margin: 24px auto;
-  padding: 24px;
-  background: var(--cc-card);
-  border-radius: var(--cc-radius);
-}
-
-.create-community h1 {
-  margin: 0 0 4px;
-  font-size: 1.4rem;
-}
-
-.cc-form {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin-top: 18px;
+  justify-content: center;
+  padding: 32px 16px;
 }
 
-.cc-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
+.cc-card {
+  width: 100%;
+  max-width: 760px;
+  background: #fff;
+  border: 1px solid var(--cc-line);
+  border-radius: 20px;
+  padding: 28px 32px 20px;
+  box-sizing: border-box;
 }
+.cc-card h1 { margin: 0; font-size: 26px; font-weight: 700; color: var(--cc-ink); }
+.cc-lead { margin: 6px 0 20px; font-size: 14px; color: var(--cc-muted); }
 
-/* The box that holds "r/" and the name input side by side. */
-.cc-name-box {
+/* Topic chips */
+.cc-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-topic {
+  border: 1px solid var(--cc-line);
+  background: #fff;
+  color: var(--cc-ink);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cc-topic:hover { background: var(--cc-soft); }
+.cc-topic.on { background: var(--cc-ink); color: #fff; border-color: var(--cc-ink); }
+
+/* Mature switch */
+.cc-switch {
   display: flex;
   align-items: center;
-  border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius);
-  padding: 0 10px;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cc-line);
+  cursor: pointer;
 }
-.cc-name-box:focus-within {
-  border-color: var(--cc-accent);
+.cc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.cc-track {
+  width: 44px; height: 26px; border-radius: 999px; background: #c9ccce;
+  position: relative; flex: none; transition: background 0.15s;
 }
-.cc-prefix {
-  color: var(--cc-muted);
-  font-weight: 400;
+.cc-track::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.15s;
 }
-.cc-name-box input {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: 10px 4px;
-  font: inherit;
-  font-weight: 400;
-}
+.cc-switch input:checked + .cc-track { background: var(--cc-accent); }
+.cc-switch input:checked + .cc-track::after { left: 21px; }
+.cc-switch input:focus-visible + .cc-track { outline: 2px solid var(--cc-ink); outline-offset: 2px; }
+.cc-switchtext { display: flex; flex-direction: column; }
+.cc-switchtext strong { font-size: 14px; color: var(--cc-ink); }
+.cc-switchtext span { font-size: 12px; color: var(--cc-muted); }
 
-.create-community textarea {
-  border: 1px solid var(--cc-border);
-  border-radius: var(--cc-radius);
-  padding: 10px;
-  font: inherit;
-  font-weight: 400;
-  resize: vertical;
+/* Step 2: form on the left, preview on the right */
+.cc-cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.cc-fields { flex: 999 1 320px; min-width: 0; display: flex; flex-direction: column; }
+.cc-label { font-size: 13px; font-weight: 600; color: var(--cc-ink); margin-top: 14px; }
+.cc-label:first-child { margin-top: 0; }
+.cc-namebox {
+  display: flex; align-items: center; margin-top: 7px;
+  border: 1px solid var(--cc-line); border-radius: 10px; padding: 0 12px; background: var(--cc-soft);
 }
-.create-community textarea:focus {
-  outline: none;
-  border-color: var(--cc-accent);
+.cc-namebox:focus-within { border-color: var(--cc-accent); }
+.cc-prefix { color: var(--cc-muted); }
+.cc-namebox input {
+  flex: 1; border: none; outline: none; background: none;
+  padding: 11px 4px; font: inherit; font-size: 15px; color: var(--cc-ink); min-width: 0;
 }
+.cc-fields textarea {
+  margin-top: 7px; border: 1px solid var(--cc-line); border-radius: 10px;
+  background: var(--cc-soft); padding: 11px 12px; font: inherit; font-size: 14px;
+  color: var(--cc-ink); resize: vertical; outline: none;
+}
+.cc-fields textarea:focus { border-color: var(--cc-accent); }
+.cc-counter { align-self: flex-end; margin-top: 6px; font-size: 12px; color: var(--cc-muted); }
 
-.cc-counter {
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--cc-muted);
-  align-self: flex-end;
+.cc-preview {
+  flex: 1 1 240px; min-width: 240px;
+  border: 1px solid var(--cc-line); border-radius: 16px; overflow: hidden; padding-bottom: 16px;
 }
+.cc-pbanner { height: 56px; background: var(--cc-accent); opacity: 0.25; }
+.cc-picon {
+  width: 48px; height: 48px; margin: -24px 0 0 16px; border-radius: 50%;
+  border: 3px solid #fff; background: var(--cc-accent); color: #fff;
+  font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.cc-pname { margin: 8px 16px 0; font-size: 16px; font-weight: 700; color: var(--cc-ink); word-break: break-all; }
+.cc-pmeta { margin: 2px 16px 0; font-size: 12px; color: var(--cc-muted); }
+.cc-pdesc { margin: 10px 16px 0; font-size: 13px; line-height: 1.45; color: var(--cc-ink); }
+.cc-ptags { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 16px 0; }
+.cc-tag {
+  font-size: 11px; font-weight: 600; color: var(--cc-muted);
+  background: var(--cc-soft); border: 1px solid var(--cc-line); border-radius: 999px; padding: 4px 10px;
+}
+.cc-tag.mature { color: #d93900; border-color: #f3c0ae; background: #fde8e0; }
 
-.cc-submit {
-  background: var(--cc-accent);
-  align-self: flex-end;
-  padding: 10px 24px;
+.cc-error { margin: 16px 0 0; }
+
+.cc-foot {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--cc-line);
 }
+.cc-dots { display: flex; gap: 6px; margin-right: auto; }
+.cc-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--cc-line); }
+.cc-dots span.on { background: var(--cc-ink); }
+.cc-btn {
+  height: 38px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid var(--cc-line); background: #fff; color: var(--cc-ink);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.cc-btn:hover { background: var(--cc-soft); }
+.cc-btn.solid { background: var(--cc-accent); color: #fff; border-color: transparent; }
+.cc-btn.solid:hover { filter: brightness(0.93); }
+.cc-btn:disabled { opacity: 0.5; cursor: default; }

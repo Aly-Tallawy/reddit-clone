@@ -1,6 +1,39 @@
 const mongoose = require("mongoose");
 
 // Names the website already uses in its addresses, so no community may take them.
+// The subjects a community can be filed under, as on Reddit.
+const TOPICS = [
+  "Anime & Cosplay",
+  "Art",
+  "Business & Finance",
+  "Collectibles & Other Hobbies",
+  "Education & Career",
+  "Fashion & Beauty",
+  "Food & Drinks",
+  "Games",
+  "Health",
+  "Home & Garden",
+  "Humanities & Law",
+  "Identity & Relationships",
+  "Internet Culture",
+  "Movies & TV",
+  "Music",
+  "Nature & Outdoors",
+  "News & Politics",
+  "Places & Travel",
+  "Pop Culture",
+  "Q&As & Stories",
+  "Reading & Writing",
+  "Sciences",
+  "Spooky",
+  "Sports",
+  "Technology",
+  "Vehicles",
+  "Wellness",
+  "Adult Content",
+  "Mature Topics",
+];
+
 const RESERVED_NAMES = [
   "mine",
   "new",
@@ -43,6 +76,13 @@ const communitySchema = new mongoose.Schema(
       ref: "User", // says which model that id belongs to
       required: true,
     },
+    topic: {
+      type: String,
+      default: "",
+      // "" is allowed so communities made before topics existed can still be saved.
+      enum: { values: ["", ...TOPICS], message: "Pick a topic from the list" },
+    },
+    isMature: { type: Boolean, default: false },
     themeColor: {
       type: String,
       default: "",
