@@ -28,8 +28,20 @@ const userSchema = new mongoose.Schema(
       minlength: 6,
       select: false, // never returned unless asked for
     },
+    displayName: { type: String, trim: true, maxlength: 30, default: "" },
     bio: { type: String, maxlength: 300, default: "" },
-    avatarUrl: { type: String, default: "" },
+    avatarUrl: {
+      type: String,
+      trim: true,
+      default: "",
+      match: [/^(https?:\/\/\S+)?$/, "Avatar must be an http(s) link"],
+    },
+    bannerUrl: {
+      type: String,
+      trim: true,
+      default: "",
+      match: [/^(https?:\/\/\S+)?$/, "Banner must be an http(s) link"],
+    },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     passwordChangedAt: { type: Date, select: false },
     passwordResetToken: {

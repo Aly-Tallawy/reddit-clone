@@ -1,0 +1,211 @@
+/* ---- Theme colours (Display Mode) ---- */
+:root {
+  --bg: #dae0e6;
+  --surface: #ffffff;
+  --surface-2: #f6f7f8;
+  --text: #1a1a1b;
+  --text-weak: #576f76;
+  --border: #e5ebee;
+  --hover: #f2f4f5;
+  --pill: #e5ebee;
+  --pill-hover: #d2dadd;
+  --accent: #0a449b;
+  --accent-hover: #115bca;
+  --link: #0045ac;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #0e1113;
+  --surface: #0e1113;
+  --surface-2: #1a1d1f;
+  --text: #e5ebee;
+  --text-weak: #8ba2ad;
+  --border: #2a3236;
+  --hover: #181c1f;
+  --pill: #2a3236;
+  --pill-hover: #333d42;
+  --accent: #115bca;
+  --accent-hover: #1870f4;
+  --link: #648efc;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+.header {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+}
+.nav a {
+  color: var(--link);
+}
+.muted {
+  color: var(--text-weak);
+}
+
+html[data-theme="dark"] .search-input {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-theme="dark"] .search-input:focus {
+  background: var(--surface-2);
+}
+html[data-theme="dark"] .result-card {
+  background: var(--surface-2);
+}
+html[data-theme="dark"] .result-card:hover {
+  background: var(--pill);
+}
+
+/* teammates' post/vote/comment styles read these variables */
+html[data-theme="dark"] .post-ui {
+  --rd-text: var(--text);
+  --rd-text-weak: var(--text-weak);
+  --rd-border: var(--border);
+  --rd-hover: var(--hover);
+  --rd-pill: var(--pill);
+  --rd-pill-hover: var(--pill-hover);
+  --rd-link: var(--link);
+}
+html[data-theme="dark"] .post-ui.feed,
+html[data-theme="dark"] .post-ui.create-post,
+html[data-theme="dark"] .post-ui.post-card-full,
+html[data-theme="dark"] .post-ui.post-card-full:hover,
+html[data-theme="dark"] .post-ui .create-form input,
+html[data-theme="dark"] .post-ui .create-form textarea {
+  background: var(--surface);
+  color: var(--text);
+}
+html[data-theme="dark"] .post-ui .post-title-link:visited {
+  color: var(--text-weak);
+}
+html[data-theme="dark"] .comments-section {
+  color: var(--text);
+}
+
+/* ---- Shared bits: avatar, header button, user menu ---- */
+.avatar-default {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.header-create {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--text) !important;
+}
+.header-create:hover {
+  background: var(--hover);
+}
+
+.user-menu {
+  position: relative;
+}
+.user-menu-trigger {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  background: transparent;
+  border-radius: 50%;
+}
+.user-menu-trigger:hover {
+  background: var(--hover);
+}
+.online-dot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #46d160;
+  border: 2px solid var(--surface);
+}
+
+.user-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 260px;
+  padding: 8px 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text) !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-align: left;
+  text-decoration: none;
+}
+.user-menu-item:hover {
+  background: var(--hover);
+}
+.user-menu-profile span {
+  display: flex;
+  flex-direction: column;
+}
+.user-menu-profile small {
+  color: var(--text-weak);
+  font-weight: 400;
+}
+.user-menu-icon {
+  width: 24px;
+  text-align: center;
+}
+
+.switch {
+  margin-left: auto;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--pill-hover);
+  position: relative;
+  transition: background 0.15s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.switch-on {
+  background: var(--accent);
+}
+.switch-on::after {
+  transform: translateX(14px);
+}
+
+.post-ui.post-hidden-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--rd-text-weak);
+  font-size: 14px;
+}
