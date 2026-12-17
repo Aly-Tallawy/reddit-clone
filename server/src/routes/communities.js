@@ -5,6 +5,8 @@ const {
   getMyCommunities,
   joinCommunity,
   leaveCommunity,
+  removePost,
+  removeComment,
 } = require("../controllers/communityController");
 const { protect, optionalAuth } = require("../middleware/auth");
 
@@ -17,5 +19,8 @@ router.post("/", protect, createCommunity);
 router.get("/:name", optionalAuth, getCommunity);
 router.post("/:name/join", protect, joinCommunity);
 router.post("/:name/leave", protect, leaveCommunity);
+
+router.delete("/:name/posts/:postId", protect, removePost);
+router.delete("/:name/comments/:commentId", protect, removeComment);
 
 module.exports = router;

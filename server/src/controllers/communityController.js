@@ -1,6 +1,9 @@
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
 const User = require("../models/User");
+const Post = require("../models/Post");
+const Comment = require("../models/Comment");
+const mongoose = require("mongoose");
 const { handleDbError } = require("./authController");
 
 // POST /api/communities   (login required)   body: { name, description }
@@ -58,6 +61,14 @@ const findByName = (name) =>
 // This user's membership card in this community, or null if there is none.
 const getMembership = (userId, communityId) =>
   Membership.findOne({ user: userId, community: communityId });
+
+// Is this user the moderator of this community?
+// Always read from the database, never from anything the request sent.
+const isModerator = async (userId, communityId) => {
+  if (!userId || !communityId) return false;
+  const membership = await getMembership(userId, communityId);
+  return membership?.role === "moderator";
+};
 
 // GET /api/communities/:name   (login optional)
 const getCommunity = async (req, res) => {
@@ -182,12 +193,106 @@ const leaveCommunity = async (req, res) => {
   }
 };
 
+// DELETE /api/communities/:name/posts/:postId   (login required, moderator only)
+const removePost = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    // Permission is checked before anything else, so a stranger learns nothing
+    // about which posts exist.
+    if (!(await isModerator(req.user._id, community._id))) {
+      return res.status(403).json({ message: "Only the moderator can do this" });
+    }
+
+    if (!mongoose.isValidObjectId(req.params.postId)) {
+      return res.status(400).json({ message: "Invalid post id" });
+    }
+
+    const post = await Post.findById(req.params.postId).select("community status");
+
+    // A post belonging to another community must not be touchable from here.
+    if (!post || !post.community.equals(community._id)) {
+      return res.status(404).json({ message: "Post not found in this community" });
+    }
+    if (post.status === "removed") {
+      return res.status(409).json({ message: "This post is already removed" });
+    }
+
+    // Soft removal: the post stays, it is only marked and hidden from lists.
+    const updated = await Post.findByIdAndUpdate(
+      post._id,
+      { $set: { status: "removed" } },
+      { returnDocument: "after" },
+    ).select("status");
+
+    res.json({ message: "Post removed", postId: post._id, status: updated.status });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+// DELETE /api/communities/:name/comments/:commentId   (login required, moderator only)
+const removeComment = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    if (!(await isModerator(req.user._id, community._id))) {
+      return res.status(403).json({ message: "Only the moderator can do this" });
+    }
+
+    if (!mongoose.isValidObjectId(req.params.commentId)) {
+      return res.status(400).json({ message: "Invalid comment id" });
+    }
+
+    const comment = await Comment.findById(req.params.commentId).select(
+      "postId status",
+    );
+    if (!comment) {
+      return res.status(404).json({ message: "Comment not found in this community" });
+    }
+
+    // A comment belongs to a post, and that post belongs to a community.
+    const post = await Post.findById(comment.postId).select("community");
+    if (!post || !post.community.equals(community._id)) {
+      return res.status(404).json({ message: "Comment not found in this community" });
+    }
+
+    if (comment.status === "removed") {
+      return res.status(409).json({ message: "This comment is already removed" });
+    }
+
+    // Soft removal: the comment stays so its replies keep their place.
+    const updated = await Comment.findByIdAndUpdate(
+      comment._id,
+      { $set: { status: "removed" } },
+      { returnDocument: "after" },
+    ).select("status");
+
+    res.json({
+      message: "Comment removed",
+      commentId: comment._id,
+      status: updated.status,
+    });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
 module.exports = {
   createCommunity,
   getCommunity,
   getMyCommunities,
   joinCommunity,
   leaveCommunity,
+  removePost,
+  removeComment,
   findByName,
+  isModerator,
   getMembership,
 };
