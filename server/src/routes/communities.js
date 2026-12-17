@@ -5,6 +5,7 @@ const {
   getMyCommunities,
   joinCommunity,
   leaveCommunity,
+  updateCommunity,
   removePost,
   removeComment,
 } = require("../controllers/communityController");
@@ -19,6 +20,7 @@ router.post("/", protect, createCommunity);
 router.get("/:name", optionalAuth, getCommunity);
 router.post("/:name/join", protect, joinCommunity);
 router.post("/:name/leave", protect, leaveCommunity);
+router.patch("/:name", protect, updateCommunity);
 
 router.delete("/:name/posts/:postId", protect, removePost);
 router.delete("/:name/comments/:commentId", protect, removeComment);

@@ -43,6 +43,15 @@ const communitySchema = new mongoose.Schema(
       ref: "User", // says which model that id belongs to
       required: true,
     },
+    themeColor: {
+      type: String,
+      default: "",
+      trim: true,
+      validate: {
+        validator: (value) => value === "" || /^#[0-9A-Fa-f]{6}$/.test(value),
+        message: "Colour must be a hex value like #FF4500",
+      },
+    },
     memberCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }, // adds createdAt, updatedAt

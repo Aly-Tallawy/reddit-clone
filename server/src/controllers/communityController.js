@@ -284,12 +284,48 @@ const removeComment = async (req, res) => {
   }
 };
 
+// PATCH /api/communities/:name   (login required, moderator only)
+const updateCommunity = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    if (!(await isModerator(req.user._id, community._id))) {
+      return res.status(403).json({ message: "Only the moderator can do this" });
+    }
+
+    const { description, themeColor } = req.body || {};
+
+    // Only these two can change. The name is fixed for ever.
+    if (description !== undefined) {
+      if (typeof description !== "string") {
+        return res.status(400).json({ message: "Description must be text" });
+      }
+      community.description = description;
+    }
+    if (themeColor !== undefined) {
+      if (typeof themeColor !== "string") {
+        return res.status(400).json({ message: "Colour must be text" });
+      }
+      community.themeColor = themeColor.trim();
+    }
+
+    await community.save(); // the model checks the rules
+    res.json({ community });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
 module.exports = {
   createCommunity,
   getCommunity,
   getMyCommunities,
   joinCommunity,
   leaveCommunity,
+  updateCommunity,
   removePost,
   removeComment,
   findByName,
