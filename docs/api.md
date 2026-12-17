@@ -28,8 +28,14 @@ One line saying what it does.
 
 # Communities and Moderation (Member 2)
 
-A community is a group that users can create and join. Its creator is its moderator.
+A community is a group that users can create and join.
 A membership is one row saying "this user belongs to this community", with the role `member` or `moderator`.
+
+A community can have **more than one moderator**. The user who created it is the **owner**:
+the owner is always a moderator, can never be demoted, and can never leave. Any moderator can
+promote a member; only the owner can demote a moderator back to a member. The owner is stored
+in the community's `creator` field. Every other permission check reads the role from the
+membership row, never from `creator`.
 
 The community object looks like this in every answer below:
 
@@ -119,12 +125,14 @@ One community, found by name ignoring case, plus where the current user stands i
   "community": { "...": "..." },
   "moderator": "Aly_Tallawy2006",
   "isMember": true,
-  "isModerator": true
+  "isModerator": true,
+  "isCreator": true
 }
 ```
 
-- `moderator` is the creator's username, or `null` if that user no longer exists.
-- `isMember` and `isModerator` are both `false` when no token is sent.
+- `moderator` is the owner's username, or `null` if that user no longer exists.
+- `isMember`, `isModerator` and `isCreator` are all `false` when no token is sent.
+- `isCreator` tells the page whether to show the "Remove moderator" button.
 - Errors:
   - `404 Community not found`
 
@@ -182,11 +190,65 @@ The logged-in user leaves the community. The member count goes down by one.
 - Success: `200 { "community": { ... }, "isMember": false }`
 - Errors:
   - `401 Not logged in`
-  - `403 The moderator cannot leave the community`
+  - `403 The owner cannot leave the community`
+  - `403 The last moderator cannot leave the community`
   - `404 Community not found`
   - `409 You are not a member of this community`
 
-The moderator cannot leave, so a community always has someone responsible for it.
+The owner can never leave, so a community always has someone responsible for it. A promoted
+moderator may leave, but only while at least one other moderator stays behind.
+
+### GET /api/communities/:name/members
+
+Everyone inside the community, with their role. Private: only a moderator may read it.
+
+- Login: required, and the caller must be a moderator of this community
+- Body: none
+- Success:
+
+```json
+{
+  "members": [
+    { "username": "alice", "role": "moderator", "joinedAt": "2026-01-01T00:00:00.000Z", "isCreator": true },
+    { "username": "bob",   "role": "moderator", "joinedAt": "2026-01-02T00:00:00.000Z", "isCreator": false },
+    { "username": "carol", "role": "member",    "joinedAt": "2026-01-03T00:00:00.000Z", "isCreator": false }
+  ]
+}
+```
+
+- Order: the owner first, then the other moderators, then the oldest members.
+- Only the username is returned. No email and no password hash can leak out of this endpoint.
+- Errors:
+  - `401 Not logged in`
+  - `403 Only the moderator can do this`
+  - `404 Community not found`
+
+### PATCH /api/communities/:name/members/:username
+
+Promote a member to moderator, or demote a moderator back to a member.
+
+- Login: required, and the caller must be a moderator of this community
+- Body: `{ "role": "moderator" }` or `{ "role": "member" }`
+- Success: `200 { "username": "carol", "role": "moderator" }`
+- Errors:
+  - `400 Role must be member or moderator`
+  - `401 Not logged in`
+  - `403 Only the moderator can do this`
+  - `403 Only the owner can remove a moderator`
+  - `403 The owner cannot be removed as moderator`
+  - `404 Community not found`
+  - `404 That user is not a member of this community`
+  - `409 That user is already a moderator`
+
+Rules:
+
+- Any moderator can promote a member. Only the owner can demote. Without that, two moderators
+  could demote each other in a loop and the community could end up with nobody in charge.
+- The owner can never be demoted.
+- The username is matched exactly, because usernames are stored exactly as the user typed them.
+- A user who does not exist and a user who exists but is not inside get the **same** `404`,
+  so this endpoint cannot be used to discover which usernames are taken.
+- The moderator check runs before the body is read, so a stranger learns nothing.
 
 ### DELETE /api/communities/:name/posts/:postId
 

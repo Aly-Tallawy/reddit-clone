@@ -103,3 +103,15 @@ digraph communities {
 - Who may moderate is always read from the `memberships` row, never from the request and never from `creator`. That keeps working if moderation is ever handed to another member.
 - `topic` is required by the create endpoint but optional in the schema. If the schema demanded it, every community made before the field existed would fail validation the next time it was saved, which would break the moderator settings.
 - Removal is soft so it can be reviewed or undone, which is also how Reddit behaves.
+
+## Several moderators per community
+
+The `role` field lives on the membership, not on the user, so one user can be a moderator of one
+community and an ordinary member of another. Nothing limits a community to a single moderator:
+promoting someone is just setting `role` to `moderator` on their existing membership row, so no
+new collection and no schema change were needed.
+
+The community's `creator` field marks the **owner**. The owner is always a moderator, can never be
+demoted and can never leave, which guarantees every community always has at least one moderator.
+Permission checks for removing posts and comments still read the role from `memberships`; `creator`
+is only used for the two owner-only rules.
