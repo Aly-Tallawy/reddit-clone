@@ -15,18 +15,15 @@ app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/users", require("./routes/users"));
 app.use("/api/communities", require("./routes/communities")); // Member 2
-
+app.use("/api/posts", require("./routes/posts"));             // Member 3
+app.use("/api/uploads", require("./routes/uploads"));         // Member 3 (Cloudinary)
+app.use("/api/votes", require("./routes/votes"));             // Member 4
+app.use("/api/ai", require("./routes/ai"));                   // Member 4
 
 // Uncomment each line ONLY after that member pushes a working router.
 // Empty route files crash the server ("handler must be a function").
-
-
-app.use('/api/posts', require('./routes/posts'));             // Member 3
-app.use('/api/uploads', require('./routes/uploads'));         // Member 3 (Cloudinary)
-app.use('/api/votes', require('./routes/votes'));             // Member 4
-app.use('/api/ai', require('./routes/ai'));                   // Member 4
-app.use('/api/comments', require('./routes/comments'));       // Member 5
-app.use('/api/search', require('./routes/search'));           // Member 6
+// app.use("/api/comments", require("./routes/comments"));    // Member 5
+// app.use("/api/search", require("./routes/search"));        // Member 6
 
 // 4. Must be LAST: nothing matched, or something threw
 app.use(notFound);

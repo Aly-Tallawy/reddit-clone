@@ -1,0 +1,73 @@
+const mongoose = require("mongoose");
+
+// Names the website already uses in its addresses, so no community may take them.
+const RESERVED_NAMES = [
+  "mine",
+  "new",
+  "all",
+  "popular",
+  "search",
+  "submit",
+  "admin",
+];
+
+// The shape of one community (like a blank registration form for a club).
+const communitySchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+      trim: true, // cuts spaces at both ends
+      minlength: [3, "Name must be at least 3 characters"],
+      maxlength: [21, "Name must be at most 21 characters"],
+      match: [/^[A-Za-z0-9_]+$/, "Letters, numbers and underscores only"],
+      immutable: true, // cannot change after creation
+      validate: {
+        validator: (value) => !RESERVED_NAMES.includes(value.toLowerCase()),
+        message: "That name is reserved",
+      },
+    },
+    nameLower: {
+      type: String,
+      required: true,
+      unique: true, // creates a DB index: no two the same
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: [500, "Description must be at most 500 characters"],
+      default: "",
+    },
+    creator: {
+      type: mongoose.Schema.Types.ObjectId, // stores a user's id
+      ref: "User", // says which model that id belongs to
+      required: true,
+    },
+    themeColor: {
+      type: String,
+      default: "",
+      trim: true,
+      validate: {
+        validator: (value) => value === "" || /^#[0-9A-Fa-f]{6}$/.test(value),
+        message: "Colour must be a hex value like #FF4500",
+      },
+    },
+    memberCount: { type: Number, default: 0, min: 0 },
+  },
+  { timestamps: true }, // adds createdAt, updatedAt
+);
+
+// Runs before the rules are checked: make the lowercase twin of the name.
+communitySchema.pre("validate", function () {
+  if (this.name) this.nameLower = this.name.toLowerCase();
+});
+
+// Hide Mongoose's internal field whenever a community is sent as JSON.
+communitySchema.set("toJSON", {
+  transform: (doc, ret) => {
+    delete ret.__v;
+    return ret;
+  },
+});
+
+module.exports = mongoose.model("Community", communitySchema);
