@@ -103,6 +103,10 @@ const getCommunity = async (req, res) => {
       moderator: creator ? creator.username : null,
       isMember: Boolean(membership),
       isModerator: membership?.role === "moderator",
+      // The owner is the one who made it. Only the owner can demote a moderator.
+      isCreator: req.user
+        ? String(community.creator) === String(req.user._id)
+        : false,
     });
   } catch (err) {
     handleDbError(err, res);
@@ -178,10 +182,23 @@ const leaveCommunity = async (req, res) => {
         .status(409)
         .json({ message: "You are not a member of this community" });
     }
-    if (membership.role === "moderator") {
+    // The owner can never leave, so a community always has someone in charge.
+    if (String(community.creator) === String(req.user._id)) {
       return res
         .status(403)
-        .json({ message: "The moderator cannot leave the community" });
+        .json({ message: "The owner cannot leave the community" });
+    }
+    // A promoted moderator may leave, but only while another one stays behind.
+    if (membership.role === "moderator") {
+      const moderators = await Membership.countDocuments({
+        community: community._id,
+        role: "moderator",
+      });
+      if (moderators <= 1) {
+        return res
+          .status(403)
+          .json({ message: "The last moderator cannot leave the community" });
+      }
     }
 
     // deletedCount is 0 if the card was already gone (two clicks at once),
@@ -343,6 +360,113 @@ const updateCommunity = async (req, res) => {
   }
 };
 
+// GET /api/communities/:name/members   (login required, moderator only)
+const getMembers = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    if (!(await isModerator(req.user._id, community._id))) {
+      return res.status(403).json({ message: "Only the moderator can do this" });
+    }
+
+    // populate swaps each user id for the user, and the second argument
+    // keeps only the username, so no email or password hash can leak out.
+    const memberships = await Membership.find({
+      community: community._id,
+    }).populate("user", "username");
+
+    const members = memberships
+      .filter((m) => m.user) // skip a card whose user was deleted
+      .map((m) => ({
+        username: m.user.username,
+        role: m.role,
+        joinedAt: m.createdAt,
+        isCreator: String(m.user._id) === String(community.creator),
+      }));
+
+    // Owner first, then the other moderators, then the oldest members.
+    members.sort((a, b) => {
+      if (a.isCreator !== b.isCreator) return a.isCreator ? -1 : 1;
+      if (a.role !== b.role) return a.role === "moderator" ? -1 : 1;
+      return new Date(a.joinedAt) - new Date(b.joinedAt);
+    });
+
+    res.json({ members });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
+// PATCH /api/communities/:name/members/:username   (login required)
+// Any moderator can promote a member. Only the owner can demote a moderator.
+const setMemberRole = async (req, res) => {
+  try {
+    const community = await findByName(req.params.name);
+    if (!community) {
+      return res.status(404).json({ message: "Community not found" });
+    }
+
+    // Check the caller BEFORE anything else, so a stranger cannot use this
+    // address to find out who is inside the community.
+    if (!(await isModerator(req.user._id, community._id))) {
+      return res.status(403).json({ message: "Only the moderator can do this" });
+    }
+
+    const { role } = req.body || {};
+    if (role !== "member" && role !== "moderator") {
+      return res
+        .status(400)
+        .json({ message: "Role must be member or moderator" });
+    }
+
+    const target = await User.findOne({
+      username: req.params.username,
+    }).select("_id");
+
+    // The same answer whether the person does not exist at all or is simply
+    // not inside, so this cannot be used to discover which usernames are taken.
+    const membership = target
+      ? await getMembership(target._id, community._id)
+      : null;
+    if (!membership) {
+      return res
+        .status(404)
+        .json({ message: "That user is not a member of this community" });
+    }
+
+    const targetIsOwner = String(target._id) === String(community.creator);
+    const callerIsOwner = String(req.user._id) === String(community.creator);
+
+    if (role === "member") {
+      if (targetIsOwner) {
+        return res
+          .status(403)
+          .json({ message: "The owner cannot be removed as moderator" });
+      }
+      // Without this, two moderators could demote each other in a loop.
+      if (!callerIsOwner) {
+        return res
+          .status(403)
+          .json({ message: "Only the owner can remove a moderator" });
+      }
+    }
+
+    if (membership.role === role) {
+      return res.status(409).json({ message: `That user is already a ${role}` });
+    }
+
+    membership.role = role;
+    await membership.save(); // the model checks that the role is allowed
+
+    res.json({ username: req.params.username, role });
+  } catch (err) {
+    handleDbError(err, res);
+  }
+};
+
 module.exports = {
   createCommunity,
   getCommunity,
@@ -352,6 +476,8 @@ module.exports = {
   updateCommunity,
   removePost,
   removeComment,
+  getMembers,
+  setMemberRole,
   findByName,
   isModerator,
   getMembership,
