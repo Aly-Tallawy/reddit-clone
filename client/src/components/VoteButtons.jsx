@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -23,59 +23,77 @@ export default function VoteButtons({
   commentId,
   initialScore = 0,
   initialVote = 0,
-  initialRatio = null,
+  initialUps = 0,
+  initialDowns = 0,
   showRatio = false,
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [score, setScore] = useState(initialScore);
+
+  // saved = what the server last confirmed, vote = what the user wants right now
+  const [saved, setSaved] = useState({ score: initialScore, vote: initialVote, ups: initialUps, downs: initialDowns });
   const [vote, setVote] = useState(initialVote);
-  const [ratio, setRatio] = useState(initialRatio);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [popped, setPopped] = useState(0); // which arrow is animating: 1, -1 or 0
   const [roll, setRoll] = useState(0); // direction the score last moved
 
-  useEffect(() => {
-    setScore(initialScore);
-    setVote(initialVote);
-    setRatio(initialRatio);
-  }, [initialScore, initialVote, initialRatio]);
+  // refs always hold the latest values, even between fast clicks
+  const savedRef = useRef(saved);
+  const voteRef = useRef(vote);
+  const sending = useRef(false);
 
-  const cast = async (direction) => {
+  useEffect(() => {
+    savedRef.current = { score: initialScore, vote: initialVote, ups: initialUps, downs: initialDowns };
+    voteRef.current = initialVote;
+    setSaved(savedRef.current);
+    setVote(initialVote);
+  }, [initialScore, initialVote, initialUps, initialDowns]);
+
+  // Sends one request at a time; if the user clicked again meanwhile, sends the newest choice next.
+  const sync = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    const path = commentId ? `/comments/${commentId}/vote` : `/votes/${postId}`;
+    try {
+      while (voteRef.current !== savedRef.current.vote) {
+        const wanted = voteRef.current;
+        const data = await api(path, { method: 'POST', body: { value: wanted } });
+        savedRef.current = { score: data.score, vote: data.myVote, ups: data.upvotes ?? 0, downs: data.downvotes ?? 0 };
+        setSaved(savedRef.current);
+        if (data.myVote !== wanted) break; // server disagreed, stop trying
+      }
+    } catch {
+      voteRef.current = savedRef.current.vote;
+      setVote(voteRef.current);
+      setError('Vote failed');
+    } finally {
+      sending.current = false;
+    }
+  };
+
+  const cast = (direction) => {
     if (!user) {
       return navigate('/login', commentId
         ? { state: { from: location, returnOnCancel: true } }
         : undefined);
     }
-    if (busy) return;
 
-    const next = vote === direction ? 0 : direction;
-    const previous = { score, vote };
-
-    // update the screen first, fix it if the server disagrees
-    setError('');
-    setScore(score + (next - vote));
-    setVote(next);
-    setRoll(Math.sign(next - vote));
+    const next = voteRef.current === direction ? 0 : direction;
+    setRoll(Math.sign(next - voteRef.current));
     if (next !== 0) setPopped(next);
-    setBusy(true);
-    try {
-      const path = commentId ? `/comments/${commentId}/vote` : `/votes/${postId}`;
-      const data = await api(path, { method: 'POST', body: { value: next } });
-      setScore(data.score);
-      setVote(data.myVote);
-      if (data.upvoteRatio !== undefined) setRatio(data.upvoteRatio);
-    } catch {
-      setScore(previous.score);
-      setVote(previous.vote);
-      setError('Vote failed');
-    } finally {
-      setBusy(false);
-    }
+    voteRef.current = next;
+    setVote(next);
+    setError('');
+    sync();
   };
 
+  // shown right away, before the server answers: swap my old vote for my new one
+  const score = saved.score + (vote - saved.vote);
+  const ups = saved.ups - (saved.vote === 1) + (vote === 1);
+  const downs = saved.downs - (saved.vote === -1) + (vote === -1);
+  // comments don't send their up/down counts, so no percentage for them
+  const ratio = !commentId && ups + downs ? Math.round((ups / (ups + downs)) * 100) : null;
   const tone = vote === 1 ? ' up' : vote === -1 ? ' down' : '';
   const rollClass = roll > 0 ? ' roll-up' : roll < 0 ? ' roll-down' : '';
 

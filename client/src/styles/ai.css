@@ -1,11 +1,21 @@
 .ai-btn {
-  padding: 6px 8px;
-  border-radius: 2px;
-  background: none;
-  color: #878a8c;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 8px 0;
+  padding: 0 14px;
+  border: 1px solid #ffd2bf;
+  border-radius: 999px;
+  background: #fff4ef;
+  color: #d93a00;
   font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms, border-color 150ms;
 }
-.ai-btn:hover:not(:disabled) { background: #e8e8e8; }
+.ai-btn:hover { background: #ffe5d9; border-color: #ffb899; }
+.ai-btn:focus-visible { outline: 2px solid #ff4500; outline-offset: 2px; }
 
 .ai-summary {
   margin: 8px 0;

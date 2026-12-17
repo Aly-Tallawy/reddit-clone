@@ -35,6 +35,38 @@ async function streamSummary(postId, lang, onText, signal) {
   }
 }
 
+function Sparkle() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+      <path d="M10 1.5l1.9 5.1 5.1 1.9-5.1 1.9L10 15.5l-1.9-5.1L3 8.5l5.1-1.9z" fill="currentColor" />
+      <path d="M16 13l.8 2.2 2.2.8-2.2.8L16 19l-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Reveals text a few letters per frame, so even big chunks look typed.
+function TypedText({ text, lang, animate, streaming }) {
+  const [count, setCount] = useState(animate ? 0 : text.length);
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  useEffect(() => {
+    if (!animate || reduceMotion) return setCount(text.length);
+    if (count >= text.length) return;
+    // about 2 letters per frame, faster when far behind
+    const id = requestAnimationFrame(() =>
+      setCount((c) => Math.min(text.length, c + Math.max(2, Math.ceil((text.length - c) / 60))))
+    );
+    return () => cancelAnimationFrame(id);
+  }, [animate, reduceMotion, text, count]);
+
+  const typing = streaming || count < text.length;
+  return (
+    <p dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} aria-live="polite" className={typing ? 'ai-typing' : ''}>
+      {text.slice(0, count)}
+    </p>
+  );
+}
+
 export default function SummarizeButton({ postId }) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -43,6 +75,7 @@ export default function SummarizeButton({ postId }) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
+  const [fresh, setFresh] = useState(null); // language that just came from the server, gets typed out
   const request = useRef(null);
 
   // cancel a running stream if the post is closed or left
@@ -56,6 +89,7 @@ export default function SummarizeButton({ postId }) {
     request.current?.abort();
     request.current = new AbortController();
     setTexts((t) => ({ ...t, [nextLang]: '' }));
+    setFresh(nextLang);
     setStatus('loading');
     try {
       await streamSummary(
@@ -87,14 +121,23 @@ export default function SummarizeButton({ postId }) {
     if (status === 'loading' || status === 'streaming') {
       request.current?.abort();
       setTexts((t) => ({ ...t, [lang]: '' }));
-      setStatus('idle');
+      const other = lang === 'en' ? 'ar' : 'en';
+      // fall back to the language we already have, if any
+      if (texts[other]) {
+        setLang(other);
+        setStatus('done');
+      } else {
+        setStatus('idle');
+      }
     }
+    setFresh(null); // reopening shows the whole text at once
     setOpen(false);
   };
 
   if (!open) {
     return (
       <button type="button" className="ai-btn" onClick={openSummary}>
+        <Sparkle />
         {texts[lang] ? 'Show summary' : 'Summarize'}
       </button>
     );
@@ -120,10 +163,8 @@ export default function SummarizeButton({ postId }) {
       {status === 'loading' && <p className="ai-wait">Summarizing…</p>}
       {status === 'error' && <p className="ai-error">{error}</p>}
       {texts[lang] && (
-        <p dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} aria-live="polite"
-           className={status === 'streaming' ? 'ai-typing' : ''}>
-          {texts[lang]}
-        </p>
+        <TypedText key={lang} text={texts[lang]} lang={lang}
+                   animate={fresh === lang} streaming={status === 'streaming'} />
       )}
     </div>
   );

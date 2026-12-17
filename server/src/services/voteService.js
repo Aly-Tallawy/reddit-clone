@@ -22,10 +22,12 @@ async function countVotes(postIds) {
   return new Map(rows.map((r) => [String(r._id), r]));
 }
 
-// percent of votes that are upvotes, null when nobody voted
-const ratioOf = (counts) => {
-  const total = counts ? counts.ups + counts.downs : 0;
-  return total ? Math.round((counts.ups / total) * 100) : null;
+// how many up and down votes, plus the percent that are up (null when nobody voted)
+const tally = (counts) => {
+  const upvotes = counts?.ups ?? 0;
+  const downvotes = counts?.downs ?? 0;
+  const total = upvotes + downvotes;
+  return { upvotes, downvotes, upvoteRatio: total ? Math.round((upvotes / total) * 100) : null };
 };
 
 async function castVote(userId, postId, value) {
@@ -64,7 +66,7 @@ async function castVote(userId, postId, value) {
   }
 
   const counts = (await countVotes([post._id])).get(String(post._id));
-  return { score: post.score, myVote: value, upvoteRatio: ratioOf(counts) };
+  return { score: post.score, myVote: value, ...tally(counts) };
 }
 
 async function attachMyVotes(posts, userId) {
@@ -80,7 +82,7 @@ async function attachMyVotes(posts, userId) {
   return posts.map((p) => ({
     ...p,
     myVote: byPost.get(String(p._id)) ?? 0,
-    upvoteRatio: ratioOf(counts.get(String(p._id))),
+    ...tally(counts.get(String(p._id))),
   }));
 }
 
