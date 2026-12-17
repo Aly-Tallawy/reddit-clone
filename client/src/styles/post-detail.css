@@ -11,9 +11,7 @@ main:has(> .post-detail) {
 .post-detail {
     --detail-ink: #17252c;
     --detail-muted: #52636c;
-    --detail-surface: #f3f6f7;
-    --detail-border: #d5dfe3;
-    --detail-accent: #185776;
+    --detail-border: var(--detail-hover);
     --detail-error: #a42432;
     font-family: 'Reddit Sans', system-ui, sans-serif;
     color: var(--detail-ink);
@@ -28,7 +26,8 @@ main:has(> .post-detail) {
     padding: 0;
     color: inherit;
     --rd-pill: var(--detail-surface);
-    --rd-pill-hover: #e3ebee;
+    --rd-pill-hover: var(--detail-hover);
+    --rd-link: var(--detail-accent);
     --rd-text-weak: var(--detail-muted);
 }
 
@@ -63,18 +62,18 @@ main:has(> .post-detail) {
     height: var(--icon-size);
     padding: 0;
     border-radius: 50%;
-    background: #e5ebee;
+    background: var(--detail-surface);
     color: #0f1a1c;
 }
 
 .post-detail .post-meta .post-back:hover {
-    background: #d2dadd;
+    background: var(--detail-hover);
 }
 
 .post-detail .post-meta .post-community-icon {
     position: relative;
     overflow: hidden;
-    background: #9bd8f4;
+    background: var(--detail-hover);
     font-size: 16px;
     font-weight: 700;
     text-decoration: none;
@@ -108,9 +107,12 @@ main:has(> .post-detail) {
     margin-bottom: 16px;
 }
 
-.post-detail .post-actions {
+.post-detail .post-actions .vote-col {
     --rd-pill: #e0e5f7;
     --rd-pill-hover: #d1d9f3;
+}
+
+.post-detail .post-actions {
     flex-wrap: wrap;
     align-items: flex-start;
     margin-top: 16px;
@@ -280,16 +282,18 @@ main:has(> .post-detail) {
     color: var(--detail-ink);
 }
 
+.post-detail .comment-form .comment-cancel:hover,
+.post-detail .comment-menu button:is(:hover, :focus-visible),
 .post-detail .comment-sort select:hover,
 .post-detail .comment-action:hover {
-    background: #e3ebee;
+    background: var(--detail-hover);
 }
 
 .post-detail .comment-list {
     --comment-avatar-size: 32px;
     --comment-indent: 40px;
     --comment-thread-color: var(--detail-border);
-    --comment-thread-hover: #82949d;
+    --comment-thread-hover: var(--detail-accent);
     --comment-thread-width: 1px;
     --comment-toggle-size: 22px;
     --comment-toggle-gap: 2px;
@@ -307,8 +311,10 @@ main:has(> .post-detail) {
     font-size: 13px;
 }
 
+.post-detail .post-meta time,
+.post-detail .post-meta .post-dot,
 .post-detail .comment-meta time {
-    color: #4064bd;
+    color: var(--detail-accent);
 }
 
 .post-detail .comment-meta time::before {

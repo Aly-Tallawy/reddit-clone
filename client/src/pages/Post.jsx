@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../api";
 import PostCard from "../components/PostCard";
 import "../styles/post-detail.css";
+import { postDetailTheme } from "./postDetailTheme";
 import SummarizeButton from "../components/SummarizeButton";
 
 function Post() {
@@ -125,7 +126,7 @@ function Post() {
     const commentCount = comments.filter((comment) => comment.status === "active").length;
 
     return (
-        <div className="post-detail">
+        <div className="post-detail" style={postDetailTheme(post?.community)}>
             {loading ? (
                 <p className="post-detail-message" role="status">Loading post…</p>
             ) : loadError ? (
