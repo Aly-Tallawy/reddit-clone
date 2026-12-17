@@ -35,6 +35,7 @@ function CommentForm({
       onSubmit={handleSubmit}
     >
       <textarea
+        dir="auto"
         aria-label={placeholder}
         placeholder={placeholder}
         value={content}
@@ -43,8 +44,23 @@ function CommentForm({
         disabled={isSubmitting}
       />
 
+      {!isExpanded && (
+        <svg className="comment-expand-hint" aria-hidden="true" width="12" height="20"
+          viewBox="0 0 12 20" fill="currentColor" stroke="currentColor" strokeLinejoin="round">
+          <path d="M6 1 1.5 7.5h9Z M6 19l-4.5-6.5h9Z" />
+        </svg>
+      )}
+
       {isExpanded && (
         <div className="comment-form-actions">
+          <span className="comment-media-icons" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="2" y="2" width="16" height="16" rx="3" />
+              <circle cx="7" cy="7" r="1.5" />
+              <path d="m3 16 5-5 2 2 3-4 5 5" strokeLinejoin="round" />
+            </svg>
+            <span>GIF</span>
+          </span>
           <button
             type="button"
             className="comment-cancel"

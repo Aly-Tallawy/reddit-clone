@@ -106,9 +106,13 @@ const editComment= async (req,res,next) => {
             });
         }
 
+        const changes = { content: content.trim() };
+        if (changes.content !== comment.content) {
+            changes.editedAt = new Date();
+        }
         const updated = await Comment.findOneAndUpdate(
             Comment.activeFilter(commentId),
-            { $set: { content } },
+            { $set: changes },
             { returnDocument: "after", runValidators: true }
         ).populate("authorId", "username avatarUrl");
         if (!updated) {

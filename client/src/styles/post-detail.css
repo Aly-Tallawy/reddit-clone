@@ -107,11 +107,6 @@ main:has(> .post-detail) {
     margin-bottom: 16px;
 }
 
-.post-detail .post-actions .vote-col {
-    --rd-pill: #e0e5f7;
-    --rd-pill-hover: #d1d9f3;
-}
-
 .post-detail .post-actions {
     flex-wrap: wrap;
     align-items: flex-start;
@@ -229,6 +224,10 @@ main:has(> .post-detail) {
     border-color: var(--detail-accent);
 }
 
+.post-detail .comment-form textarea:focus-visible {
+    outline: none;
+}
+
 .post-detail .comment-form textarea,
 .post-detail .comment-composer-placeholder {
     color: var(--detail-ink);
@@ -244,7 +243,7 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-form-expanded textarea {
-    min-height: 72px;
+    min-height: 40px;
 }
 
 .post-detail .comment-form-actions {
@@ -252,7 +251,7 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-form-actions button {
-    min-height: 36px;
+    min-height: 32px;
     font: 600 13px/1.2 'Reddit Sans', system-ui, sans-serif;
 }
 
@@ -271,13 +270,13 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-sort {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     color: var(--detail-muted);
 }
 
 .post-detail .comment-sort select {
-    min-height: 36px;
-    padding-inline: 10px;
+    min-height: 32px;
+    padding: 4px 6px;
     background: var(--detail-surface);
     color: var(--detail-ink);
 }
@@ -291,24 +290,32 @@ main:has(> .post-detail) {
 
 .post-detail .comment-list {
     --comment-avatar-size: 32px;
-    --comment-indent: 40px;
+    --comment-indent: var(--comment-avatar-size);
     --comment-thread-color: var(--detail-border);
     --comment-thread-hover: var(--detail-accent);
     --comment-thread-width: 1px;
-    --comment-toggle-size: 22px;
+    --comment-toggle-size: 24px;
     --comment-toggle-gap: 2px;
     padding: 4px;
 }
 
 .post-detail .comment-body {
     min-width: calc(var(--comment-indent) + 8.5rem);
+    padding-bottom: 4px;
 }
 
 .post-detail .comment-meta {
-    min-height: 24px;
-    align-items: center;
-    margin-bottom: 4px;
+    min-height: var(--comment-avatar-size);
+    align-items: baseline;
+    align-content: center;
+    gap: 2px 6px;
+    margin: 0 0 4px 8px;
     font-size: 13px;
+    line-height: 18px;
+}
+
+.post-detail .comment-meta time {
+    white-space: nowrap;
 }
 
 .post-detail .post-meta time,
@@ -329,6 +336,7 @@ main:has(> .post-detail) {
     color: inherit;
     margin-bottom: 4px;
     font-size: 14px;
+    line-height: 20px;
 }
 
 .post-detail .comment-action {
@@ -337,14 +345,40 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-actions > .comment-thread-toggle {
-    border-width: 1px;
+    border: 0;
     background: #fff;
     color: var(--detail-ink);
-    box-shadow: 0 0 0 var(--comment-toggle-gap) #fff;
+    box-shadow: none;
 }
 
 .post-detail .comment-actions > .comment-thread-toggle:hover {
     background: var(--detail-surface);
+}
+
+/* Keep the same toggle focused and preserve drafts and vote state while folded. */
+.post-detail .comment-body.is-collapsed {
+    min-height: var(--comment-avatar-size);
+    padding-bottom: 0;
+}
+
+.comment-body.is-collapsed > .comment-avatar,
+.comment-body.is-collapsed .comment-main > :not(.comment-meta, .comment-actions),
+.comment-body.is-collapsed .comment-actions > :not(.comment-thread-toggle) {
+    display: none;
+}
+
+.post-detail .is-collapsed .comment-meta {
+    margin-bottom: 0;
+}
+
+.is-collapsed .comment-actions {
+    position: static;
+    min-height: 0;
+}
+
+.is-collapsed .comment-actions > .comment-thread-toggle {
+    top: calc(var(--comment-avatar-size) / 2);
+    left: calc((var(--comment-avatar-size) - var(--comment-toggle-size)) / 2);
 }
 
 .post-detail .post-detail-message,
@@ -371,7 +405,6 @@ main:has(> .post-detail) {
 @media (max-width: 600px) {
     .post-detail .comment-list {
         --comment-avatar-size: 26px;
-        --comment-indent: 32px;
     }
 
     .post-detail .comment-form textarea {

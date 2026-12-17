@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
@@ -25,10 +25,45 @@ function formatTimestamp(date) {
         : "just now";
 }
 
+function searchCommentIds(comments, query) {
+    const term = query.trim().normalize().toLowerCase();
+    if (!term) return null;
+
+    const byId = new Map(comments.map(comment => [comment._id, comment]));
+    const visible = new Set();
+    for (const comment of comments) {
+        if (comment.status !== "active" || !comment.content.normalize().toLowerCase().includes(term)) {
+            continue;
+        }
+
+        // Hidden ancestors provide context only, never searchable content.
+        let current = comment;
+        while (current && !visible.has(current._id)) {
+            visible.add(current._id);
+            current = byId.get(current.parentCommentId);
+        }
+    }
+    return visible;
+}
+
 function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
     const [sortBy, setSortBy] = useState("new");
+    const [query, setQuery] = useState("");
+    const [collapsedResults, setCollapsedResults] = useState(() => new Set());
+    const searchInput = useRef(null);
+    const visibleIds = useMemo(() => searchCommentIds(comments, query), [comments, query]);
+
+    const updateSearch = (value) => {
+        setQuery(value);
+        setCollapsedResults(new Set());
+    };
+
+    const clearSearch = () => {
+        updateSearch("");
+        searchInput.current.focus();
+    };
 
     const threadId = useId();
     const location = useLocation();
@@ -46,7 +81,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
     };
 
     const toggleThread = (commentId) => {
-        setCollapsedThreads((previous) => {
+        const setCollapsed = visibleIds ? setCollapsedResults : setCollapsedThreads;
+        setCollapsed((previous) => {
             const next = new Set(previous);
 
             if (next.has(commentId)) {
@@ -59,20 +95,18 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
         });
     };
 
-    const sortedComments = [...comments].sort((a, b) => {
-        if (sortBy === "top") {
-            return (b.score ?? 0) - (a.score ?? 0);
-        }
+    const commentsByParent = useMemo(() => {
+        const sortedComments = [...comments].sort((a, b) => {
+            if (sortBy === "top") {
+                return (b.score ?? 0) - (a.score ?? 0);
+            }
 
-        return sortBy === "new"
-            ? new Date(b.createdAt) - new Date(a.createdAt)
-            : new Date(a.createdAt) - new Date(b.createdAt);
-    });
-
-    const commentsByParent = Map.groupBy(
-        sortedComments,
-        (comment) => comment.parentCommentId
-    );
+            return sortBy === "new"
+                ? new Date(b.createdAt) - new Date(a.createdAt)
+                : new Date(a.createdAt) - new Date(b.createdAt);
+        });
+        return Map.groupBy(sortedComments, comment => comment.parentCommentId);
+    }, [comments, sortBy]);
 
     const rootComments = commentsByParent.get(null) ?? [];
 
@@ -81,7 +115,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
         const isActive = comment.status === "active";
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
-        const isCollapsed = collapsedThreads.has(comment._id);
+        const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
+        const isCollapsed = hasVisibleReplies && (visibleIds ? collapsedResults : collapsedThreads).has(comment._id);
 
         const formMode =
             activeForm?.commentId === comment._id
@@ -92,15 +127,17 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
         const menuId = `${threadId}-actions-${comment._id}`;
         const createdAt = comment.createdAt ? new Date(comment.createdAt) : null;
         const hasTimestamp = createdAt && Number.isFinite(createdAt.getTime());
+        const editedAt = isActive && comment.editedAt ? new Date(comment.editedAt) : null;
 
         return (
-            <div key={comment._id} className="comment-item">
+            // Keep filtered rows mounted so local votes and form drafts survive a search.
+            <div key={comment._id} className="comment-item" hidden={visibleIds !== null && !visibleIds.has(comment._id)}>
 
                 {isReply && (
                     <span className="comment-branch" aria-hidden="true" />
                 )}
 
-                <div className="comment-body">
+                <div className={isCollapsed ? "comment-body is-collapsed" : "comment-body"}>
                     <span className="comment-avatar" aria-hidden="true">
                         {isActive && comment.authorId?.avatarUrl && (
                             <img
@@ -114,7 +151,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                         )}
                     </span>
 
-                    {replies.length > 0 && !isCollapsed && (
+                    {hasVisibleReplies && !isCollapsed && (
                         <span className="comment-thread-stem" aria-hidden="true" />
                     )}
 
@@ -134,14 +171,19 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                     {formatTimestamp(createdAt)}
                                 </time>
                             )}
+                            {editedAt && Number.isFinite(editedAt.getTime()) && (
+                                <time dateTime={editedAt.toISOString()} title={editedAt.toLocaleString()}>
+                                    <i>Edited</i>
+                                </time>
+                            )}
                         </div>
 
-                        <p className="comment-content">
+                        <p className="comment-content" dir="auto">
                             {isActive ? comment.content : placeholder}
                         </p>
 
                         <div className="comment-actions">
-                            {replies.length > 0 && (
+                            {hasVisibleReplies && (
                                 <button
                                     type="button"
                                     className="comment-thread-toggle"
@@ -150,9 +192,12 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                     aria-controls={repliesId}
                                     onClick={() => toggleThread(comment._id)}
                                 >
-                                    <span aria-hidden="true">
-                                        {isCollapsed ? "+" : "−"}
-                                    </span>
+                                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"
+                                        fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                                        <circle cx="8" cy="8" r="6.5" />
+                                        <path d="M5 8h6" />
+                                        {isCollapsed && <path d="M8 5v6" />}
+                                    </svg>
                                 </button>
                             )}
 
@@ -283,7 +328,38 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                         <option value="old">Old</option>
                         <option value="top">Top</option>
                     </select>
+                    <div className="comment-search">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                            <circle cx="10" cy="10" r="7" />
+                            <path d="m15 15 6 6" />
+                        </svg>
+                        <input
+                            ref={searchInput}
+                            type="search"
+                            dir="auto"
+                            aria-label="Search comments"
+                            placeholder="Search comments"
+                            value={query}
+                            onChange={event => updateSearch(event.target.value)}
+                            onKeyDown={event => {
+                                if (event.key === "Escape" && query) clearSearch();
+                            }}
+                        />
+                        {query && (
+                            <button type="button" aria-label="Clear search" onClick={clearSearch}>
+                                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"
+                                    stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                                    <path d="M4 4l8 8M12 4l-8 8" />
+                                </svg>
+                            </button>
+                        )}
+                    </div>
                 </div>
+            )}
+
+            {visibleIds?.size === 0 && (
+                <p className="comments-empty" role="status">No matching comments or replies.</p>
             )}
 
             {comments.length === 0 ? (

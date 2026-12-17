@@ -20,6 +20,8 @@ const commentSchema = new mongoose.Schema(
       trim: true,
     },
 
+    editedAt: { type: Date, default: null },
+
     parentCommentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Comment",

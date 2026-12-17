@@ -26,6 +26,7 @@ async function request(handler, user = authorId) {
 
 test("status defaults, validation, and legacy hydration", async () => {
   assert.equal(new Comment(root).status, "active");
+  assert.equal(new Comment(root).editedAt, null);
   await assert.rejects(new Comment({ ...root, status: "hidden" }).validate(), /status/);
   assert.equal(Comment.hydrate({ ...root, isDeleted: false }).status, "active");
   const legacy = Comment.hydrate({ ...root, isDeleted: true });
@@ -64,12 +65,14 @@ test("legacy active comments remain editable unless removed during the edit", as
   t.mock.method(Comment, "populate", async doc => doc);
   const edit = t.mock.method(Comment.collection, "findOneAndUpdate", async (filter, change) => {
     assert.deepEqual(filter, Comment.activeFilter(root._id));
-    return { ...root, isDeleted: false, content: change.$set.content };
+    return { ...root, isDeleted: false, ...change.$set };
   });
   const { code, body } = await request(editComment);
   assert.equal(code, 200);
   assert.equal(body.status, "active");
   assert.equal(body.content, "new text");
+  assert.ok(body.editedAt instanceof Date);
+  assert.equal(JSON.parse(JSON.stringify(body)).editedAt, body.editedAt.toISOString());
   edit.mock.mockImplementation(async () => null);
   assert.equal((await request(editComment)).code, 409);
 });
