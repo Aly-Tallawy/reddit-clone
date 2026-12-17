@@ -11,7 +11,7 @@ Branch: `communities-moderation`
 
 ### Database
 
-- Designed and wrote the `Community` model (`server/src/models/Community.js`): the field rules, the name that cannot change after creation, the lowercase twin `nameLower` with a unique index for case-insensitive names, the reserved names list, and the `themeColor` field with hex validation.
+- Designed and wrote the `Community` model (`server/src/models/Community.js`): the field rules, the name that cannot change after creation, the lowercase twin `nameLower` with a unique index for case-insensitive names, the reserved names list, the `topic` field with its list of 29 subjects, the `isMature` flag, and the `themeColor` field with hex validation.
 - Designed and wrote the `Membership` model (`server/src/models/Membership.js`): the user and community pair with a role, a unique index on (user, community) to block joining twice, and an index on community.
 - Wrote the communities part of `docs/database.md`, including the relations, the reasons behind each index, and the Graphviz diagram.
 
@@ -34,7 +34,7 @@ Wrote the communities part of `docs/api.md`, and provided the entry template the
 
 ### Website
 
-- `client/src/pages/CreateCommunity.jsx` and `client/src/styles/CreateCommunity.css`: the create form with the `r/` prefix, character counters, the server's own error messages shown inline, a loading state, and a jump to the new community on success.
+- `client/src/pages/CreateCommunity.jsx` and `client/src/styles/CreateCommunity.css`: the create form as a two-step flow like Reddit's. Step one picks the subject from chips and sets the 18+ switch; step two takes the name and description with the `r/` prefix, character counters and a live preview card that fills in as you type. The server's own error messages are shown inline, and it jumps to the new community on success.
 - `client/src/pages/Community.jsx` and `client/src/styles/Community.css`: the community page, laid out to match the current Reddit. Banner and icon in the community's colour, the title and member count, Join and Joined, a sort menu (New and Top), a view menu (Card and Compact), the posts list with Load more, the moderator's Remove button on each post, a removed post shown greyed as `[removed by moderator]`, the about card, a moderator tools panel with a colour picker that saves to the server, and the loading, not found, error and empty states. One column on a narrow screen.
 - Added the two routes in `client/src/App.jsx` (agreed with the owner of that file).
 
