@@ -15,7 +15,7 @@ const MAX_LIMIT = 25;
 const SEARCH_LIMIT = 8;
 
 const AUTHOR_FIELDS = "username avatarUrl defaultAvatar";
-const COMMUNITY_FIELDS = "name";
+const COMMUNITY_FIELDS = "name themeColor";
 
 // Removed (by a moderator) and deleted posts never appear in lists.
 // $nin also keeps older posts that were saved before "status" existed.
