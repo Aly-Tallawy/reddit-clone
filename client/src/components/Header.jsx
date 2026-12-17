@@ -18,7 +18,7 @@ export default function Header() {
   return (
     <header className="header">
       <Link to="/" className="logo">
-        reddit-clone
+        <span className="logo-text">reddit-clone</span>
       </Link>
 
       <form className="search-form" onSubmit={handleSearch} role="search">
@@ -39,8 +39,8 @@ export default function Header() {
           <UserMenu />
         ) : (
           <>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Sign up</Link>
+            <Link to="/login" className="btn-login">Log in</Link>
+            <Link to="/register" className="btn-signup">Sign up</Link>
           </>
         )}
       </nav>

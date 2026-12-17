@@ -5,35 +5,11 @@
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #dae0e6;
+  background: var(--bg);
   color: #1a1a1b;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 20px;
-  background: #fff;
-  border-bottom: 1px solid #ccc;
-}
-.logo {
-  font-weight: 700;
-  color: #ff4500;
-  text-decoration: none;
-  font-size: 1.2rem;
-}
-.nav {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.nav a {
-  color: #0079d3;
-  text-decoration: none;
-}
-
-main {
+.page-plain {
   max-width: 900px;
   margin: 20px auto;
   padding: 0 16px;
@@ -307,25 +283,6 @@ button:disabled {
 }
 
 /* ---- Search ---- */
-.search-form {
-  flex: 1;
-  max-width: 560px;
-  margin: 0 16px;
-}
-.search-input {
-  width: 100%;
-  padding: 8px 16px;
-  border: 1px solid #edeff1;
-  border-radius: 999px;
-  background: #f6f7f8;
-  font: inherit;
-}
-.search-input:focus {
-  outline: none;
-  border-color: #0079d3;
-  background: #fff;
-}
-
 .search-page {
   max-width: 640px;
   margin: 0 auto;

@@ -19,6 +19,7 @@ html[data-theme="dark"] {
   --bg: #0e1113;
   --surface: #0e1113;
   --surface-2: #1a1d1f;
+  --surface-alt: #1a1d1f;
   --text: #e5ebee;
   --text-weak: #8ba2ad;
   --border: #2a3236;
@@ -58,6 +59,9 @@ html[data-theme="dark"] .result-card {
   background: var(--surface-2);
 }
 html[data-theme="dark"] .result-card:hover {
+  background: var(--pill);
+}
+html[data-theme="dark"] .side-link-active {
   background: var(--pill);
 }
 

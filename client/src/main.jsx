@@ -5,6 +5,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { applyTheme, getTheme } from "./utils/theme";
 import App from "./App";
 import "./styles/global.css";
+import "./styles/layout.css";
 import "./styles/theme.css";
 
 applyTheme(getTheme(), false);
