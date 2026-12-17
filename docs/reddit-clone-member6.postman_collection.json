@@ -1,0 +1,599 @@
+{
+  "info": {
+    "name": "reddit-clone - Member 6 (Base and Search)",
+    "description": "Requests and automated tests for the base server and the search feature.\n\nHow to use: start the app (npm run dev), import this file into Postman, open the collection's Variables tab and set existingUser and existingCommunity to a real username and community name from your local database, then click Run on the collection. Every test should pass.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Body is {status: ok}', () => pm.expect(pm.response.json()).to.eql({ status: 'ok' }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Quick check that the server is up. Public."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Quick check that the server is up. Public."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": \"ok\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - finds a community",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Has users and communities arrays', () => {",
+              "  pm.expect(body.users).to.be.an('array');",
+              "  pm.expect(body.communities).to.be.an('array');",
+              "});",
+              "pm.test('Finds the existing community', () => {",
+              "  const names = body.communities.map(c => c.name.toLowerCase());",
+              "  pm.expect(names).to.include(pm.collectionVariables.get('existingCommunity').toLowerCase());",
+              "});",
+              "pm.test('Community results never expose creator or nameLower', () => {",
+              "  const forbidden = ['creator', 'nameLower'];",
+              "  body.communities.forEach(c => forbidden.forEach(f => pm.expect(c).to.not.have.property(f)));",
+              "});",
+              "pm.test('At most 10 results per list', () => {",
+              "  pm.expect(body.users.length).to.be.at.most(10);",
+              "  pm.expect(body.communities.length).to.be.at.most(10);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q={{existingCommunity}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{existingCommunity}}"
+            }
+          ]
+        },
+        "description": "Public search. Returns up to 10 users (username contains q) and up to 10 communities (name or description contains q; name matches ranked first, biggest first). Case-insensitive."
+      },
+      "response": [
+        {
+          "name": "200 OK - community found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q={{existingCommunity}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{existingCommunity}}"
+                }
+              ]
+            },
+            "description": "Public search. Returns up to 10 users (username contains q) and up to 10 communities (name or description contains q; name matches ranked first, biggest first). Case-insensitive."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"users\": [],\n  \"communities\": [\n    {\n      \"_id\": \"6b0a1c2d3e4f5a6b7c8d9e0f\",\n      \"name\": \"testcommunity\",\n      \"description\": \"anything\",\n      \"memberCount\": 1,\n      \"createdAt\": \"2026-11-15T10:30:00.000Z\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - finds a user (case-insensitive)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Finds the existing user despite different capitals', () => {",
+              "  const names = body.users.map(u => u.username.toLowerCase());",
+              "  pm.expect(names).to.include(pm.collectionVariables.get('existingUser').toLowerCase());",
+              "});",
+              "pm.test('No private fields in any user', () => {",
+              "  const forbidden = ['email', 'password', 'gender', 'interests', 'role'];",
+              "  body.users.forEach(u => forbidden.forEach(f => pm.expect(u).to.not.have.property(f)));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q={{existingUserUpper}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{existingUserUpper}}"
+            }
+          ]
+        },
+        "description": "Same search with different capitals: matching ignores case."
+      },
+      "response": [
+        {
+          "name": "200 OK - user found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q={{existingUserUpper}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{existingUserUpper}}"
+                }
+              ]
+            },
+            "description": "Same search with different capitals: matching ignores case."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"users\": [\n    {\n      \"_id\": \"6b09fb9870967d505991f04f\",\n      \"username\": \"Clever_Panda_939\",\n      \"avatarUrl\": \"https://example.com/avatar.png\",\n      \"bio\": \"hello\"\n    }\n  ],\n  \"communities\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - no results",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Both lists are empty', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.users).to.have.lengthOf(0);",
+              "  pm.expect(body.communities).to.have.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=zzzzzzzzzz",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "zzzzzzzzzz"
+            }
+          ]
+        },
+        "description": "A query that matches nothing is not an error."
+      },
+      "response": [
+        {
+          "name": "200 OK - nothing matched",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=zzzzzzzzzz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzzzzzzzzz"
+                }
+              ]
+            },
+            "description": "A query that matches nothing is not an error."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"users\": [],\n  \"communities\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - missing query (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Explains the problem', () => pm.expect(pm.response.json().message).to.eql('Search query is required'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ]
+        },
+        "description": "Validation: q is required."
+      },
+      "response": [
+        {
+          "name": "400 Bad Request - q missing",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ]
+            },
+            "description": "Validation: q is required."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Search query is required\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - query too long (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Explains the problem', () => pm.expect(pm.response.json().message).to.eql('Search query is too long'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        },
+        "description": "Validation: q may be at most 50 characters (the website's search box has the same limit)."
+      },
+      "response": [
+        {
+          "name": "400 Bad Request - 51 characters",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "description": "Validation: q may be at most 50 characters (the website's search box has the same limit)."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Search query is too long\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Search - special characters are treated as text",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 (no crash, no pattern attack)', () => pm.response.to.have.status(200));",
+              "pm.test('Responds quickly', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "pm.test('Matches nothing, because it is searched literally', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.users).to.have.lengthOf(0);",
+              "  pm.expect(body.communities).to.have.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=(a+)+$",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "(a+)+$"
+            }
+          ]
+        },
+        "description": "Security check: pattern characters are escaped, so they are searched as plain text and cannot overload the database."
+      },
+      "response": [
+        {
+          "name": "200 OK - treated as plain text",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=(a+)+$",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "(a+)+$"
+                }
+              ]
+            },
+            "description": "Security check: pattern characters are escaped, so they are searched as plain text and cannot overload the database."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"users\": [],\n  \"communities\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Unknown route (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+              "pm.test('Message names the method and URL', () => {",
+              "  pm.expect(pm.response.json().message).to.include('GET').and.to.include('/api/does-not-exist');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/does-not-exist",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "does-not-exist"
+          ]
+        },
+        "description": "Any URL that no route matches returns this JSON 404."
+      },
+      "response": [
+        {
+          "name": "404 Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "does-not-exist"
+              ]
+            },
+            "description": "Any URL that no route matches returns this JSON 404."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"message\": \"Not found: GET /api/does-not-exist\"\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "existingUser",
+      "value": "Clever_Panda_939",
+      "type": "string"
+    },
+    {
+      "key": "existingUserUpper",
+      "value": "CLEVER_PANDA",
+      "type": "string"
+    },
+    {
+      "key": "existingCommunity",
+      "value": "testcommunity",
+      "type": "string"
+    }
+  ]
+}
+

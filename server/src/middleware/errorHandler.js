@@ -13,8 +13,10 @@ const errorHandler = (err, req, res, next) => {
   const status = err.status || 500;
   if (status >= 500) console.error(err);
 
-  // Never leak internal error details on 500s.
-  res.status(status).json({ message: status < 500 ? err.message : 'Server error' });
+  // Never leak internal error details on unexpected 500s,
+  // while allowing explicit app error messages (4xx and intentional 502/503).
+  const showMessage = Boolean(err.status && status !== 500 && err.message);
+  res.status(status).json({ message: showMessage ? err.message : 'Server error' });
 };
 
 module.exports = { notFound, errorHandler };
