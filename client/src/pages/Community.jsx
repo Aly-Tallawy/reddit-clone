@@ -34,6 +34,9 @@ export default function Community() {
   const [postsLoading, setPostsLoading] = useState(true);
   const [removingId, setRemovingId] = useState("");
 
+  const [sortOpen, setSortOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [view, setView] = useState("card"); // "card" or "compact"
   const [toolsOpen, setToolsOpen] = useState(false);
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [savingColor, setSavingColor] = useState(false);
@@ -142,6 +145,11 @@ export default function Community() {
   const { community, moderator, isMember, isModerator } = data;
   const accent = community.themeColor || DEFAULT_COLOR;
   const members = community.memberCount === 1 ? "1 member" : `${community.memberCount} members`;
+  const created = new Date(community.createdAt).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
   return (
     <div className="community" style={{ "--c-accent": accent }}>
@@ -150,41 +158,73 @@ export default function Community() {
       <header className="c-head">
         <div className="c-icon">{community.name.charAt(0).toUpperCase()}</div>
         <div className="c-titles">
-          <h1>{community.name}</h1>
-          <div className="c-sub">r/{community.name} · {members}</div>
+          <h1>r/{community.name}</h1>
+          <div className="c-sub">{members}</div>
         </div>
 
-        {isModerator ? (
-          <>
-            <span className="c-badge">You moderate this community</span>
-            <button
-              className="c-modtools"
-              onClick={() => setToolsOpen(!toolsOpen)}
-              aria-expanded={toolsOpen}
-            >
+        <div className="c-headbtns">
+          <button className="c-btn" onClick={() => navigate("/submit?community=" + community.name)}>
+            + Create Post
+          </button>
+
+          {isModerator ? (
+            <button className="c-btn" onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen}>
               Mod tools
             </button>
-          </>
-        ) : (
-          <button
-            className="c-join"
-            onClick={toggleMembership}
-            disabled={busy}
-            title={isMember ? "Click to leave" : "Click to join"}
-          >
-            {busy ? "..." : isMember ? "Joined" : "Join"}
-          </button>
-        )}
+          ) : (
+            <button
+              className="c-btn solid"
+              onClick={toggleMembership}
+              disabled={busy}
+              title={isMember ? "Click to leave" : "Click to join"}
+            >
+              {busy ? "..." : isMember ? "Joined" : "Join"}
+            </button>
+          )}
+        </div>
       </header>
 
       {actionError && <p className="error">{actionError}</p>}
 
       <div className="c-body">
         <section className="c-feed">
-          <div className="c-sortbar">
-            <button className={sort === "new" ? "on" : ""} onClick={() => setSort("new")}>New</button>
-            <button className={sort === "top" ? "on" : ""} onClick={() => setSort("top")}>Top</button>
-            {posts.length > 0 && <span className="c-count">{posts.length} posts</span>}
+          <div className="c-toolbar">
+            <div className="c-menuwrap">
+              <button
+                className="c-menubtn"
+                onClick={() => { setSortOpen(!sortOpen); setViewOpen(false); }}
+                aria-haspopup="true"
+                aria-expanded={sortOpen}
+              >
+                {sort === "new" ? "New" : "Top"} <span aria-hidden="true">▾</span>
+              </button>
+              {sortOpen && (
+                <div className="c-menu">
+                  <h4>Sort by</h4>
+                  <button className={sort === "new" ? "on" : ""} onClick={() => { setSort("new"); setSortOpen(false); }}>New</button>
+                  <button className={sort === "top" ? "on" : ""} onClick={() => { setSort("top"); setSortOpen(false); }}>Top</button>
+                </div>
+              )}
+            </div>
+
+            <div className="c-menuwrap">
+              <button
+                className="c-menubtn"
+                onClick={() => { setViewOpen(!viewOpen); setSortOpen(false); }}
+                aria-haspopup="true"
+                aria-expanded={viewOpen}
+                aria-label="Change how posts are shown"
+              >
+                {view === "card" ? "Card" : "Compact"} <span aria-hidden="true">▾</span>
+              </button>
+              {viewOpen && (
+                <div className="c-menu">
+                  <h4>View</h4>
+                  <button className={view === "card" ? "on" : ""} onClick={() => { setView("card"); setViewOpen(false); }}>Card</button>
+                  <button className={view === "compact" ? "on" : ""} onClick={() => { setView("compact"); setViewOpen(false); }}>Compact</button>
+                </div>
+              )}
+            </div>
           </div>
 
           {postsLoading && posts.length === 0 && <p className="c-state">Loading posts...</p>}
@@ -197,10 +237,42 @@ export default function Community() {
           )}
 
           {posts.length > 0 && (
-            <div className="c-posts">
+            <div>
               {posts.map((post) => {
                 const gone = post.status === "removed";
                 const author = post.author?.username || "unknown";
+                const removeButton =
+                  isModerator && !gone ? (
+                    <button
+                      className="c-remove"
+                      onClick={() => removePost(post._id)}
+                      disabled={removingId === post._id}
+                    >
+                      {removingId === post._id ? "Removing..." : "Remove"}
+                    </button>
+                  ) : isModerator ? (
+                    <span className="c-removed-tag">Removed</span>
+                  ) : null;
+
+                if (view === "compact") {
+                  return (
+                    <article key={post._id} className="c-post compact">
+                      <div className="c-score">{post.score ?? 0}</div>
+                      <div className="c-cmain">
+                        <div className={gone ? "c-title gone" : "c-title"}>
+                          {gone ? "[removed by moderator]" : post.title}
+                        </div>
+                        <div className="c-meta">
+                          <span className="c-author">u/{author}</span>
+                          <span className="c-when">· {timeAgo(post.createdAt)}</span>
+                          {gone && <span className="c-chip">Removed</span>}
+                        </div>
+                      </div>
+                      {removeButton}
+                    </article>
+                  );
+                }
+
                 return (
                   <article key={post._id} className="c-post">
                     <div className="c-meta">
@@ -217,17 +289,7 @@ export default function Community() {
                     <div className="c-actions">
                       <span className="c-pill">▲ {post.score ?? 0} ▼</span>
                       <span className="c-pill">{post.commentCount ?? 0} comments</span>
-
-                      {isModerator && !gone && (
-                        <button
-                          className="c-remove"
-                          onClick={() => removePost(post._id)}
-                          disabled={removingId === post._id}
-                        >
-                          {removingId === post._id ? "Removing..." : "Remove"}
-                        </button>
-                      )}
-                      {isModerator && gone && <span className="c-removed-tag">Removed</span>}
+                      {removeButton}
                     </div>
                   </article>
                 );
@@ -237,7 +299,7 @@ export default function Community() {
 
           {hasMore && (
             <button
-              className="c-more"
+              className="c-btn c-more"
               onClick={() => loadPosts(sort, page + 1, true)}
               disabled={postsLoading}
             >
@@ -248,34 +310,26 @@ export default function Community() {
 
         <aside className="c-side">
           <div className="c-card">
-            <div className="c-card-head">About community</div>
-            <div className="c-card-body">
-              {community.description && <p>{community.description}</p>}
+            <h2>{community.name}</h2>
+            {community.description && <p className="c-desc">{community.description}</p>}
 
-              <div className="c-stats">
-                <div>
-                  <strong>{community.memberCount}</strong>
-                  <span>Members</span>
-                </div>
-              </div>
+            <div className="c-fact">Created {created}</div>
+            <div className="c-fact">
+              Moderator {moderator ? `u/${moderator}` : "unknown"}
+            </div>
 
-              <div className="c-fact">
-                Created {new Date(community.createdAt).toLocaleDateString()}
+            <div className="c-stats">
+              <div>
+                <strong>{community.memberCount}</strong>
+                <span>Members</span>
               </div>
-              <div className="c-fact">
-                Moderator {moderator ? `u/${moderator}` : "unknown"}
-              </div>
-
-              <button className="c-create" onClick={() => navigate("/submit?community=" + community.name)}>
-                Create post
-              </button>
             </div>
           </div>
 
           {isModerator && toolsOpen && (
-            <div className="c-card c-card-body c-tools">
+            <div className="c-card c-tools">
               <h3>Community colour</h3>
-              <p>This colour is used on this page, and other pages can use it too.</p>
+              <p>Used on this page, and other pages can use it too.</p>
 
               <div className="c-swatches">
                 {PRESETS.map((preset) => (
@@ -298,7 +352,7 @@ export default function Community() {
                   aria-label="Pick a colour"
                 />
                 <span className="c-hex">{color.toUpperCase()}</span>
-                <button className="c-save" onClick={saveColor} disabled={savingColor}>
+                <button className="c-btn solid c-save" onClick={saveColor} disabled={savingColor}>
                   {savingColor ? "Saving..." : "Save"}
                 </button>
               </div>

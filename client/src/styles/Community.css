@@ -1,107 +1,111 @@
-/* Change these six lines to restyle the whole page.
-   --c-accent is set from the community's themeColor, so the moderator can change it. */
+/* The community's own colour drives the banner, the icon and the main buttons.
+   --c-accent is set from themeColor, so the moderator can change it. */
 .community {
   --c-accent: #ff4500;
-  --c-page: #dae0e6;
-  --c-card: #ffffff;
-  --c-line: #edeff1;
-  --c-muted: #787c7e;
+  --c-ink: #1a1a1b;
+  --c-muted: #5c6c74;
+  --c-line: #e4e6e7;
+  --c-soft: #f6f8fa;
 }
 
+/* Banner: a light tint of the community colour, like Reddit's default. */
 .c-banner {
-  height: 88px;
+  height: 64px;
+  border-radius: 12px;
   background: var(--c-accent);
-  border-radius: 8px 8px 0 0;
+  opacity: 0.25;
 }
 
 .c-head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex-wrap: wrap;
-  background: var(--c-card);
-  padding: 12px 20px 16px;
-  border-radius: 0 0 8px 8px;
+  padding: 0 8px;
+  margin-top: -32px;
 }
 .c-icon {
-  width: 72px;
-  height: 72px;
-  margin-top: -28px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
-  border: 4px solid var(--c-card);
+  border: 4px solid #fff;
   background: var(--c-accent);
   color: #fff;
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
 }
-.c-titles { flex-grow: 1; padding-bottom: 4px; }
-.c-titles h1 { margin: 0; font-size: 26px; font-weight: 700; color: #1a1a1b; }
-.c-sub { font-size: 13px; color: #7c7c7c; margin-top: 2px; }
+.c-titles { flex-grow: 1; min-width: 200px; padding-top: 32px; }
+.c-titles h1 { margin: 0; font-size: 32px; font-weight: 700; color: var(--c-ink); letter-spacing: -0.5px; }
+.c-sub { font-size: 13px; color: var(--c-muted); margin-top: 2px; }
+.c-headbtns { display: flex; align-items: center; gap: 8px; padding-top: 32px; flex-wrap: wrap; }
 
-/* Every button is a full pill, like Reddit. */
-.c-join, .c-modtools, .c-create, .c-more, .c-save {
-  border: none;
+/* Every button is a full pill. */
+.c-btn {
+  height: 36px;
+  padding: 0 18px;
   border-radius: 999px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  border: 1px solid var(--c-line);
+  background: #fff;
+  color: var(--c-ink);
 }
-.c-join { height: 34px; padding: 0 30px; background: var(--c-accent); color: #fff; font-size: 14px; }
-.c-join:disabled { opacity: 0.6; cursor: default; }
-.c-modtools {
-  height: 34px; padding: 0 18px; font-size: 13px;
-  background: #f6f7f8; color: #1a1a1b; border: 1px solid var(--c-line);
-}
-.c-badge { font-size: 13px; font-weight: 600; color: #2e7d32; }
+.c-btn:hover { background: var(--c-soft); }
+.c-btn.solid { border-color: transparent; background: var(--c-accent); color: #fff; }
+.c-btn.solid:hover { filter: brightness(0.93); }
+.c-btn:disabled { opacity: 0.6; cursor: default; }
+.c-badge { font-size: 13px; font-weight: 600; color: #2e7d32; align-self: center; padding-top: 32px; }
 
-.c-body {
-  display: flex;
-  gap: 24px;
-  margin-top: 16px;
-  align-items: flex-start;
+/* Sort and view controls: small text dropdowns, not big tabs. */
+.c-toolbar { display: flex; align-items: center; gap: 4px; margin: 18px 0 6px; padding: 0 8px; }
+.c-menuwrap { position: relative; }
+.c-menubtn {
+  height: 32px; padding: 0 12px; border: none; background: none;
+  font-size: 14px; font-weight: 600; color: var(--c-ink);
+  border-radius: 999px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
 }
-.c-feed { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.c-side { width: 316px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.c-menubtn:hover { background: var(--c-soft); }
+.c-menu {
+  position: absolute; top: 36px; left: 0; z-index: 5; min-width: 150px;
+  background: #fff; border: 1px solid var(--c-line); border-radius: 12px;
+  padding: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+.c-menu h4 { margin: 4px 10px 6px; font-size: 12px; font-weight: 700; color: var(--c-muted); }
+.c-menu button {
+  display: block; width: 100%; text-align: left;
+  height: 36px; padding: 0 10px; border: none; background: none;
+  font-size: 14px; color: var(--c-ink); border-radius: 8px; cursor: pointer;
+}
+.c-menu button:hover { background: var(--c-soft); }
+.c-menu button.on { background: var(--c-soft); font-weight: 600; }
 
-.c-sortbar {
-  background: var(--c-card);
-  border-radius: 999px;
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.c-sortbar button {
-  height: 32px; padding: 0 16px; border: none; border-radius: 999px;
-  background: transparent; color: #1a1a1b; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.c-sortbar button.on { background: #1a1a1b; color: #fff; }
-.c-count { margin-left: auto; font-size: 12px; color: var(--c-muted); }
+.c-body { display: flex; gap: 24px; align-items: flex-start; }
+.c-feed { flex-grow: 1; min-width: 0; }
+.c-side { width: 316px; flex: none; }
 
-.c-posts { background: var(--c-card); border-radius: 16px; padding: 4px 0; }
-.c-post { padding: 16px; border-bottom: 1px solid var(--c-line); }
-.c-post:last-child { border-bottom: none; }
+/* Posts: borderless rows split by hairlines, like Reddit. */
+.c-post { padding: 16px 8px; border-bottom: 1px solid var(--c-line); }
+.c-post:hover { background: var(--c-soft); border-radius: 8px; }
 .c-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .c-avatar {
-  width: 20px; height: 20px; border-radius: 50%; background: #6a6d70; color: #fff;
+  width: 22px; height: 22px; border-radius: 50%; background: #6a6d70; color: #fff;
   font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none;
 }
-.c-author { font-size: 12px; font-weight: 600; color: #1a1a1b; }
+.c-author { font-size: 12px; font-weight: 600; color: var(--c-ink); }
 .c-when { font-size: 12px; color: var(--c-muted); }
-.c-chip {
-  font-size: 11px; font-weight: 700; color: #d93900;
-  background: #fde8e0; border-radius: 999px; padding: 3px 9px;
-}
-.c-title { font-size: 18px; font-weight: 600; line-height: 1.33; color: #1a1a1b; margin-top: 8px; }
+.c-chip { font-size: 11px; font-weight: 700; color: #d93900; background: #fde8e0; border-radius: 999px; padding: 3px 9px; }
+.c-title { font-size: 18px; font-weight: 600; line-height: 1.33; color: var(--c-ink); margin-top: 8px; }
 .c-title.gone { color: #6b7075; font-style: italic; }
-
 .c-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .c-pill {
   display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px;
-  border-radius: 999px; background: #f6f7f8; font-size: 13px; font-weight: 600; color: #1a1a1b;
+  border-radius: 999px; background: var(--c-soft); font-size: 13px; font-weight: 600; color: var(--c-ink);
 }
 .c-remove {
   height: 32px; padding: 0 16px; border-radius: 999px; margin-left: auto;
@@ -111,50 +115,52 @@
 .c-remove:disabled { opacity: 0.5; cursor: default; }
 .c-removed-tag {
   height: 32px; padding: 0 16px; border-radius: 999px; margin-left: auto;
-  background: #f6f7f8; color: var(--c-muted); font-size: 13px; font-weight: 600;
+  background: var(--c-soft); color: var(--c-muted); font-size: 13px; font-weight: 600;
   display: flex; align-items: center;
 }
 
-.c-empty { background: var(--c-card); border-radius: 16px; padding: 48px 20px; text-align: center; }
-.c-empty h2 { margin: 0; font-size: 20px; font-weight: 700; color: #1a1a1b; }
+/* Compact view: one tight row per post. */
+.c-post.compact { padding: 8px; display: flex; align-items: center; gap: 12px; }
+.c-post.compact .c-score { font-size: 13px; font-weight: 700; color: var(--c-accent); min-width: 34px; text-align: center; }
+.c-post.compact .c-cmain { flex-grow: 1; min-width: 0; }
+.c-post.compact .c-title { font-size: 14px; margin-top: 0; }
+.c-post.compact .c-meta { margin-top: 2px; }
+.c-post.compact .c-remove { margin-left: 0; }
+
+.c-empty { padding: 56px 20px; text-align: center; }
+.c-empty h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--c-ink); }
 .c-empty p { margin: 8px 0 0; font-size: 14px; color: var(--c-muted); }
+.c-more { display: block; margin: 16px auto 0; }
 
-.c-more {
-  align-self: center; height: 34px; padding: 0 22px;
-  background: var(--c-card); color: var(--c-accent); font-size: 13px;
+/* Sidebar: a plain light card, no coloured header. */
+.c-card {
+  background: var(--c-soft);
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+  padding: 16px;
 }
-
-.c-card { background: var(--c-card); border-radius: 16px; overflow: hidden; }
-.c-card-head { background: var(--c-accent); color: #fff; font-size: 14px; font-weight: 600; padding: 10px 16px; }
-.c-card-body { padding: 16px; }
-.c-card-body p { margin: 0; font-size: 14px; line-height: 1.45; color: #1a1a1b; }
-.c-stats { display: flex; gap: 20px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--c-line); }
-.c-stats strong { display: block; font-size: 16px; font-weight: 600; color: #1a1a1b; }
+.c-card + .c-card { margin-top: 12px; }
+.c-card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--c-ink); }
+.c-card .c-desc { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--c-ink); }
+.c-fact { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--c-muted); }
+.c-stats { display: flex; gap: 24px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--c-line); }
+.c-stats strong { display: block; font-size: 18px; font-weight: 700; color: var(--c-ink); }
 .c-stats span { font-size: 12px; color: var(--c-muted); }
-.c-fact {
-  display: flex; align-items: center; gap: 7px; margin-top: 12px;
-  font-size: 12px; color: var(--c-muted);
-}
-.c-create { width: 100%; height: 34px; margin-top: 16px; background: var(--c-accent); color: #fff; font-size: 14px; }
 
-.c-tools h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #1a1a1b; }
+.c-tools h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--c-ink); }
 .c-tools p { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: var(--c-muted); }
 .c-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-.c-swatch {
-  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-  border: 2px solid transparent; padding: 0;
-}
-.c-swatch.on { border-color: #1a1a1b; }
+.c-swatch { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; padding: 0; }
+.c-swatch.on { border-color: var(--c-ink); }
 .c-pickrow { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .c-pickrow input[type="color"] { width: 42px; height: 32px; padding: 0; border: 1px solid var(--c-line); border-radius: 6px; background: none; cursor: pointer; }
-.c-hex { font-size: 13px; color: #1a1a1b; font-family: ui-monospace, monospace; }
-.c-save { height: 32px; padding: 0 18px; margin-left: auto; background: var(--c-accent); color: #fff; font-size: 13px; }
-.c-save:disabled { opacity: 0.6; cursor: default; }
+.c-hex { font-size: 13px; color: var(--c-ink); font-family: ui-monospace, monospace; }
 .c-note { margin-top: 10px; font-size: 12px; }
-
 .c-state { padding: 40px 0; text-align: center; color: var(--c-muted); }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .c-body { flex-direction: column; }
   .c-side { width: 100%; }
 }
+
+.c-save { margin-left: auto; height: 32px; padding: 0 16px; font-size: 13px; }
