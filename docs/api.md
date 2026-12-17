@@ -39,6 +39,8 @@ The community object looks like this in every answer below:
   "name": "cats_club",
   "nameLower": "cats_club",
   "description": "All about cats",
+  "topic": "Games",
+  "isMature": false,
   "themeColor": "#FF4500",
   "creator": "6b088aca87635b880a2e717e",
   "memberCount": 1,
@@ -47,6 +49,7 @@ The community object looks like this in every answer below:
 }
 ```
 
+`topic` is one of the subjects listed at the bottom of this section. `isMature` marks a community as 18+.
 `themeColor` is empty until a moderator sets one. An empty value means "no colour chosen", and other pages fall back to their own default.
 
 ### POST /api/communities
@@ -57,11 +60,18 @@ Create a community. The creator becomes its first member and its moderator in th
 - Body:
 
 ```json
-{ "name": "cats_club", "description": "All about cats" }
+{
+  "name": "cats_club",
+  "description": "All about cats",
+  "topic": "Games",
+  "isMature": false
+}
 ```
 
 - `name`: 3 to 21 characters, letters, digits and underscore only. It cannot be changed after creation. These names are reserved and refused: `mine`, `new`, `all`, `popular`, `search`, `submit`, `admin`.
-- `description`: optional, up to 500 characters.
+- `description`: required, up to 500 characters.
+- `topic`: required, and must be one of the subjects listed at the end of this section.
+- `isMature`: optional, true or false, defaults to false.
 - Success: `201 { "community": { ..., "memberCount": 1 } }`
 - Errors:
   - `400 Name is required`
@@ -70,7 +80,10 @@ Create a community. The creator becomes its first member and its moderator in th
   - `400 Letters, numbers and underscores only`
   - `400 That name is reserved`
   - `400 Description must be text`
+  - `400 Description is required`
   - `400 Description must be at most 500 characters`
+  - `400 Pick a topic from the list`
+  - `400 Mature must be true or false`
   - `401 Not logged in`
   - `409 A community named r/<name> already exists`
 
@@ -123,13 +136,23 @@ Change the community's settings. Only the moderator may do this, and the name ca
 - Body: either field may be left out
 
 ```json
-{ "description": "All about cats", "themeColor": "#0079D3" }
+{
+  "description": "All about cats",
+  "topic": "Games",
+  "isMature": false,
+  "themeColor": "#0079D3"
+}
 ```
 
+- Any field may be left out. Only the ones sent are changed.
 - `themeColor`: a 6-digit hex colour such as `#FF4500`, or an empty string to clear it.
+- `topic`: one of the subjects listed at the end of this section.
 - Success: `200 { "community": { ... } }` with the new values
 - Errors:
   - `400 Description must be text`
+  - `400 Topic must be text`
+  - `400 Mature must be true or false`
+  - `400 Pick a topic from the list`
   - `400 Colour must be text`
   - `400 Colour must be a hex value like #FF4500`
   - `401 Not logged in`
@@ -206,3 +229,11 @@ A removed comment keeps its place in the thread so its replies stay attached, an
 - `isModerator(userId, communityId)` - true when that user is the moderator, read from the membership table.
 - `getMembership(userId, communityId)` - the membership row, or null.
 - `findByName(name)` - the community, found case-insensitively.
+
+### The topic list
+
+A community's `topic` must be one of these, or an empty string for a community made before topics existed:
+
+Anime & Cosplay, Art, Business & Finance, Collectibles & Other Hobbies, Education & Career, Fashion & Beauty, Food & Drinks, Games, Health, Home & Garden, Humanities & Law, Identity & Relationships, Internet Culture, Movies & TV, Music, Nature & Outdoors, News & Politics, Places & Travel, Pop Culture, Q&As & Stories, Reading & Writing, Sciences, Spooky, Sports, Technology, Vehicles, Wellness, Adult Content, Mature Topics.
+
+The list lives in the enum on the `topic` field in `server/src/models/Community.js`, and is repeated in `client/src/pages/CreateCommunity.jsx` so the chips can be drawn without an extra request. Change both together.

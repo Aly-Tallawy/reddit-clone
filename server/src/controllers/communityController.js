@@ -9,7 +9,8 @@ const { handleDbError } = require("./authController");
 // POST /api/communities   (login required)   body: { name, description }
 const createCommunity = async (req, res) => {
   // req.body is the filled form the website sent.
-  const { name, description = "" } = req.body || {};
+  const { name, description = "", topic = "", isMature = false } = req.body || {};
+  const topics = Community.schema.path("topic").enumValues.filter(Boolean);
 
   // 1. Check the form: only plain text is accepted.
   if (typeof name !== "string" || !name.trim()) {
@@ -18,12 +19,23 @@ const createCommunity = async (req, res) => {
   if (typeof description !== "string") {
     return res.status(400).json({ message: "Description must be text" });
   }
+  if (!description.trim()) {
+    return res.status(400).json({ message: "Description is required" });
+  }
+  if (typeof topic !== "string" || !topics.includes(topic)) {
+    return res.status(400).json({ message: "Pick a topic from the list" });
+  }
+  if (typeof isMature !== "boolean") {
+    return res.status(400).json({ message: "Mature must be true or false" });
+  }
   // 2. Register the club. The model checks the name and description rules.
   let community;
   try {
     community = await Community.create({
       name,
       description,
+      topic,
+      isMature,
       creator: req.user._id, // set by protect, never taken from the form
       memberCount: 1, // the founder is the first member
     });
@@ -296,7 +308,7 @@ const updateCommunity = async (req, res) => {
       return res.status(403).json({ message: "Only the moderator can do this" });
     }
 
-    const { description, themeColor } = req.body || {};
+    const { description, themeColor, topic, isMature } = req.body || {};
 
     // Only these two can change. The name is fixed for ever.
     if (description !== undefined) {
@@ -304,6 +316,18 @@ const updateCommunity = async (req, res) => {
         return res.status(400).json({ message: "Description must be text" });
       }
       community.description = description;
+    }
+    if (topic !== undefined) {
+      if (typeof topic !== "string") {
+        return res.status(400).json({ message: "Topic must be text" });
+      }
+      community.topic = topic;
+    }
+    if (isMature !== undefined) {
+      if (typeof isMature !== "boolean") {
+        return res.status(400).json({ message: "Mature must be true or false" });
+      }
+      community.isMature = isMature;
     }
     if (themeColor !== undefined) {
       if (typeof themeColor !== "string") {
