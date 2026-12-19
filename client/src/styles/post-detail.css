@@ -1,5 +1,5 @@
 body:has(.post-detail) {
-    background: #fff;
+    background: var(--surface);
 }
 
 main:has(> .post-detail) {
@@ -9,11 +9,57 @@ main:has(> .post-detail) {
 }
 
 .post-detail {
+    --detail-accent: var(--community-accent-light);
+    /* Keep even white and black community colors distinct from the page. */
+    --detail-tint: color-mix(in srgb, var(--community-color) 55%, var(--detail-accent));
+    --detail-surface: var(--community-surface-light, color-mix(in srgb, var(--detail-tint) 8%, var(--surface)));
+    --detail-hover: var(--community-hover-light, color-mix(in srgb, var(--detail-tint) 15%, var(--surface)));
+    --detail-border: color-mix(in srgb, var(--detail-tint) 35%, var(--surface));
+    --detail-on-accent: var(--surface);
+    --detail-up: #b83710;
+    --detail-down: #414bb2;
+    --detail-error-bg: #fff3f4;
     --detail-ink: #17252c;
     --detail-muted: #52636c;
-    --detail-border: var(--detail-hover);
     --detail-error: #a42432;
     font-family: 'Reddit Sans', system-ui, sans-serif;
+    color: var(--detail-ink);
+}
+
+html[data-theme="dark"] .post-detail {
+    --detail-ink: var(--text);
+    --detail-muted: var(--text-weak);
+    --detail-accent: var(--community-accent-dark);
+    --detail-surface: color-mix(in srgb, var(--detail-tint) 8%, var(--surface));
+    --detail-hover: color-mix(in srgb, var(--detail-tint) 15%, var(--surface));
+    --detail-up: #ff9876;
+    --detail-down: #a5b6ff;
+    --detail-error: #ffaaaa;
+    --detail-error-bg: color-mix(in srgb, var(--detail-error) 12%, var(--surface));
+}
+
+.post-detail .comment-menu,
+.post-detail .post-ui .post-modal {
+    background: var(--surface);
+    border-color: var(--detail-border);
+    color: var(--detail-ink);
+}
+
+.post-detail .comment-menu button {
+    color: inherit;
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary) {
+    background: var(--detail-surface);
+    border-color: var(--detail-border);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary-title) {
+    color: var(--detail-accent);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-close):hover {
+    background: var(--detail-hover);
     color: var(--detail-ink);
 }
 
@@ -63,7 +109,7 @@ main:has(> .post-detail) {
     padding: 0;
     border-radius: 50%;
     background: var(--detail-surface);
-    color: #0f1a1c;
+    color: var(--detail-ink);
 }
 
 .post-detail .post-meta .post-back:hover {
@@ -92,6 +138,7 @@ main:has(> .post-detail) {
 }
 
 .post-detail .post-meta > .post-author {
+    color: var(--detail-accent);
     justify-self: start;
     font-weight: 400;
 }
@@ -150,14 +197,18 @@ main:has(> .post-detail) {
     font-size: 13px;
 }
 
+.post-detail .comment-actions .vote-col .vote-arrow:hover {
+    background: var(--detail-hover);
+}
+
 .post-detail .vote-arrow.up:is(:hover, .active),
 .post-detail .vote-score.up {
-    color: #b83710;
+    color: var(--detail-up);
 }
 
 .post-detail .vote-arrow.down:is(:hover, .active),
 .post-detail .vote-score.down {
-    color: #414bb2;
+    color: var(--detail-down);
 }
 
 .post-detail .vote-error {
@@ -195,11 +246,11 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.up:is(:hover, .active) {
-    color: #b83710;
+    color: var(--detail-up);
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.down:is(:hover, .active) {
-    color: #414bb2;
+    color: var(--detail-down);
 }
 
 .post-detail #comments {
@@ -217,7 +268,7 @@ main:has(> .post-detail) {
 .post-detail .comment-form {
     margin-bottom: 12px;
     border-color: var(--detail-border);
-    background: #fff;
+    background: var(--surface);
 }
 
 .post-detail .comment-form:focus-within {
@@ -257,6 +308,7 @@ main:has(> .post-detail) {
 
 .post-detail .comment-form .comment-submit {
     background: var(--detail-accent);
+    color: var(--detail-on-accent);
 }
 
 .post-detail .comment-form .comment-submit:disabled {
@@ -305,6 +357,7 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-meta {
+    color: var(--detail-ink);
     min-height: var(--comment-avatar-size);
     align-items: baseline;
     align-content: center;
@@ -346,7 +399,7 @@ main:has(> .post-detail) {
 
 .post-detail .comment-actions > .comment-thread-toggle {
     border: 0;
-    background: #fff;
+    background: var(--surface);
     color: var(--detail-ink);
     box-shadow: none;
 }
@@ -397,7 +450,7 @@ main:has(> .post-detail) {
 .post-detail .post-error {
     padding: 10px 12px;
     border-radius: 8px;
-    background: #fff3f4;
+    background: var(--detail-error-bg);
     color: var(--detail-error);
     font-size: 14px;
 }

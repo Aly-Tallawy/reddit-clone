@@ -17,10 +17,6 @@ function paletteForId(id) {
   return palettes[hash % palettes.length];
 }
 
-function rgb(hex) {
-  return hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
-}
-
 function luminance(channels) {
   const [r, g, b] = channels.map(value => {
     const c = value / 255;
@@ -29,33 +25,42 @@ function luminance(channels) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function communityPalette(community) {
-  const color = community?.themeColor;
-  if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) {
-    return paletteForId(community?._id);
-  }
+// Leave contrast headroom for text on tinted surfaces and hover states.
+function readableAccent(color, dark) {
+  let channels = color.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  // Match the light and dark --surface values in theme.css.
+  const background = dark ? luminance([14, 17, 19]) : 1;
+  const contrast = () => {
+    const foreground = luminance(channels);
+    return dark
+      ? (foreground + 0.05) / (background + 0.05)
+      : (background + 0.05) / (foreground + 0.05);
+  };
 
-  // Pair a custom accent with the closest preset's surface and hover colors.
-  let channels = rgb(color);
-  const distance = ([accent]) => rgb(accent).reduce(
-    (sum, value, i) => sum + (value - channels[i]) ** 2, 0
-  );
-  const closest = palettes.reduce((a, b) => distance(a) <= distance(b) ? a : b);
-  if (closest[0] === color.toUpperCase()) return closest;
-
-  // The accent is used for text on white and behind white submit labels.
-  while (1.05 / (luminance(channels) + 0.05) < 4.5) {
-    channels = channels.map(value => Math.floor(value * 0.95));
+  while (contrast() < 7) {
+    channels = channels.map(value =>
+      dark ? Math.ceil(value + (255 - value) * 0.05) : Math.floor(value * 0.95)
+    );
   }
-  const accent = "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
-  return [accent, closest[1], closest[2]];
+  return "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
 }
 
 export function postDetailTheme(community) {
-  const [accent, surface, hover] = communityPalette(community);
+  const color = community?.themeColor;
+  if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) {
+    const [accent, surface, hover] = paletteForId(community?._id);
+    return {
+      "--community-color": accent,
+      "--community-accent-light": accent,
+      "--community-accent-dark": readableAccent(accent, true),
+      "--community-surface-light": surface,
+      "--community-hover-light": hover,
+    };
+  }
+
   return {
-    "--detail-accent": accent,
-    "--detail-surface": surface,
-    "--detail-hover": hover,
+    "--community-color": color,
+    "--community-accent-light": readableAccent(color, false),
+    "--community-accent-dark": readableAccent(color, true),
   };
 }
