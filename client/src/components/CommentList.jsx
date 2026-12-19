@@ -46,7 +46,7 @@ function searchCommentIds(comments, query) {
     return visible;
 }
 
-function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
+function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
     const [sortBy, setSortBy] = useState("new");
@@ -206,6 +206,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                     commentId={comment._id}
                                     initialScore={comment.score}
                                     initialVote={comment.myVote}
+                                    onVoteChange={onVoteChange}
                                 />
                             )}
 

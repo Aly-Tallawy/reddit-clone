@@ -74,6 +74,12 @@ function Post() {
     }
   };
 
+    const handleVoteChange = (commentId, score, myVote) => {
+        setComments((prev) => prev.map((comment) =>
+            comment._id === commentId ? { ...comment, score, myVote } : comment
+        ));
+    };
+
   const deleteComment = async (commentId) => {
     if (!currentUserId) return;
     setError("");
@@ -156,6 +162,7 @@ function Post() {
                             onReply={addComment}
                             onDelete={deleteComment}
                             onEdit={editComment}
+                            onVoteChange={handleVoteChange}
                             currentUserId={currentUserId}
                         />
                     </section>
