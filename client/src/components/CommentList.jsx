@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { mentionPattern } from "./useMentions";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
 import "../styles/comments.css";
@@ -23,6 +24,17 @@ function formatTimestamp(date) {
     return unit
         ? relativeTime.format(-Math.floor(secondsAgo / unit[1]), unit[0])
         : "just now";
+}
+
+function renderMentions(text) {
+    if (!text.includes("@")) return text;
+    return text.split(mentionPattern).map((part, index) =>
+        index % 2 === 0 ? part : (
+            <Link key={index} className="comment-mention" dir="ltr" to={`/u/${part.slice(1)}`}>
+                {part}
+            </Link>
+        )
+    );
 }
 
 function searchCommentIds(comments, query) {
@@ -181,7 +193,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                         </div>
 
                         <p className="comment-content" dir="auto">
-                            {isActive ? comment.content : placeholder}
+                            {isActive ? renderMentions(comment.content) : placeholder}
                         </p>
 
                         <div className="comment-actions">

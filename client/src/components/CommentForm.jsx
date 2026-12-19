@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "../styles/comments.css";
+import Avatar from "./Avatar";
+import useMentions from "./useMentions";
 
 const speechErrors = {
   "not-allowed": "Microphone access denied. Allow access in your browser settings or keep typing.",
@@ -134,12 +136,14 @@ function CommentForm({
   const [isExpanded, setIsExpanded] = useState(Boolean(onCancel));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const voice = useDictation(setContent, hidden);
+  const mentions = useMentions(content, setContent, hidden || isSubmitting || !!voice.phase);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!content.trim() || isSubmitting || voice.interim) return;
 
+    mentions.close();
     voice.reset();
     setIsSubmitting(true);
 
@@ -163,7 +167,7 @@ function CommentForm({
         aria-label={placeholder}
         placeholder={placeholder}
         value={content}
-        onChange={(e) => setContent(e.target.value)}
+        {...mentions.inputProps}
         onFocus={() => setIsExpanded(true)}
         disabled={isSubmitting}
       />
@@ -213,6 +217,7 @@ function CommentForm({
             className="comment-cancel"
             disabled={isSubmitting}
             onClick={() => {
+              mentions.close();
               voice.reset();
               if (onCancel) {
                 onCancel();
@@ -233,6 +238,20 @@ function CommentForm({
             {isSubmitting ? "Saving..." : submitLabel}
           </button>
         </div>
+      )}
+
+      {mentions.suggestions.length > 0 && (
+        <ul className="comment-mentions" id={mentions.listId} role="listbox" aria-label="Suggested users">
+          {mentions.suggestions.map((user, index) => (
+            <li key={user._id} id={`${mentions.listId}-${index}`} role="option"
+              aria-selected={index === mentions.index}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => mentions.choose(user)}>
+              <Avatar user={user} size={26} />
+              <bdi dir="ltr">@{user.username}</bdi>
+            </li>
+          ))}
+        </ul>
       )}
     </form>
   );

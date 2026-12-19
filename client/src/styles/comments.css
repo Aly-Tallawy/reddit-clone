@@ -1,3 +1,45 @@
+.comment-form .comment-mentions {
+    margin: 0 0 4px;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--detail-border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--detail-ink);
+    font-size: 14px;
+}
+
+.comment-mentions [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.comment-mentions [aria-selected="true"] {
+    background: var(--detail-surface);
+    color: var(--detail-accent);
+    font-weight: 600;
+}
+
+.comment-mentions [role="option"]:hover {
+    background: var(--detail-hover);
+}
+
+.comment-content .comment-mention {
+    color: var(--detail-accent);
+    font-weight: 600;
+    text-decoration: none;
+    unicode-bidi: isolate;
+}
+
+.comment-content .comment-mention:hover {
+    text-decoration: underline;
+}
+
 .comments-section {
     padding: clamp(12px, 3vw, 24px);
     border-radius: 16px;
