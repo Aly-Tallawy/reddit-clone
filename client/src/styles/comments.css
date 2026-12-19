@@ -74,10 +74,45 @@
 
 .comment-media-icons {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     margin-inline: 6px auto;
     color: var(--detail-muted);
+}
+
+.comment-form .comment-mic,
+.comment-form .comment-language {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 18px;
+    background: var(--detail-surface);
+    color: var(--detail-ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 7px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.comment-form .comment-mic:hover,
+.comment-form .comment-language:hover {
+    background: var(--detail-hover);
+}
+
+.comment-speech-status {
+    flex: 1 0 100%;
+    padding: 4px 6px;
+    color: var(--detail-accent);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.comment-speech-status bdi {
+    color: var(--detail-ink);
 }
 
 .comment-media-icons span {

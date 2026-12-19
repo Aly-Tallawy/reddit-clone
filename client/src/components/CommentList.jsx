@@ -110,13 +110,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
 
     const rootComments = commentsByParent.get(null) ?? [];
 
-    const renderComment = (comment, isReply = false) => {
+    const renderComment = (comment, isReply = false, ancestorHidden = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
         const isActive = comment.status === "active";
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
         const isCollapsed = hasVisibleReplies && (visibleIds ? collapsedResults : collapsedThreads).has(comment._id);
+        const filteredOut = visibleIds !== null && !visibleIds.has(comment._id);
+        const composerHidden = ancestorHidden || filteredOut || isCollapsed;
 
         const formMode =
             activeForm?.commentId === comment._id
@@ -131,7 +133,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
 
         return (
             // Keep filtered rows mounted so local votes and form drafts survive a search.
-            <div key={comment._id} className="comment-item" hidden={visibleIds !== null && !visibleIds.has(comment._id)}>
+            <div key={comment._id} className="comment-item" hidden={filteredOut}>
 
                 {isReply && (
                     <span className="comment-branch" aria-hidden="true" />
@@ -276,6 +278,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
 
                         {!!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
+                                hidden={composerHidden}
                                 placeholder="Write a reply..."
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
@@ -288,6 +291,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
 
                         {isOwner && isActive && formMode === "edit" && (
                             <CommentForm
+                                hidden={composerHidden}
                                 initialContent={comment.content}
                                 placeholder="Edit your comment"
                                 submitLabel="Save"
@@ -307,7 +311,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                         className="comment-replies"
                         hidden={isCollapsed}
                     >
-                        {replies.map((reply) => renderComment(reply, true))}
+                        {replies.map((reply) => renderComment(reply, true, composerHidden))}
                     </div>
                 )}
             </div>
