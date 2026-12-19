@@ -1,3 +1,55 @@
+.comment-form .comment-format-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--detail-border);
+}
+
+.comment-form .comment-format-bar button,
+.comment-form .comment-media-icons .comment-format-toggle {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--detail-ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.comment-form .comment-format-bar button:hover,
+.comment-form .comment-media-icons .comment-format-toggle:hover {
+    background: var(--detail-surface);
+    color: var(--detail-accent);
+}
+
+.comment-form .comment-format-bar button[aria-pressed="true"],
+.comment-form .comment-media-icons .comment-format-toggle[aria-expanded="true"] {
+    background: var(--detail-accent);
+    color: var(--detail-on-accent);
+}
+
+.comment-content code {
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: var(--detail-surface);
+    color: var(--detail-ink);
+    font-size: .94em;
+}
+
+.comment-content blockquote {
+    margin: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--detail-accent);
+    color: var(--detail-muted);
+}
+
 .comment-form .comment-mentions {
     margin: 0 0 4px;
     padding: 4px;

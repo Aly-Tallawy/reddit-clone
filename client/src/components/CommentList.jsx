@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { mentionPattern } from "./useMentions";
+import { useLocation, useNavigate } from "react-router-dom";
+import { CommentContent, commentText } from "./commentFormatting";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
 import "../styles/comments.css";
@@ -26,17 +26,6 @@ function formatTimestamp(date) {
         : "just now";
 }
 
-function renderMentions(text) {
-    if (!text.includes("@")) return text;
-    return text.split(mentionPattern).map((part, index) =>
-        index % 2 === 0 ? part : (
-            <Link key={index} className="comment-mention" dir="ltr" to={`/u/${part.slice(1)}`}>
-                {part}
-            </Link>
-        )
-    );
-}
-
 function searchCommentIds(comments, query) {
     const term = query.trim().normalize().toLowerCase();
     if (!term) return null;
@@ -44,7 +33,7 @@ function searchCommentIds(comments, query) {
     const byId = new Map(comments.map(comment => [comment._id, comment]));
     const visible = new Set();
     for (const comment of comments) {
-        if (comment.status !== "active" || !comment.content.normalize().toLowerCase().includes(term)) {
+        if (comment.status !== "active" || !commentText(comment.content).normalize().toLowerCase().includes(term)) {
             continue;
         }
 
@@ -192,9 +181,9 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                             )}
                         </div>
 
-                        <p className="comment-content" dir="auto">
-                            {isActive ? renderMentions(comment.content) : placeholder}
-                        </p>
+                        <div className="comment-content" dir="auto">
+                            {isActive ? <CommentContent text={comment.content} /> : placeholder}
+                        </div>
 
                         <div className="comment-actions">
                             {hasVisibleReplies && (
@@ -291,7 +280,10 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                         {!!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
                                 hidden={composerHidden}
-                                placeholder="Write a reply..."
+                                isReply
+                                placeholder={comment.authorId?.username
+                                    ? `Reply to u/${comment.authorId.username}`
+                                    : "Write a reply..."}
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
                                 onSubmit={async (content) => {

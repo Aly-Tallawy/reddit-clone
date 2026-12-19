@@ -84,14 +84,28 @@ main:has(> .post-detail) {
 
 html[data-theme="dark"] .post-detail {
     --detail-ink: var(--text);
-    --detail-muted: var(--text-weak);
+    --detail-muted: color-mix(in srgb, var(--text) 75%, var(--detail-surface));
     --detail-accent: var(--community-accent-dark);
-    --detail-surface: color-mix(in srgb, var(--detail-tint) 8%, var(--surface));
-    --detail-hover: color-mix(in srgb, var(--detail-tint) 15%, var(--surface));
+    --detail-page: var(--community-page-dark);
+    --detail-surface: var(--community-surface-dark);
+    --detail-hover: var(--community-hover-dark);
+    --detail-border: color-mix(in srgb, var(--detail-accent) 24%, var(--detail-surface));
+    --detail-on-accent: var(--detail-page);
+    /* Keep shared menus and composer controls tinted only inside this page. */
+    --surface: var(--detail-surface);
     --detail-up: #ff9876;
     --detail-down: #a5b6ff;
     --detail-error: #ffaaaa;
     --detail-error-bg: color-mix(in srgb, var(--detail-error) 12%, var(--surface));
+}
+
+html[data-theme="dark"] .post-detail .post-ui.post-card-full,
+html[data-theme="dark"] .post-detail .post-ui.post-card-full:hover {
+    --rd-pill: var(--community-action-dark);
+    --rd-pill-hover: var(--detail-hover);
+    --rd-link: var(--detail-accent);
+    --rd-text-weak: var(--detail-muted);
+    background: var(--detail-page);
 }
 
 .post-detail .comment-menu,
@@ -108,6 +122,10 @@ html[data-theme="dark"] .post-detail {
 html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary) {
     background: var(--detail-surface);
     border-color: var(--detail-border);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .post-back, .comment-mic, .comment-language, .comment-cancel):not(:hover) {
+    background: var(--community-action-dark);
 }
 
 html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary-title) {
@@ -359,6 +377,29 @@ html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-close):hover {
 
 .post-detail .comment-form:focus-within {
     border-color: var(--detail-accent);
+}
+
+.post-detail .comment-form.comment-reply-form {
+    margin-top: 16px;
+    padding: 12px 12px 8px;
+    border-radius: 24px;
+    background: var(--detail-page);
+}
+
+.post-detail .comment-reply-form:not(:focus-within) {
+    border-color: color-mix(in srgb, var(--detail-ink) 55%, var(--detail-page));
+}
+
+.post-detail .comment-reply-form textarea {
+    min-height: 44px;
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+}
+
+.post-detail .comment-reply-form textarea::placeholder {
+    color: var(--detail-accent);
+    opacity: 1;
 }
 
 .post-detail .comment-form textarea:focus-visible {

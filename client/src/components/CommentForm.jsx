@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { activeFormats, commentFormats, formatSelection } from "./commentFormatting";
 import "../styles/comments.css";
 import Avatar from "./Avatar";
 import useMentions from "./useMentions";
@@ -128,6 +129,7 @@ function CommentForm({
   onSubmit,
   onCancel,
   hidden = false,
+  isReply = false,
   placeholder = "Join the conversation",
   initialContent = "",
   submitLabel = "Comment",
@@ -135,8 +137,43 @@ function CommentForm({
   const [content, setContent] = useState(initialContent);
   const [isExpanded, setIsExpanded] = useState(Boolean(onCancel));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formatting, setFormatting] = useState(false);
+  const [active, setActive] = useState(new Map());
+  const selection = useRef(null);
   const voice = useDictation(setContent, hidden);
   const mentions = useMentions(content, setContent, hidden || isSubmitting || !!voice.phase);
+
+  function updateFormats(input) {
+    setActive(activeFormats(input.value, input.selectionStart, input.selectionEnd));
+  }
+
+  useLayoutEffect(() => {
+    if (formatting) updateFormats(mentions.inputProps.ref.current);
+  }, [formatting, content, mentions.inputProps.ref]);
+
+  function applyFormat(marker) {
+    const input = mentions.inputProps.ref.current;
+    const next = formatSelection(content, input.selectionStart, input.selectionEnd, marker);
+    mentions.close();
+    // Exiting a typing mode only moves the caret, so React may skip rendering.
+    if (next.value === content) {
+      input.focus();
+      input.setSelectionRange(next.start, next.end);
+      updateFormats(input);
+      return;
+    }
+    selection.current = next;
+    setContent(next.value);
+  }
+
+  useLayoutEffect(() => {
+    if (!selection.current) return;
+    const input = mentions.inputProps.ref.current;
+    input.focus();
+    input.setSelectionRange(selection.current.start, selection.current.end);
+    updateFormats(input);
+    selection.current = null;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -150,6 +187,7 @@ function CommentForm({
     try {
       await onSubmit(content.trim());
       setContent("");
+      setFormatting(false);
     } catch (error) {
       // Keep the written text if submission fails.
     } finally {
@@ -159,15 +197,32 @@ function CommentForm({
 
   return (
     <form
-      className={isExpanded ? "comment-form comment-form-expanded" : "comment-form"}
+      className={`comment-form${isExpanded ? " comment-form-expanded" : ""}${isReply ? " comment-reply-form" : ""}`}
       onSubmit={handleSubmit}
     >
+      {isExpanded && formatting && (
+        <div className="comment-format-bar" role="group" aria-label="Text formatting">
+          {commentFormats.map(({ label, marker, icon }) => (
+            <button key={marker} type="button" title={label} aria-label={label}
+              aria-pressed={active.has(marker)}
+              disabled={isSubmitting}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => applyFormat(marker)}>
+              {icon}
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         dir="auto"
         aria-label={placeholder}
         placeholder={placeholder}
         value={content}
         {...mentions.inputProps}
+        onSelect={event => {
+          mentions.inputProps.onSelect(event);
+          if (formatting) updateFormats(event.currentTarget);
+        }}
         onFocus={() => setIsExpanded(true)}
         disabled={isSubmitting}
       />
@@ -194,6 +249,15 @@ function CommentForm({
               <path d="m3 16 5-5 2 2 3-4 5 5" strokeLinejoin="round" />
             </svg>
             <span aria-hidden="true">GIF</span>
+            <button type="button" className="comment-format-toggle" aria-label="Text formatting"
+              title="Text formatting" aria-expanded={formatting} disabled={isSubmitting}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => {
+                mentions.close();
+                setFormatting(open => !open);
+              }}>
+              Aa
+            </button>
             <button type="button" className="comment-mic"
               aria-label={voice.phase ? "Stop dictation" : "Start dictation"}
               title={voice.phase ? "Stop dictation" : "Start dictation"}
@@ -219,6 +283,7 @@ function CommentForm({
             onClick={() => {
               mentions.close();
               voice.reset();
+              setFormatting(false);
               if (onCancel) {
                 onCancel();
                 return;

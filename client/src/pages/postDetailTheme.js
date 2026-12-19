@@ -25,24 +25,52 @@ function luminance(channels) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-// Leave contrast headroom for text on tinted surfaces and hover states.
-function readableAccent(color, dark) {
-  let channels = color.slice(1).match(/../g).map(channel => parseInt(channel, 16));
-  // Match the light and dark --surface values in theme.css.
-  const background = dark ? luminance([14, 17, 19]) : 1;
+function rgb(color) {
+  return color.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+}
+
+function hex(channels) {
+  return "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+function readableAccent(color, darkBackground) {
+  let channels = rgb(color);
+  const background = darkBackground ? luminance(darkBackground) : 1;
   const contrast = () => {
     const foreground = luminance(channels);
-    return dark
+    return darkBackground
       ? (foreground + 0.05) / (background + 0.05)
       : (background + 0.05) / (foreground + 0.05);
   };
 
-  while (contrast() < 7) {
+  while (contrast() < (darkBackground ? 5 : 7)) {
     channels = channels.map(value =>
-      dark ? Math.ceil(value + (255 - value) * 0.05) : Math.floor(value * 0.95)
+      darkBackground ? Math.ceil(value + (255 - value) * 0.05) : Math.floor(value * 0.95)
     );
   }
-  return "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
+  return hex(channels);
+}
+
+function darkPalette(color) {
+  const channels = rgb(color);
+  const low = Math.min(...channels);
+  const high = Math.max(...channels);
+  // Preserve hue while bounding brightness. Limit amplification for slate and near-greys.
+  const midpoint = (high + low) / 2;
+  const range = Math.max(80, high - low);
+  const shade = (lightness, spread) => channels.map(channel =>
+    Math.round(lightness + (channel - midpoint) * spread / range)
+  );
+  // Keep large areas near black and reserve stronger tints for controls.
+  const hover = shade(47, 38);
+  return {
+    "--community-page-dark": hex(shade(19, 10)),
+    "--community-surface-dark": hex(shade(30, 18)),
+    "--community-action-dark": hex(shade(39, 32)),
+    "--community-hover-dark": hex(hover),
+    // The hover surface is the lightest background used for accent text.
+    "--community-accent-dark": readableAccent(color, hover),
+  };
 }
 
 export function postDetailTheme(community) {
@@ -52,7 +80,7 @@ export function postDetailTheme(community) {
     return {
       "--community-color": accent,
       "--community-accent-light": accent,
-      "--community-accent-dark": readableAccent(accent, true),
+      ...darkPalette(accent),
       "--community-surface-light": surface,
       "--community-hover-light": hover,
     };
@@ -60,7 +88,7 @@ export function postDetailTheme(community) {
 
   return {
     "--community-color": color,
-    "--community-accent-light": readableAccent(color, false),
-    "--community-accent-dark": readableAccent(color, true),
+    "--community-accent-light": readableAccent(color),
+    ...darkPalette(color),
   };
 }

@@ -24,7 +24,9 @@ export default function useMentions(content, setContent, disabled) {
     setContent(value);
     close();
     if (disabled || selectionStart !== selectionEnd) return;
-    const match = value.slice(0, selectionStart).match(/(?<![\p{L}\p{N}_@.+-])@([A-Za-z0-9_]{1,20})$/u);
+    const line = value.slice(0, selectionStart).split("\n").pop();
+    if (line.split("`").length % 2 === 0) return;
+    const match = line.match(/(?<![\p{L}\p{N}_@.+-])@([A-Za-z0-9_]{1,20})$/u);
     if (!match) return;
     const suffix = value.slice(selectionStart).match(/^[A-Za-z0-9_]*/)[0];
     setToken({
