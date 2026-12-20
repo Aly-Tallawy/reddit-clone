@@ -199,6 +199,27 @@
 .header-icon-btn:hover {
   background: var(--hover);
 }
+.header-chat-btn {
+  position: relative;
+  text-decoration: none;
+}
+.chat-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-solid);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
 .header-create {
   display: inline-flex;
   align-items: center;

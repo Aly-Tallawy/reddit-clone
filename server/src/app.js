@@ -21,6 +21,7 @@ app.use("/api/votes", require("./routes/votes"));             // Member 4
 app.use("/api/ai", require("./routes/ai"));                   // Member 4
 app.use("/api/comments", require("./routes/comments"));       // Member 5
 app.use("/api/search", require("./routes/search"));           // Member 6
+app.use("/api/chat", require("./routes/chat"));               // Chat (+5% bonus)
 app.use("/api/games", require("./routes/games"));             // mini games: scores + leaderboard
 app.use("/api/ask", require("./routes/ask"));                 // RAG: "Ask the community"
 

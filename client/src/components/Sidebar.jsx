@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useChat } from '../context/ChatContext';
 import Icon from './icons';
 import GAMES from './games/gameList';
 import GameLogo from './games/GameLogo';
@@ -41,6 +42,7 @@ function SideSection({ title, children }) {
 
 export default function Sidebar() {
   const { user } = useAuth();
+  const { unreadTotal } = useChat();
   const { pathname, search } = useLocation();
   const params = new URLSearchParams(search);
   const onHome = pathname === '/';
@@ -69,6 +71,12 @@ export default function Sidebar() {
           <hr className="side-divider" />
           <SideSection title="YOUR STUFF">
             <SideLink to={`/u/${user.username}`} icon="user" label="Profile" active={onMyProfile && !tab} />
+            <SideLink
+              to="/chat"
+              icon="chat"
+              label={unreadTotal > 0 ? `Chat (${unreadTotal > 99 ? '99+' : unreadTotal})` : 'Chat'}
+              active={pathname === '/chat' || pathname.startsWith('/chat/')}
+            />
             <SideLink to="/submit" icon="create" label="Create post" active={pathname === '/submit'} />
             <SideLink to={`/u/${user.username}?tab=saved`} icon="bookmark" label="Saved" active={onMyProfile && tab === 'saved'} />
             <SideLink to={`/u/${user.username}?tab=history`} icon="history" label="History" active={onMyProfile && tab === 'history'} />

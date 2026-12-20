@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../api";
 import { useAuth } from "../../context/AuthContext";
+import { useChat } from "../../context/ChatContext";
 import FollowListModal from "./FollowListModal";
 
 export function accountAge(createdAt) {
@@ -18,9 +19,11 @@ const compact = (n) =>
 
 export default function ProfileSidebar({ data, onChange, onEdit }) {
   const { user } = useAuth();
+  const { openChatWithUser } = useChat();
   const navigate = useNavigate();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showCommunities, setShowCommunities] = useState(false);
   const [followModalTab, setFollowModalTab] = useState(null);
@@ -45,6 +48,19 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
       setError(err.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const startChat = async () => {
+    if (!user) return navigate("/login", { state: { from: location } });
+    setChatBusy(true);
+    setError("");
+    try {
+      await openChatWithUser(profile.username);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setChatBusy(false);
     }
   };
 
@@ -91,14 +107,24 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
               Edit profile
             </button>
           ) : (
-            <button
-              type="button"
-              className={`profile-pill ${isFollowing ? "" : "profile-pill-primary"}`}
-              onClick={toggleFollow}
-              disabled={busy}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
+            <>
+              <button
+                type="button"
+                className={`profile-pill ${isFollowing ? "" : "profile-pill-primary"}`}
+                onClick={toggleFollow}
+                disabled={busy}
+              >
+                {isFollowing ? "Following" : "Follow"}
+              </button>
+              <button
+                type="button"
+                className="profile-pill"
+                onClick={startChat}
+                disabled={chatBusy}
+              >
+                {chatBusy ? "..." : "Chat"}
+              </button>
+            </>
           )}
           <button type="button" className="profile-pill" onClick={share}>
             {copied ? "Link copied" : "↗ Share"}

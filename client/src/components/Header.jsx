@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
+import { useChat } from "../context/ChatContext";
 import useTheme from "../utils/useTheme";
 import Avatar from "./Avatar";
 import Icon from "./icons";
@@ -9,6 +10,7 @@ import UserMenu from "./userMenu";
 
 export default function Header() {
   const { user, loading } = useAuth();
+  const { unreadTotal, toggleDrawer, drawerOpen, drawerMinimized } = useChat();
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -282,6 +284,29 @@ export default function Header() {
         {/* While checking the saved token, show nothing (avoids a flicker) */}
         {loading ? null : user ? (
           <>
+            <button
+              type="button"
+              className="header-icon-btn header-chat-btn"
+              onClick={() => {
+                if (
+                  location.pathname === "/chat" ||
+                  location.pathname.startsWith("/chat/")
+                ) {
+                  return;
+                }
+                toggleDrawer();
+              }}
+              aria-label={unreadTotal > 0 ? `Chat (${unreadTotal} unread)` : "Chat"}
+              aria-expanded={drawerOpen && !drawerMinimized}
+              title="Open chat"
+            >
+              <Icon name="chat" size={20} />
+              {unreadTotal > 0 && (
+                <span className="chat-badge">
+                  {unreadTotal > 99 ? "99+" : unreadTotal}
+                </span>
+              )}
+            </button>
             <Link to="/submit" className="header-create">
               <Icon name="create" size={20} />
               <span>Create</span>
