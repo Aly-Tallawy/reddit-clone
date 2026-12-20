@@ -5,7 +5,6 @@ import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
 import MediaGallery from "./MediaGallery";
 import VoteButtons from "./VoteButtons";
-import { notifyCommunitiesChanged } from "../utils/communityEvents";
 import "../styles/posts.css";
 
 // compact = "3h ago" (post page), otherwise "3 hr. ago" (feed)
@@ -181,7 +180,7 @@ export default function PostCard({
 
   const isAuthor = Boolean(user && post.author && post.author._id === user._id);
   const isRemoved = post.status === "removed";
-  const canEdit = isAuthor && post.type === "text" && !isRemoved;
+  const canEdit = isAuthor && post.type !== "link" && !isRemoved;
   const canDelete = isAuthor || (canModerate && !isRemoved);
   const postPath = `/post/${post._id}`;
   // the post page passes its own live count of loaded comments
@@ -265,7 +264,6 @@ export default function PostCard({
       );
       setJoinedHere(true);
       onJoined?.(post.community._id);
-      notifyCommunitiesChanged(); // the sidebar list updates
     } catch (err) {
       // 409 = already a member: treat it as joined
       if (err.status === 409) {
@@ -378,11 +376,7 @@ export default function PostCard({
             to={`/r/${post.community.name}`}
             aria-label={`r/${post.community.name}`}
           >
-            {post.community.iconUrl ? (
-              <img src={post.community.iconUrl} alt="" />
-            ) : (
-              post.community.name[0].toUpperCase()
-            )}
+            {post.community.name[0].toUpperCase()}
           </Link>
         )}
         <div className="post-meta-left">
@@ -477,7 +471,7 @@ export default function PostCard({
         </div>
       </header>
 
-      <h2 className="post-title" dir={full ? "auto" : undefined}>
+      <h2 className="post-title">
         {full ? (
           post.title
         ) : (
@@ -535,7 +529,7 @@ export default function PostCard({
         post.body &&
         !isRemoved &&
         !compact && (
-          <p dir={full ? "auto" : undefined} className={`post-body${full ? "" : " post-body-clamp"}`}>
+          <p className={`post-body${full ? "" : " post-body-clamp"}`}>
             {post.body}
           </p>
         )
