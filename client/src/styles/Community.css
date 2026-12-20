@@ -11,10 +11,18 @@
 
 /* Banner: a light tint of the community colour, like Reddit's default. */
 .c-banner {
-  height: 64px;
+  position: relative;
+  height: 96px;
   border-radius: 12px;
-  background: var(--c-accent);
-  opacity: 0.25;
+  /* 25% of the community colour over the page background (no banner image) */
+  background: color-mix(in srgb, var(--c-accent) 25%, var(--bg));
+}
+.c-banner > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* fills the strip without stretching the picture */
+  border-radius: 12px;
+  display: block;
 }
 
 .c-head {
@@ -25,7 +33,10 @@
   padding: 0 8px;
   margin-top: -32px;
 }
+.c-iconwrap { position: relative; flex: none; }
 .c-icon {
+  position: relative;
+  overflow: hidden;
   width: 88px;
   height: 88px;
   border-radius: 50%;
@@ -39,6 +50,69 @@
   justify-content: center;
   flex: none;
 }
+.c-icon > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Upload progress shown over the logo or the banner */
+.c-uploading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay);
+  color: var(--on-solid);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: inherit;
+}
+
+/* Moderator pencils: bottom-right of the banner and of the logo */
+.c-edit { position: absolute; z-index: 3; }
+.c-edit-banner { right: 12px; bottom: 12px; }
+.c-edit-icon { right: 0; bottom: 4px; }
+.c-pencil {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--c-line);
+  background: var(--surface-raised);
+  color: var(--c-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.c-pencil:hover { background: var(--c-soft); }
+.c-editmenu {
+  position: absolute;
+  right: 0;
+  top: 38px;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.c-editmenu button {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--c-ink);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.c-editmenu button:hover { background: var(--c-soft); }
+.c-editmenu button.danger { color: var(--danger); }
+.c-imagenote { margin: 8px 8px 0; }
+
 .c-titles {
   flex-grow: 1;
   min-width: 200px;
