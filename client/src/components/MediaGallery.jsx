@@ -23,6 +23,7 @@ export default function MediaGallery({ media = [], full = false }) {
 
   return (
     <div className={`post-media${full ? " post-media-full" : ""}`}>
+      {full && <img className="detail-backdrop" src={image.url} alt="" loading="lazy" />}
       <img
         src={image.url}
         alt={`Image ${index + 1} of ${count}`}

@@ -38,7 +38,7 @@ export default function Community() {
   const [viewOpen, setViewOpen] = useState(false);
   const [view, setView] = useState("card"); // "card" or "compact"
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [color, setColor] = useState(DEFAULT_COLOR);
+  const [color, setColor] = useState("");
   const [savingColor, setSavingColor] = useState(false);
   const [colorNote, setColorNote] = useState("");
 
@@ -56,7 +56,7 @@ export default function Community() {
       .then((result) => {
         if (!active) return;
         setData(result);
-        setColor(result.community.themeColor || DEFAULT_COLOR);
+        setColor(result.community.themeColor || "");
         setStatus("ready");
       })
       .catch((err) => {
@@ -126,15 +126,16 @@ export default function Community() {
     setRemovingId("");
   };
 
-  const saveColor = async () => {
+  const saveColor = async (themeColor) => {
     setSavingColor(true);
     setColorNote("");
     try {
       const result = await api(`/communities/${encodeURIComponent(name)}`, {
         method: "PATCH",
-        body: { themeColor: color },
+        body: { themeColor },
       });
-      setData({ ...data, community: result.community });
+      setData((prev) => ({ ...prev, community: result.community }));
+      setColor(result.community.themeColor || "");
       setColorNote("Saved");
     } catch (err) {
       setColorNote(err.message);
@@ -192,6 +193,9 @@ export default function Community() {
   const accent = community.themeColor || DEFAULT_COLOR;
   const memberLabel =
     community.memberCount === 1 ? "1 member" : `${community.memberCount} members`;
+  const savedColor = (community.themeColor || "").toUpperCase();
+  const swatches = savedColor && !PRESETS.includes(savedColor)
+    ? [...PRESETS, savedColor] : PRESETS;
   const created = new Date(community.createdAt).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
@@ -377,17 +381,19 @@ export default function Community() {
             <>
             <div className="c-card c-tools">
               <h3>Community colour</h3>
-              <p>Used on this page, and other pages can use it too.</p>
+              <p>Click a colour to save it. Click the saved colour again to restore the automatic palette.</p>
 
               <div className="c-swatches">
-                {PRESETS.map((preset) => (
+                {swatches.map((preset) => (
                   <button
                     key={preset}
                     type="button"
-                    className={color.toUpperCase() === preset ? "c-swatch on" : "c-swatch"}
+                    className={savedColor === preset ? "c-swatch on" : "c-swatch"}
                     style={{ background: preset }}
-                    onClick={() => setColor(preset)}
-                    aria-label={`Use ${preset}`}
+                    disabled={savingColor}
+                    onClick={() => saveColor(savedColor === preset ? "" : preset)}
+                    aria-pressed={savedColor === preset}
+                    aria-label={savedColor === preset ? "Restore automatic palette" : `Use ${preset}`}
                   />
                 ))}
               </div>
@@ -395,12 +401,16 @@ export default function Community() {
               <div className="c-pickrow">
                 <input
                   type="color"
-                  value={color}
-                  onChange={(event) => setColor(event.target.value)}
+                  value={color || DEFAULT_COLOR}
+                  disabled={savingColor}
+                  onChange={(event) => {
+                    setColor(event.target.value);
+                    setColorNote("");
+                  }}
                   aria-label="Pick a colour"
                 />
-                <span className="c-hex">{color.toUpperCase()}</span>
-                <button className="c-btn solid c-save" onClick={saveColor} disabled={savingColor}>
+                <span className="c-hex">{color.toUpperCase() || "Automatic"}</span>
+                <button className="c-btn solid c-save" onClick={() => saveColor(color)} disabled={savingColor || !color}>
                   {savingColor ? "Saving..." : "Save"}
                 </button>
               </div>

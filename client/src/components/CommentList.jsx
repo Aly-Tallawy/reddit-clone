@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { CommentContent, commentText } from "./commentFormatting";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
 import "../styles/comments.css";
@@ -32,7 +33,7 @@ function searchCommentIds(comments, query) {
     const byId = new Map(comments.map(comment => [comment._id, comment]));
     const visible = new Set();
     for (const comment of comments) {
-        if (comment.status !== "active" || !comment.content.normalize().toLowerCase().includes(term)) {
+        if (comment.status !== "active" || !commentText(comment.content).normalize().toLowerCase().includes(term)) {
             continue;
         }
 
@@ -46,7 +47,7 @@ function searchCommentIds(comments, query) {
     return visible;
 }
 
-function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
+function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
     const [sortBy, setSortBy] = useState("new");
@@ -110,13 +111,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
     const rootComments = commentsByParent.get(null) ?? [];
 
-    const renderComment = (comment, isReply = false) => {
+    const renderComment = (comment, isReply = false, ancestorHidden = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
         const isActive = comment.status === "active";
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
         const isCollapsed = hasVisibleReplies && (visibleIds ? collapsedResults : collapsedThreads).has(comment._id);
+        const filteredOut = visibleIds !== null && !visibleIds.has(comment._id);
+        const composerHidden = ancestorHidden || filteredOut || isCollapsed;
 
         const formMode =
             activeForm?.commentId === comment._id
@@ -131,7 +134,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
         return (
             // Keep filtered rows mounted so local votes and form drafts survive a search.
-            <div key={comment._id} className="comment-item" hidden={visibleIds !== null && !visibleIds.has(comment._id)}>
+            <div key={comment._id} className="comment-item" hidden={filteredOut}>
 
                 {isReply && (
                     <span className="comment-branch" aria-hidden="true" />
@@ -178,9 +181,9 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                             )}
                         </div>
 
-                        <p className="comment-content" dir="auto">
-                            {isActive ? comment.content : placeholder}
-                        </p>
+                        <div className="comment-content" dir="auto">
+                            {isActive ? <CommentContent text={comment.content} /> : placeholder}
+                        </div>
 
                         <div className="comment-actions">
                             {hasVisibleReplies && (
@@ -206,6 +209,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                                     commentId={comment._id}
                                     initialScore={comment.score}
                                     initialVote={comment.myVote}
+                                    onVoteChange={onVoteChange}
                                 />
                             )}
 
@@ -275,7 +279,11 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
                         {!!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
-                                placeholder="Write a reply..."
+                                hidden={composerHidden}
+                                isReply
+                                placeholder={comment.authorId?.username
+                                    ? `Reply to u/${comment.authorId.username}`
+                                    : "Write a reply..."}
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
                                 onSubmit={async (content) => {
@@ -287,6 +295,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
 
                         {isOwner && isActive && formMode === "edit" && (
                             <CommentForm
+                                hidden={composerHidden}
                                 initialContent={comment.content}
                                 placeholder="Edit your comment"
                                 submitLabel="Save"
@@ -306,7 +315,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, currentUserId }) {
                         className="comment-replies"
                         hidden={isCollapsed}
                     >
-                        {replies.map((reply) => renderComment(reply, true))}
+                        {replies.map((reply) => renderComment(reply, true, composerHidden))}
                     </div>
                 )}
             </div>
