@@ -18,13 +18,15 @@ const VIEW_OPTIONS = [
   { value: "compact", label: "Compact" },
 ];
 const VIEW_KEY = "feed-view";
-const readView = () => {
+
+// the reader's last choice is kept in this browser
+function readView() {
   try {
     return localStorage.getItem(VIEW_KEY) === "compact" ? "compact" : "card";
   } catch {
     return "card";
   }
-};
+}
 
 const TIME_OPTIONS = [
   { value: "hour", label: "Now" },
@@ -123,7 +125,6 @@ export default function PostFeed({ community, canModerate = false }) {
     ? searchParams.get("t")
     : "all";
 
-  const [view, setView] = useState(readView);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -199,14 +200,23 @@ export default function PostFeed({ community, canModerate = false }) {
     setSearchParams(next);
   };
 
+  const [view, setView] = useState(readView);
   const changeView = (value) => {
     setView(value);
     try {
       localStorage.setItem(VIEW_KEY, value);
-    } catch {}
+    } catch {
+      // storage can be blocked; the choice still works until the page reloads
+    }
   };
 
   const removePost = (id) => setPosts((old) => old.filter((p) => p._id !== id));
+
+  // a moderator's removal keeps the post in the list, marked removed
+  const markRemoved = (id) =>
+    setPosts((old) =>
+      old.map((p) => (p._id === id ? { ...p, status: "removed" } : p)),
+    );
 
   const markJoined = (communityId) =>
     setPosts((old) =>
@@ -240,7 +250,6 @@ export default function PostFeed({ community, canModerate = false }) {
           options={VIEW_OPTIONS}
           onChange={changeView}
         />
-
         {user && (
           <Link
             to={
@@ -264,6 +273,7 @@ export default function PostFeed({ community, canModerate = false }) {
             canModerate={canModerate}
             compact={view === "compact"}
             onDeleted={removePost}
+            onRemoved={markRemoved}
             onJoined={markJoined}
           />
         </div>

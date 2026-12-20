@@ -94,6 +94,60 @@ const DotsIcon = () => (
   </svg>
 );
 
+// Compact view: a small square picture on the right of the row, like Reddit
+// Cloudinary can cut a small square (and a still frame from a video) for us
+function smallPicture(item) {
+  const marker = "/upload/";
+  if (!item.url.includes("res.cloudinary.com") || !item.url.includes(marker)) {
+    return item.kind === "image" ? item.url : "";
+  }
+  const square = item.url.replace(marker, `${marker}c_fill,w_112,h_112/`);
+  return item.kind === "video" ? square.replace(/\.[a-z0-9]+$/i, ".jpg") : square;
+}
+
+function PostThumb({ post }) {
+  if (post.status === "removed") return null;
+
+  if (post.type === "link" && post.url) {
+    return (
+      <a
+        href={post.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="post-thumb"
+        aria-label={`Open link: ${domainOf(post.url)}`}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M8.5 11.5l3-3M9 6l1.5-1.5a3 3 0 014.2 4.2L13 10.5M11 14l-1.5 1.5a3 3 0 01-4.2-4.2L7 9.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      </a>
+    );
+  }
+
+  const first = post.type === "media" && post.media?.[0];
+  if (!first) return null; // text posts have no picture
+
+  const src = smallPicture(first);
+  return (
+    <div className="post-thumb" aria-hidden="true">
+      {src && <img src={src} alt="" loading="lazy" />}
+      {first.kind === "video" && (
+        <span className="post-thumb-play">
+          <svg width="12" height="12" viewBox="0 0 20 20">
+            <path d="M6 4l11 6-11 6z" fill="currentColor" />
+          </svg>
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function PostCard({
   post: initialPost,
   full = false,
@@ -102,6 +156,7 @@ export default function PostCard({
   showHidden = false,
   compact = false,
   onDeleted,
+  onRemoved,
   onJoined,
   onEdited,
   commentCount,
@@ -231,7 +286,13 @@ export default function PostCard({
         : `/communities/${encodeURIComponent(post.community.name)}/posts/${post._id}`;
       await api(path, { method: "DELETE" });
       setConfirmingDelete(false);
-      onDeleted?.(post._id);
+      if (isAuthor) {
+        onDeleted?.(post._id);
+      } else {
+        // like Reddit, the moderator still sees the post, greyed out
+        setPost((old) => ({ ...old, status: "removed" }));
+        onRemoved?.(post._id);
+      }
     } catch (err) {
       setConfirmingDelete(false);
       setError(err.message);
@@ -278,7 +339,7 @@ export default function PostCard({
 
   return (
     <article
-      className={`post-ui post-card${full ? " post-card-full" : ""}${compact ? " post-card-compact" : ""}${isRemoved ? " post-card-removed" : ""}`}
+      className={`post-ui post-card${full ? " post-card-full" : ""}${isRemoved ? " post-card-removed" : ""}${compact ? " post-card-compact" : ""}`}
       onClick={handleCardClick}
     >
       <header className="post-meta">
@@ -422,16 +483,7 @@ export default function PostCard({
 
       {isRemoved && <p className="post-removed">[ Removed by moderator ]</p>}
 
-      {/* Compact view: no media, link preview or body, only a small hint. */}
-      {compact && !isRemoved && post.type !== "text" && (
-        <span className="post-compact-kind">
-          {post.type === "link"
-            ? domainOf(post.url)
-            : post.media?.[0]?.kind === "video"
-              ? "Video"
-              : "Image"}
-        </span>
-      )}
+      {compact && <PostThumb post={post} />}
 
       {post.type === "media" && !isRemoved && !compact && (
         <MediaGallery media={post.media} full={full} />
