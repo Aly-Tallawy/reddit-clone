@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
 import MediaGallery from "./MediaGallery";
 import VoteButtons from "./VoteButtons";
+import { notifyCommunitiesChanged } from "../utils/communityEvents";
 import "../styles/posts.css";
 
 // compact = "3h ago" (post page), otherwise "3 hr. ago" (feed)
@@ -264,6 +265,7 @@ export default function PostCard({
       );
       setJoinedHere(true);
       onJoined?.(post.community._id);
+      notifyCommunitiesChanged(); // the sidebar list updates
     } catch (err) {
       // 409 = already a member: treat it as joined
       if (err.status === 409) {
@@ -376,7 +378,11 @@ export default function PostCard({
             to={`/r/${post.community.name}`}
             aria-label={`r/${post.community.name}`}
           >
-            {post.community.name[0].toUpperCase()}
+            {post.community.iconUrl ? (
+              <img src={post.community.iconUrl} alt="" />
+            ) : (
+              post.community.name[0].toUpperCase()
+            )}
           </Link>
         )}
         <div className="post-meta-left">

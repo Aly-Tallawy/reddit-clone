@@ -405,6 +405,37 @@
   color: var(--text-weak);
   font-size: 0.8rem;
 }
+/* Joined communities (COMMUNITIES section): the logo, or a grey circle with a letter */
+.side-community-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pill-hover);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.side-community-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.side-community-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-empty {
+  margin: 4px 16px;
+  color: var(--text-weak);
+  font-size: 0.8rem;
+}
 .side-footer {
   margin: 8px 16px 0;
   color: var(--text-weak);

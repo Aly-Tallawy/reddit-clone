@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useChat } from '../context/ChatContext';
 import Icon from './icons';
+import { api } from '../api';
+import { COMMUNITIES_EVENT } from '../utils/communityEvents';
 import GAMES from './games/gameList';
 import GameLogo from './games/GameLogo';
 
@@ -17,6 +19,26 @@ function SideLink({ to, icon, label, active }) {
     >
       <Icon name={icon} size={20} />
       <span>{label}</span>
+    </Link>
+  );
+}
+
+// One joined community: its logo (or a grey circle with its first letter), then r/name.
+function CommunityLink({ community, active }) {
+  return (
+    <Link
+      to={`/r/${community.name}`}
+      className={'side-link' + (active ? ' side-link-active' : '')}
+      aria-current={active ? 'page' : undefined}
+    >
+      <span className="side-community-icon" aria-hidden="true">
+        {community.iconUrl ? (
+          <img src={community.iconUrl} alt="" />
+        ) : (
+          community.name[0].toUpperCase()
+        )}
+      </span>
+      <span className="side-community-name">r/{community.name}</span>
     </Link>
   );
 }
@@ -50,6 +72,36 @@ export default function Sidebar() {
   const feed = params.get('feed');
   const onMyProfile = user && pathname === `/u/${user.username}`;
 
+  // The communities the reader joined (Member 2's GET /api/communities/mine).
+  // Loaded again on login and whenever a page says the list changed.
+  const [communities, setCommunities] = useState([]);
+  useEffect(() => {
+    if (!user) {
+      setCommunities([]);
+      return undefined;
+    }
+    let active = true;
+    const load = () =>
+      api('/communities/mine')
+        .then((data) => {
+          if (!active) return;
+          const sorted = [...data.communities].sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+          );
+          setCommunities(sorted);
+        })
+        .catch(() => {
+          // The sidebar still works without the list.
+        });
+    load();
+    window.addEventListener(COMMUNITIES_EVENT, load);
+    return () => {
+      active = false;
+      window.removeEventListener(COMMUNITIES_EVENT, load);
+    };
+  }, [user?._id]);
+  const onCommunity = (name) => pathname.toLowerCase() === `/r/${name.toLowerCase()}`;
+
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <nav className="side-group">
@@ -80,6 +132,16 @@ export default function Sidebar() {
             <SideLink to="/submit" icon="create" label="Create post" active={pathname === '/submit'} />
             <SideLink to={`/u/${user.username}?tab=saved`} icon="bookmark" label="Saved" active={onMyProfile && tab === 'saved'} />
             <SideLink to={`/u/${user.username}?tab=history`} icon="history" label="History" active={onMyProfile && tab === 'history'} />
+          </SideSection>
+
+          <hr className="side-divider" />
+          <SideSection title="COMMUNITIES">
+            {communities.map((c) => (
+              <CommunityLink key={c._id} community={c} active={onCommunity(c.name)} />
+            ))}
+            {communities.length === 0 && (
+              <p className="side-empty">Communities you join will show up here.</p>
+            )}
           </SideSection>
         </>
       )}
