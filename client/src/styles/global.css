@@ -1,12 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap');
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: "Reddit Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background: var(--bg);
-  color: #1a1a1b;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
 
 .page-plain {
@@ -15,39 +18,12 @@ body {
   padding: 0 16px;
 }
 
-.auth-page,
-.profile-page {
-  max-width: 420px;
-  margin: 40px auto;
-  padding: 24px;
-  background: #fff;
-  border-radius: 8px;
-}
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.auth-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-}
-.auth-form input,
-.auth-form textarea {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font: inherit;
-}
-
 button {
   padding: 8px 16px;
   border: none;
   border-radius: 999px;
-  background: #0079d3;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-solid);
   cursor: pointer;
   font-weight: 600;
 }
@@ -57,12 +33,12 @@ button:disabled {
 }
 
 .error {
-  color: #d93a00;
+  color: var(--danger);
   font-size: 0.9rem;
   margin: 0;
 }
 .muted {
-  color: #787c7e;
+  color: var(--text-weak);
   font-size: 0.85rem;
 }
 .avatar {
@@ -70,7 +46,7 @@ button:disabled {
   object-fit: cover;
 }
 .success {
-  color: #2e7d32;
+  color: var(--success);
   font-size: 0.9rem;
   margin: 0;
 }
@@ -78,7 +54,7 @@ button:disabled {
 .signup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,8 +65,10 @@ button:disabled {
   width: 100%;
   max-width: 520px;
   min-height: 640px;
-  background: #1a1d1f;
-  color: #e5ebee;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
   border-radius: 16px;
   padding: 56px 48px 32px;
   position: relative;
@@ -109,23 +87,23 @@ button:disabled {
 }
 .signup-sub {
   text-align: center;
-  color: #b8c5c9;
+  color: var(--text-weak);
   margin: 0;
   line-height: 1.5;
 }
 .signup-sub a,
 .signup-small a {
-  color: #648efc;
+  color: var(--link);
   text-decoration: none;
 }
 .signup-small {
   margin: 0;
-  color: #b8c5c9;
+  color: var(--text-weak);
   text-align: center;
 }
 .signup-question {
   text-align: center;
-  color: #8ba2ad;
+  color: var(--text-weak);
   font-weight: 600;
   margin: 24px 0 0;
 }
@@ -134,33 +112,37 @@ button:disabled {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: #2a3236;
+  background: var(--input-bg);
   border: 1px solid transparent;
   border-radius: 20px;
   padding: 10px 88px 10px 20px;
 }
 .field label {
   font-size: 0.8rem;
-  color: #8ba2ad;
+  color: var(--text-weak);
 }
 .field input {
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--text);
   font: inherit;
   font-size: 1.05rem;
   padding: 4px 0;
 }
-.field-bad {
-  border-color: #d93a00;
+.field:focus-within {
+  border-color: var(--border-strong);
+}
+.field-bad,
+.field-bad:focus-within {
+  border-color: var(--danger);
 }
 .field-ok {
   position: absolute;
   right: 52px;
   top: 50%;
   transform: translateY(-50%);
-  color: #2e8b57;
+  color: var(--success);
   font-size: 1.3rem;
 }
 .field .icon-btn {
@@ -170,12 +152,12 @@ button:disabled {
   transform: translateY(-50%);
 }
 .req {
-  color: #ff4500;
+  color: var(--brand);
 }
 
 .icon-btn {
   background: transparent;
-  color: #e5ebee;
+  color: var(--text);
   border: none;
   font-size: 1.3rem;
   padding: 6px 10px;
@@ -183,7 +165,7 @@ button:disabled {
   cursor: pointer;
 }
 .icon-btn:hover {
-  background: #2a3236;
+  background: var(--hover);
 }
 .top-right {
   position: absolute;
@@ -199,7 +181,7 @@ button:disabled {
 .link-btn {
   background: none;
   border: none;
-  color: #648efc;
+  color: var(--link);
   padding: 0;
   font-weight: 600;
   cursor: pointer;
@@ -217,15 +199,19 @@ button:disabled {
   width: 100%;
   padding: 16px;
   border-radius: 999px;
-  background: #d93a00;
+  background: var(--brand);
+  color: var(--on-solid);
   font-size: 1.05rem;
+}
+.signup-continue:hover:not(:disabled) {
+  background: var(--brand-hover);
 }
 .signup-footer + .signup-continue {
   margin-top: 8px;
 }
 .signup-continue:disabled {
-  background: #2a3236;
-  color: #6a777c;
+  background: var(--pill);
+  color: var(--text-weak);
   opacity: 1;
 }
 
@@ -235,13 +221,13 @@ button:disabled {
   gap: 12px;
 }
 .option-btn {
-  background: #2a3236;
-  color: #fff;
+  background: var(--pill);
+  color: var(--text);
   padding: 18px;
   font-size: 1rem;
 }
 .option-btn:hover:not(:disabled) {
-  background: #364046;
+  background: var(--pill-hover);
 }
 
 .interests-head {
@@ -256,15 +242,15 @@ button:disabled {
 }
 .chip {
   background: transparent;
-  color: #e5ebee;
-  border: 1px solid #3a4448;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
   padding: 8px 14px;
   font-weight: 500;
 }
 .chip-on {
-  background: #e5ebee;
-  color: #1a1d1f;
-  border-color: #e5ebee;
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
 }
 .signup-step .success,
 .signup-step .error {
@@ -275,10 +261,10 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #b8c5c9;
+  color: var(--text-weak);
 }
 .signup-links a {
-  color: #648efc;
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -293,7 +279,7 @@ button:disabled {
 .search-page h2 {
   font-size: 0.8rem;
   text-transform: uppercase;
-  color: #787c7e;
+  color: var(--text-weak);
   margin: 20px 0 8px;
 }
 .result-card {
@@ -302,13 +288,14 @@ button:disabled {
   gap: 12px;
   padding: 12px;
   margin-bottom: 8px;
-  background: #fff;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   color: inherit;
   text-decoration: none;
 }
 .result-card:hover {
-  background: #f6f7f8;
+  background: var(--hover);
 }
 .result-bio {
   margin: 2px 0 0;
@@ -319,7 +306,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0079d3;
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-solid);
   font-weight: 700;
 }

@@ -1,19 +1,21 @@
-body:has(.post-detail) {
-    background: #fff;
-}
-
 main:has(> .post-detail) {
     max-width: 816px;
     margin-block: 20px clamp(16px, 4vw, 36px);
-    padding-inline: clamp(16px, 4vw, 32px);
+    /* left side leaves room for the sidebar's round toggle button */
+    padding-inline: clamp(16px, 4.5vw, 68px) clamp(16px, 4vw, 32px);
 }
 
 .post-detail {
-    --detail-ink: #17252c;
-    --detail-muted: #52636c;
-    --detail-border: var(--detail-hover);
-    --detail-error: #a42432;
-    font-family: 'Reddit Sans', system-ui, sans-serif;
+    /* local names for the global theme tokens (theme.css) */
+    --detail-ink: var(--text);
+    --detail-muted: var(--text-weak);
+    --detail-surface: var(--pill);
+    --detail-hover: var(--pill-hover);
+    --detail-accent: var(--link);
+    --detail-border: var(--border-strong);
+    /* accent as text: pulled toward the text colour so it reads in both themes */
+    --detail-accent-text: color-mix(in srgb, var(--detail-accent) 60%, var(--text));
+    --detail-error: var(--danger);
     color: var(--detail-ink);
 }
 
@@ -27,7 +29,7 @@ main:has(> .post-detail) {
     color: inherit;
     --rd-pill: var(--detail-surface);
     --rd-pill-hover: var(--detail-hover);
-    --rd-link: var(--detail-accent);
+    --rd-link: var(--detail-accent-text);
     --rd-text-weak: var(--detail-muted);
 }
 
@@ -63,7 +65,7 @@ main:has(> .post-detail) {
     padding: 0;
     border-radius: 50%;
     background: var(--detail-surface);
-    color: #0f1a1c;
+    color: var(--text);
 }
 
 .post-detail .post-meta .post-back:hover {
@@ -152,12 +154,12 @@ main:has(> .post-detail) {
 
 .post-detail .vote-arrow.up:is(:hover, .active),
 .post-detail .vote-score.up {
-    color: #b83710;
+    color: var(--brand-text);
 }
 
 .post-detail .vote-arrow.down:is(:hover, .active),
 .post-detail .vote-score.down {
-    color: #414bb2;
+    color: var(--downvote);
 }
 
 .post-detail .vote-error {
@@ -195,11 +197,11 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.up:is(:hover, .active) {
-    color: #b83710;
+    color: var(--brand-text);
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.down:is(:hover, .active) {
-    color: #414bb2;
+    color: var(--downvote);
 }
 
 .post-detail #comments {
@@ -217,7 +219,7 @@ main:has(> .post-detail) {
 .post-detail .comment-form {
     margin-bottom: 12px;
     border-color: var(--detail-border);
-    background: #fff;
+    background: var(--surface);
 }
 
 .post-detail .comment-form:focus-within {
@@ -321,7 +323,7 @@ main:has(> .post-detail) {
 .post-detail .post-meta time,
 .post-detail .post-meta .post-dot,
 .post-detail .comment-meta time {
-    color: var(--detail-accent);
+    color: var(--detail-accent-text);
 }
 
 .post-detail .comment-meta time::before {
@@ -346,7 +348,7 @@ main:has(> .post-detail) {
 
 .post-detail .comment-actions > .comment-thread-toggle {
     border: 0;
-    background: #fff;
+    background: var(--surface);
     color: var(--detail-ink);
     box-shadow: none;
 }
@@ -397,7 +399,7 @@ main:has(> .post-detail) {
 .post-detail .post-error {
     padding: 10px 12px;
     border-radius: 8px;
-    background: #fff3f4;
+    background: var(--danger-soft);
     color: var(--detail-error);
     font-size: 14px;
 }

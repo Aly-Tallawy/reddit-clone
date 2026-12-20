@@ -1,4 +1,5 @@
 const KEY = "theme";
+export const EVENT = "themechange";
 
 export function getTheme() {
   try {
@@ -14,6 +15,8 @@ export function getTheme() {
 
 export function applyTheme(theme, remember = true) {
   document.documentElement.dataset.theme = theme;
+  // Tell every theme switch on the page (header button, user menu) to update.
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: theme }));
   if (!remember) return;
   try {
     localStorage.setItem(KEY, theme);

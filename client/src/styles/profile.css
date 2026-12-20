@@ -91,7 +91,7 @@
 .profile-pill-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-solid);
 }
 .profile-pill-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -183,9 +183,6 @@
   height: 112px;
   background: linear-gradient(180deg, #33a8ff 0%, #1d4ed8 100%) center / cover
     no-repeat;
-}
-html[data-theme="dark"] .profile-banner:not([style]) {
-  background: linear-gradient(180deg, #a3a3a3 0%, #1a1d1f 100%);
 }
 .profile-banner .profile-icon-btn {
   position: absolute;

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { applyTheme, getTheme } from "../utils/theme";
+import useTheme from "../utils/useTheme";
 import Avatar from "./Avatar";
+import Icon from "./icons";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState(getTheme);
+  const { theme, toggle: toggleTheme } = useTheme();
   const boxRef = useRef(null);
 
   useEffect(() => {
@@ -24,12 +25,6 @@ export default function UserMenu() {
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-    setTheme(next);
-  };
 
   const handleLogout = async () => {
     setOpen(false);
@@ -73,7 +68,7 @@ export default function UserMenu() {
             onClick={close}
             role="menuitem"
           >
-            <span className="user-menu-icon">👕</span> Edit Avatar
+            <span className="user-menu-icon"><Icon name="user" /></span> Edit Avatar
           </Link>
           <button
             type="button"
@@ -82,7 +77,7 @@ export default function UserMenu() {
             role="menuitemcheckbox"
             aria-checked={theme === "dark"}
           >
-            <span className="user-menu-icon">🌙</span> Display Mode
+            <span className="user-menu-icon"><Icon name="moon" /></span> Dark Mode
             <span
               className={`switch ${theme === "dark" ? "switch-on" : ""}`}
               aria-hidden="true"
@@ -94,7 +89,9 @@ export default function UserMenu() {
             onClick={handleLogout}
             role="menuitem"
           >
-            <span className="user-menu-icon">🚪</span> Log Out
+            <span className="user-menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4" /></svg>
+            </span> Log Out
           </button>
         </div>
       )}

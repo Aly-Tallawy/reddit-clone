@@ -4,26 +4,26 @@
   align-items: center;
   width: 40px;
   padding: 8px 4px;
-  background: #f8f9fa;
+  background: var(--surface-2);
 }
 
 .vote-arrow {
   padding: 2px;
   border-radius: 2px;
   background: none;
-  color: #878a8c;
+  color: var(--text-weak);
   line-height: 0;
 }
-.vote-arrow:hover { background: #e8e8e8; }
-.vote-arrow.up:hover, .vote-arrow.up.active { color: #ff4500; }
-.vote-arrow.down:hover, .vote-arrow.down.active { color: #7193ff; }
+.vote-arrow:hover { background: var(--pill-hover); }
+.vote-arrow.up:hover, .vote-arrow.up.active { color: var(--brand); }
+.vote-arrow.down:hover, .vote-arrow.down.active { color: var(--downvote); }
 
 .vote-score { font-size: 12px; font-weight: 700; margin: 2px 0; }
-.vote-score.up { color: #ff4500; }
-.vote-score.down { color: #7193ff; }
+.vote-score.up { color: var(--brand); }
+.vote-score.down { color: var(--downvote); }
 
-.vote-ratio { font-size: 10px; color: #878a8c; white-space: nowrap; }
-.vote-error { font-size: 10px; color: #d93a00; text-align: center; }
+.vote-ratio { font-size: 10px; color: var(--text-weak); white-space: nowrap; }
+.vote-error { font-size: 10px; color: var(--danger); text-align: center; }
 
 /* the clicked arrow pops, the number slides in the direction it moved */
 .vote-arrow.pop { animation: vote-pop 250ms ease-out; }

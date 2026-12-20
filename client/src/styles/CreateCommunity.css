@@ -1,10 +1,11 @@
 /* Change these five lines to restyle the whole page. */
 .create-community {
-  --cc-accent: #ff4500;
-  --cc-ink: #1a1a1b;
-  --cc-muted: #5c6c74;
-  --cc-line: #e4e6e7;
-  --cc-soft: #f6f8fa;
+  /* local names for the global theme tokens (theme.css) */
+  --cc-accent: var(--brand);
+  --cc-ink: var(--text);
+  --cc-muted: var(--text-weak);
+  --cc-line: var(--border-strong);
+  --cc-soft: var(--surface-2);
 
   display: flex;
   justify-content: center;
@@ -14,7 +15,7 @@
 .cc-card {
   width: 100%;
   max-width: 760px;
-  background: #fff;
+  background: var(--surface-raised);
   border: 1px solid var(--cc-line);
   border-radius: 20px;
   padding: 28px 32px 20px;
@@ -27,7 +28,7 @@
 .cc-topics { display: flex; flex-wrap: wrap; gap: 8px; }
 .cc-topic {
   border: 1px solid var(--cc-line);
-  background: #fff;
+  background: var(--surface-raised);
   color: var(--cc-ink);
   border-radius: 999px;
   padding: 8px 14px;
@@ -36,7 +37,7 @@
   cursor: pointer;
 }
 .cc-topic:hover { background: var(--cc-soft); }
-.cc-topic.on { background: var(--cc-ink); color: #fff; border-color: var(--cc-ink); }
+.cc-topic.on { background: var(--cc-ink); color: var(--bg); border-color: var(--cc-ink); }
 
 /* Mature switch */
 .cc-switch {
@@ -50,7 +51,7 @@
 }
 .cc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .cc-track {
-  width: 44px; height: 26px; border-radius: 999px; background: #c9ccce;
+  width: 44px; height: 26px; border-radius: 999px; background: var(--pill-hover);
   position: relative; flex: none; transition: background 0.15s;
 }
 .cc-track::after {
@@ -94,7 +95,7 @@
 .cc-pbanner { height: 56px; background: var(--cc-accent); opacity: 0.25; }
 .cc-picon {
   width: 48px; height: 48px; margin: -24px 0 0 16px; border-radius: 50%;
-  border: 3px solid #fff; background: var(--cc-accent); color: #fff;
+  border: 3px solid var(--surface-raised); background: var(--cc-accent); color: var(--on-solid);
   font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
 .cc-pname { margin: 8px 16px 0; font-size: 16px; font-weight: 700; color: var(--cc-ink); word-break: break-all; }
@@ -105,7 +106,7 @@
   font-size: 11px; font-weight: 600; color: var(--cc-muted);
   background: var(--cc-soft); border: 1px solid var(--cc-line); border-radius: 999px; padding: 4px 10px;
 }
-.cc-tag.mature { color: #d93900; border-color: #f3c0ae; background: #fde8e0; }
+.cc-tag.mature { color: var(--brand-text); border-color: var(--border-strong); background: var(--brand-soft); }
 
 .cc-error { margin: 16px 0 0; }
 
@@ -118,10 +119,10 @@
 .cc-dots span.on { background: var(--cc-ink); }
 .cc-btn {
   height: 38px; padding: 0 22px; border-radius: 999px;
-  border: 1px solid var(--cc-line); background: #fff; color: var(--cc-ink);
+  border: 1px solid var(--cc-line); background: var(--surface); color: var(--cc-ink);
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
 }
 .cc-btn:hover { background: var(--cc-soft); }
-.cc-btn.solid { background: var(--cc-accent); color: #fff; border-color: transparent; }
+.cc-btn.solid { background: var(--cc-accent); color: var(--on-solid); border-color: transparent; }
 .cc-btn.solid:hover { filter: brightness(0.93); }
 .cc-btn:disabled { opacity: 0.5; cursor: default; }

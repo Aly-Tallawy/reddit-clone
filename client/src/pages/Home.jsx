@@ -1,9 +1,14 @@
 import PostFeed from "../components/PostFeed";
+import RecentPosts from "../components/RecentPosts";
 
 export default function Home() {
   return (
-    <div className="home-page">
+    <div className="home-page page-grid">
       <PostFeed />
+      <aside className="rail" aria-label="More">
+        <RecentPosts />
+        <p className="rail-footer">reddit-clone © 2026. A student project.</p>
+      </aside>
     </div>
   );
 }

@@ -1,94 +1,100 @@
-/* ---- Theme colours (Display Mode) ---- */
+/* =====================================================================
+   THEME TOKENS: the single source of every colour in the app.
+   Light values live on :root, dark values on html[data-theme="dark"].
+   Components must use these variables, never raw hex colours, so that
+   every page switches cleanly between light and dark mode.
+   ===================================================================== */
 :root {
-  --bg: #dae0e6;
-  --surface: #ffffff;
-  --surface-2: #f6f7f8;
-  --text: #1a1a1b;
-  --text-weak: #576f76;
-  --border: #e5ebee;
-  --hover: #f2f4f5;
-  --pill: #e5ebee;
+  --bg: #ffffff;              /* page background */
+  --surface: #ffffff;         /* cards, feed, panels */
+  --surface-2: #f6f8f9;       /* soft blocks: right-rail cards, code, quotes */
+  --surface-raised: #ffffff;  /* menus, popovers, modals */
+  --input-bg: #eaedef;        /* search bar, text fields */
+  --input-bg-hover: #e3e7ea;
+  --text: #0f1a1c;
+  --text-weak: #576f76;       /* meta text, timestamps (5.3:1 on white) */
+  --border: #e5ebee;          /* dividers and hairlines */
+  --border-strong: #d2dadd;   /* input outlines, thread lines */
+  --hover: #f2f4f5;           /* row hover */
+  --active: #e5ebee;          /* selected sidebar item */
+  --pill: #e5ebee;            /* secondary pill buttons */
   --pill-hover: #d2dadd;
-  --accent: #0a449b;
+  --accent: #0a449b;          /* primary (blue) buttons */
   --accent-hover: #115bca;
+  --accent-soft: #e8f0fc;
   --link: #0045ac;
+  --brand: #d93900;           /* orange call-to-action, upvote colour */
+  --brand-hover: #ae2c00;
+  --brand-soft: #fff1ea;
+  --brand-text: #ae2c00;      /* orange text that stays readable */
+  --downvote: #6a5cff;
+  --on-solid: #ffffff;        /* text on brand/accent/danger buttons */
+  --danger: #b8001f;
+  --danger-soft: #fff3f4;
+  --success: #2e7d32;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --skeleton-a: #eceff1;
+  --skeleton-b: #f6f8f9;
+  --media-bg: #000000;
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
   --bg: #0e1113;
   --surface: #0e1113;
-  --surface-2: #1a1d1f;
-  --surface-alt: #1a1d1f;
-  --text: #e5ebee;
+  --surface-2: #04090a;
+  --surface-raised: #181c1f;
+  --input-bg: #2a3236;
+  --input-bg-hover: #333d42;
+  --text: #eef1f3;
   --text-weak: #8ba2ad;
   --border: #2a3236;
+  --border-strong: #3e4a4f;
   --hover: #181c1f;
+  --active: #2a3236;
   --pill: #2a3236;
   --pill-hover: #333d42;
   --accent: #115bca;
   --accent-hover: #1870f4;
+  --accent-soft: #0f2340;
   --link: #648efc;
+  --brand: #d93900;
+  --brand-hover: #ff4500;
+  --brand-soft: #3a1607;
+  --brand-text: #ff8a5c;
+  --downvote: #8f86ff;
+  --on-solid: #ffffff;
+  --danger: #ff6b7a;
+  --danger-soft: #3b1418;
+  --success: #46d160;
+  --overlay: rgba(0, 0, 0, 0.7);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --skeleton-a: #1a1f22;
+  --skeleton-b: #252c30;
+  --media-bg: #000000;
   color-scheme: dark;
+}
+
+/* Older names some stylesheets still use: kept as aliases of the tokens. */
+:root {
+  --surface-alt: var(--surface-2);
+  --text-muted: var(--text-weak);
+  --orange: var(--brand);
+  --orange-dark: var(--brand);
+  --blue: var(--accent);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
 }
-.header {
-  background: var(--surface);
-  border-bottom-color: var(--border);
-}
-.nav a {
+a {
   color: var(--link);
 }
-.muted {
-  color: var(--text-weak);
-}
-
-html[data-theme="dark"] .search-input {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--text);
-}
-html[data-theme="dark"] .search-input:focus {
-  background: var(--surface-2);
-}
-html[data-theme="dark"] .result-card {
-  background: var(--surface-2);
-}
-html[data-theme="dark"] .result-card:hover {
-  background: var(--pill);
-}
-html[data-theme="dark"] .side-link-active {
-  background: var(--pill);
-}
-
-/* teammates' post/vote/comment styles read these variables */
-html[data-theme="dark"] .post-ui {
-  --rd-text: var(--text);
-  --rd-text-weak: var(--text-weak);
-  --rd-border: var(--border);
-  --rd-hover: var(--hover);
-  --rd-pill: var(--pill);
-  --rd-pill-hover: var(--pill-hover);
-  --rd-link: var(--link);
-}
-html[data-theme="dark"] .post-ui.feed,
-html[data-theme="dark"] .post-ui.create-post,
-html[data-theme="dark"] .post-ui.post-card-full,
-html[data-theme="dark"] .post-ui.post-card-full:hover,
-html[data-theme="dark"] .post-ui .create-form input,
-html[data-theme="dark"] .post-ui .create-form textarea {
-  background: var(--surface);
-  color: var(--text);
-}
-html[data-theme="dark"] .post-ui .post-title-link:visited {
-  color: var(--text-weak);
-}
-html[data-theme="dark"] .comments-section {
-  color: var(--text);
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 /* ---- Shared bits: avatar, header button, user menu ---- */
@@ -96,21 +102,12 @@ html[data-theme="dark"] .comments-section {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--on-solid);
   font-weight: 700;
   flex-shrink: 0;
   user-select: none;
 }
 
-.header-create {
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-weight: 600;
-  color: var(--text) !important;
-}
-.header-create:hover {
-  background: var(--hover);
-}
 
 .user-menu {
   position: relative;
@@ -142,11 +139,11 @@ html[data-theme="dark"] .comments-section {
   top: calc(100% + 8px);
   width: 260px;
   padding: 8px 0;
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow);
   z-index: 50;
 }
 .user-menu-item {

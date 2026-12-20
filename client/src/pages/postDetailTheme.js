@@ -51,11 +51,19 @@ function communityPalette(community) {
   return [accent, closest[1], closest[2]];
 }
 
+// The pills keep the community's tint in both themes: the accent is mixed into
+// the current theme's surface (white in light mode, near-black in dark mode).
+// The palette's own light surface/hover are only kept as a fallback for
+// browsers without color-mix().
 export function postDetailTheme(community) {
   const [accent, surface, hover] = communityPalette(community);
+  const tint = (percent, fallback) =>
+    typeof CSS !== "undefined" && CSS.supports?.("color", "color-mix(in srgb, red 50%, white)")
+      ? `color-mix(in srgb, ${accent} ${percent}%, var(--surface))`
+      : fallback;
   return {
     "--detail-accent": accent,
-    "--detail-surface": surface,
-    "--detail-hover": hover,
+    "--detail-surface": tint(12, surface),
+    "--detail-hover": tint(22, hover),
   };
 }
