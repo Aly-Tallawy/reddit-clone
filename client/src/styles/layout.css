@@ -257,6 +257,40 @@
 .side-section-head:hover {
   background: var(--hover);
 }
+.side-game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.side-game:hover {
+  background: var(--hover);
+}
+.side-game-featured {
+  margin-bottom: 4px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+}
+.side-game .game-logo {
+  flex-shrink: 0;
+}
+.side-game-text {
+  display: flex;
+  flex-direction: column;
+}
+.side-game-featured .side-game-name {
+  font-weight: 700;
+}
+.side-game-tagline {
+  color: var(--text-weak);
+  font-size: 0.8rem;
+}
 .side-footer {
   margin: 8px 16px 0;
   color: var(--text-weak);

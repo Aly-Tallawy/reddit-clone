@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Icon from './icons';
+import GAMES from './games/gameList';
+import GameLogo from './games/GameLogo';
 
 // One row in the sidebar. "active" is worked out by the caller because some
 // links share a path and differ only by their query string (Home vs Popular).
@@ -69,6 +71,23 @@ export default function Sidebar() {
           </SideSection>
         </>
       )}
+
+      <hr className="side-divider" />
+      <SideSection title="GAMES">
+        {GAMES.map((g, i) => (
+          <Link
+            key={g.id}
+            to={`/games/${g.id}`}
+            className={'side-game' + (i === 0 ? ' side-game-featured' : '') + (pathname === `/games/${g.id}` ? ' side-link-active' : '')}
+          >
+            <GameLogo id={g.id} size={i === 0 ? 44 : 36} />
+            <span className="side-game-text">
+              <span className="side-game-name">{g.name}</span>
+              {i === 0 && <span className="side-game-tagline">{g.tagline}</span>}
+            </span>
+          </Link>
+        ))}
+      </SideSection>
 
       <hr className="side-divider" />
       <p className="side-footer">reddit-clone · student project · 2026</p>

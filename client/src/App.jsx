@@ -13,6 +13,7 @@ import CreateCommunity from "./pages/CreateCommunity";
 import Community from "./pages/Community";
 import Post from "./pages/Post";
 import Search from "./pages/Search";
+import Game from "./pages/Game";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/u/:username" element={<Profile />} />
           <Route path="/post/:id" element={<Post />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/games/:id" element={<Game />} />
           <Route
             path="/communities/new"
             element={
