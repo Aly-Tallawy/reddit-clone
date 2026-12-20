@@ -100,6 +100,7 @@ export default function PostCard({
   showCommunity = true,
   canModerate = false,
   showHidden = false,
+  compact = false,
   onDeleted,
   onJoined,
   onEdited,
@@ -277,7 +278,7 @@ export default function PostCard({
 
   return (
     <article
-      className={`post-ui post-card${full ? " post-card-full" : ""}${isRemoved ? " post-card-removed" : ""}`}
+      className={`post-ui post-card${full ? " post-card-full" : ""}${compact ? " post-card-compact" : ""}${isRemoved ? " post-card-removed" : ""}`}
       onClick={handleCardClick}
     >
       <header className="post-meta">
@@ -421,11 +422,22 @@ export default function PostCard({
 
       {isRemoved && <p className="post-removed">[ Removed by moderator ]</p>}
 
-      {post.type === "media" && !isRemoved && (
+      {/* Compact view: no media, link preview or body, only a small hint. */}
+      {compact && !isRemoved && post.type !== "text" && (
+        <span className="post-compact-kind">
+          {post.type === "link"
+            ? domainOf(post.url)
+            : post.media?.[0]?.kind === "video"
+              ? "Video"
+              : "Image"}
+        </span>
+      )}
+
+      {post.type === "media" && !isRemoved && !compact && (
         <MediaGallery media={post.media} full={full} />
       )}
 
-      {post.type === "link" && post.url && !isRemoved && (
+      {post.type === "link" && post.url && !isRemoved && !compact && (
         <a
           href={post.url}
           target="_blank"
@@ -463,7 +475,8 @@ export default function PostCard({
         </div>
       ) : (
         post.body &&
-        !isRemoved && (
+        !isRemoved &&
+        !compact && (
           <p className={`post-body${full ? "" : " post-body-clamp"}`}>
             {post.body}
           </p>

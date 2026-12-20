@@ -13,6 +13,19 @@ const SORT_OPTIONS = [
   { value: "top", label: "Top" },
 ];
 
+const VIEW_OPTIONS = [
+  { value: "card", label: "Card" },
+  { value: "compact", label: "Compact" },
+];
+const VIEW_KEY = "feed-view";
+const readView = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "compact" ? "compact" : "card";
+  } catch {
+    return "card";
+  }
+};
+
 const TIME_OPTIONS = [
   { value: "hour", label: "Now" },
   { value: "day", label: "Today" },
@@ -110,6 +123,7 @@ export default function PostFeed({ community, canModerate = false }) {
     ? searchParams.get("t")
     : "all";
 
+  const [view, setView] = useState(readView);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -185,6 +199,13 @@ export default function PostFeed({ community, canModerate = false }) {
     setSearchParams(next);
   };
 
+  const changeView = (value) => {
+    setView(value);
+    try {
+      localStorage.setItem(VIEW_KEY, value);
+    } catch {}
+  };
+
   const removePost = (id) => setPosts((old) => old.filter((p) => p._id !== id));
 
   const markJoined = (communityId) =>
@@ -213,6 +234,13 @@ export default function PostFeed({ community, canModerate = false }) {
             onChange={changeTime}
           />
         )}
+        <Dropdown
+          label="View"
+          value={view}
+          options={VIEW_OPTIONS}
+          onChange={changeView}
+        />
+
         {user && (
           <Link
             to={
@@ -234,6 +262,7 @@ export default function PostFeed({ community, canModerate = false }) {
             post={post}
             showCommunity={!community}
             canModerate={canModerate}
+            compact={view === "compact"}
             onDeleted={removePost}
             onJoined={markJoined}
           />
