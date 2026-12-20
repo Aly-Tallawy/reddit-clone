@@ -16,13 +16,21 @@ const MAX_PER_SYNC = 200; // cap the work (and cost) of one sync
 
 const sha = (text) => crypto.createHash("sha256").update(text).digest("hex");
 
+// The same visibility rules as the post and comment APIs (postController.js).
+// Older documents were saved before "status" existed, so a MISSING status
+// must count as visible, or that content never reaches the index.
+const VISIBLE_POST = { status: { $nin: ["removed", "deleted"] } };
+const ACTIVE_COMMENT = {
+  $or: [{ status: "active" }, { status: null, isDeleted: { $ne: true } }],
+};
+
 // What the AI will read for each item.
 const postText = (p) => `${p.title}\n\n${p.body || p.url || ""}`.trim();
 
 async function loadSources() {
-  const posts = await Post.find({ status: "active" }).select("title body url").lean();
+  const posts = await Post.find(VISIBLE_POST).select("title body url").lean();
   const postIds = new Set(posts.map((p) => String(p._id)));
-  const comments = await Comment.find({ status: "active" }).select("content postId").lean();
+  const comments = await Comment.find(ACTIVE_COMMENT).select("content postId").lean();
 
   const items = posts.map((p) => ({ kind: "post", source: p._id, post: p._id, text: postText(p) }));
   for (const c of comments) {
@@ -75,4 +83,4 @@ function sync() {
   return running;
 }
 
-module.exports = { sync };
+module.exports = { sync, VISIBLE_POST, ACTIVE_COMMENT };
