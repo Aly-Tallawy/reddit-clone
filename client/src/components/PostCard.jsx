@@ -471,7 +471,7 @@ export default function PostCard({
         </div>
       </header>
 
-      <h2 className="post-title">
+      <h2 className="post-title" dir={full ? "auto" : undefined}>
         {full ? (
           post.title
         ) : (
@@ -529,7 +529,7 @@ export default function PostCard({
         post.body &&
         !isRemoved &&
         !compact && (
-          <p className={`post-body${full ? "" : " post-body-clamp"}`}>
+          <p dir={full ? "auto" : undefined} className={`post-body${full ? "" : " post-body-clamp"}`}>
             {post.body}
           </p>
         )

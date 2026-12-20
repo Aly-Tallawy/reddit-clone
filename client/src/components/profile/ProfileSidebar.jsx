@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../api";
 import { useAuth } from "../../context/AuthContext";
+import { useChat } from "../../context/ChatContext";
+import FollowListModal from "./FollowListModal";
 
 export function accountAge(createdAt) {
   const days = Math.floor((Date.now() - new Date(createdAt)) / 86400000);
@@ -17,11 +19,14 @@ const compact = (n) =>
 
 export default function ProfileSidebar({ data, onChange, onEdit }) {
   const { user } = useAuth();
+  const { openChatWithUser } = useChat();
   const navigate = useNavigate();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showCommunities, setShowCommunities] = useState(false);
+  const [followModalTab, setFollowModalTab] = useState(null);
   const [error, setError] = useState("");
 
   const { user: profile, stats, isFollowing, isOwner } = data;
@@ -32,7 +37,7 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
     setBusy(true);
     setError("");
     try {
-      const res = await api(`/users/${profile.username}/follow`, {
+      const res = await api(`/users/${encodeURIComponent(profile.username)}/follow`, {
         method: isFollowing ? "DELETE" : "POST",
       });
       onChange({
@@ -43,6 +48,19 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
       setError(err.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const startChat = async () => {
+    if (!user) return navigate("/login", { state: { from: location } });
+    setChatBusy(true);
+    setError("");
+    try {
+      await openChatWithUser(profile.username);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setChatBusy(false);
     }
   };
 
@@ -89,14 +107,24 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
               Edit profile
             </button>
           ) : (
-            <button
-              type="button"
-              className={`profile-pill ${isFollowing ? "" : "profile-pill-primary"}`}
-              onClick={toggleFollow}
-              disabled={busy}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
+            <>
+              <button
+                type="button"
+                className={`profile-pill ${isFollowing ? "" : "profile-pill-primary"}`}
+                onClick={toggleFollow}
+                disabled={busy}
+              >
+                {isFollowing ? "Following" : "Follow"}
+              </button>
+              <button
+                type="button"
+                className="profile-pill"
+                onClick={startChat}
+                disabled={chatBusy}
+              >
+                {chatBusy ? "..." : "Chat"}
+              </button>
+            </>
           )}
           <button type="button" className="profile-pill" onClick={share}>
             {copied ? "Link copied" : "↗ Share"}
@@ -104,10 +132,24 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
         </div>
         {error && <p className="error">{error}</p>}
 
-        <p className="profile-followers">
-          <strong>{compact(stats.followers)}</strong>{" "}
-          {stats.followers === 1 ? "follower" : "followers"}
-        </p>
+        <div className="profile-follow-stats">
+          <button
+            type="button"
+            className="profile-follow-link"
+            onClick={() => setFollowModalTab("followers")}
+          >
+            <strong>{compact(stats.followers)}</strong>{" "}
+            {stats.followers === 1 ? "follower" : "followers"}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            className="profile-follow-link"
+            onClick={() => setFollowModalTab("following")}
+          >
+            <strong>{compact(stats.following ?? 0)}</strong> following
+          </button>
+        </div>
 
         <dl className="profile-stats">
           <div>
@@ -154,6 +196,26 @@ export default function ProfileSidebar({ data, onChange, onEdit }) {
           </>
         )}
       </div>
+      {followModalTab && (
+        <FollowListModal
+          username={profile.username}
+          initialTab={followModalTab}
+          counts={{
+            followers: stats.followers,
+            following: stats.following ?? 0,
+          }}
+          onClose={() => setFollowModalTab(null)}
+          onFollowingDelta={(delta) => {
+            if (!isOwner) return;
+            onChange({
+              stats: {
+                ...stats,
+                following: Math.max((stats.following ?? 0) + delta, 0),
+              },
+            });
+          }}
+        />
+      )}
     </aside>
   );
 }

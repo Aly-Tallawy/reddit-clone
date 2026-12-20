@@ -270,17 +270,91 @@ button:disabled {
 
 /* ---- Search ---- */
 .search-page {
-  max-width: 640px;
+  max-width: 756px;
   margin: 0 auto;
 }
+.search-header {
+  margin-bottom: 16px;
+}
 .search-page h1 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  margin: 0 0 12px;
 }
 .search-page h2 {
   font-size: 0.8rem;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-weak);
   margin: 20px 0 8px;
+}
+.search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.search-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.search-tab:hover {
+  background: var(--hover);
+}
+.search-tab.active {
+  background: var(--active);
+}
+.search-tab-count {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-weak);
+}
+.search-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.search-sort-label {
+  font-size: 0.85rem;
+  color: var(--text-weak);
+  margin-right: 4px;
+}
+.search-sort-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-weak);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.search-sort-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.search-sort-btn.active {
+  background: var(--pill);
+  color: var(--text);
+}
+.search-section {
+  margin-bottom: 16px;
+}
+.search-post-list {
+  background: var(--surface);
+  border-radius: 16px;
 }
 .result-card {
   display: flex;
@@ -290,12 +364,18 @@ button:disabled {
   margin-bottom: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   color: inherit;
   text-decoration: none;
 }
 .result-card:hover {
   background: var(--hover);
+}
+.result-text {
+  min-width: 0;
+}
+.result-display {
+  margin-left: 8px;
 }
 .result-bio {
   margin: 2px 0 0;

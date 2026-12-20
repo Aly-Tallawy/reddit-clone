@@ -17,10 +17,6 @@ function paletteForId(id) {
   return palettes[hash % palettes.length];
 }
 
-function rgb(hex) {
-  return hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
-}
-
 function luminance(channels) {
   const [r, g, b] = channels.map(value => {
     const c = value / 255;
@@ -29,41 +25,70 @@ function luminance(channels) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function communityPalette(community) {
-  const color = community?.themeColor;
-  if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) {
-    return paletteForId(community?._id);
-  }
-
-  // Pair a custom accent with the closest preset's surface and hover colors.
-  let channels = rgb(color);
-  const distance = ([accent]) => rgb(accent).reduce(
-    (sum, value, i) => sum + (value - channels[i]) ** 2, 0
-  );
-  const closest = palettes.reduce((a, b) => distance(a) <= distance(b) ? a : b);
-  if (closest[0] === color.toUpperCase()) return closest;
-
-  // The accent is used for text on white and behind white submit labels.
-  while (1.05 / (luminance(channels) + 0.05) < 4.5) {
-    channels = channels.map(value => Math.floor(value * 0.95));
-  }
-  const accent = "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
-  return [accent, closest[1], closest[2]];
+function rgb(color) {
+  return color.slice(1).match(/../g).map(channel => parseInt(channel, 16));
 }
 
-// The pills keep the community's tint in both themes: the accent is mixed into
-// the current theme's surface (white in light mode, near-black in dark mode).
-// The palette's own light surface/hover are only kept as a fallback for
-// browsers without color-mix().
-export function postDetailTheme(community) {
-  const [accent, surface, hover] = communityPalette(community);
-  const tint = (percent, fallback) =>
-    typeof CSS !== "undefined" && CSS.supports?.("color", "color-mix(in srgb, red 50%, white)")
-      ? `color-mix(in srgb, ${accent} ${percent}%, var(--surface))`
-      : fallback;
+function hex(channels) {
+  return "#" + channels.map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+function readableAccent(color, darkBackground) {
+  let channels = rgb(color);
+  const background = darkBackground ? luminance(darkBackground) : 1;
+  const contrast = () => {
+    const foreground = luminance(channels);
+    return darkBackground
+      ? (foreground + 0.05) / (background + 0.05)
+      : (background + 0.05) / (foreground + 0.05);
+  };
+
+  while (contrast() < (darkBackground ? 5 : 7)) {
+    channels = channels.map(value =>
+      darkBackground ? Math.ceil(value + (255 - value) * 0.05) : Math.floor(value * 0.95)
+    );
+  }
+  return hex(channels);
+}
+
+function darkPalette(color) {
+  const channels = rgb(color);
+  const low = Math.min(...channels);
+  const high = Math.max(...channels);
+  // Preserve hue while bounding brightness. Limit amplification for slate and near-greys.
+  const midpoint = (high + low) / 2;
+  const range = Math.max(80, high - low);
+  const shade = (lightness, spread) => channels.map(channel =>
+    Math.round(lightness + (channel - midpoint) * spread / range)
+  );
+  // Keep large areas near black and reserve stronger tints for controls.
+  const hover = shade(47, 38);
   return {
-    "--detail-accent": accent,
-    "--detail-surface": tint(12, surface),
-    "--detail-hover": tint(22, hover),
+    "--community-page-dark": hex(shade(19, 10)),
+    "--community-surface-dark": hex(shade(30, 18)),
+    "--community-action-dark": hex(shade(39, 32)),
+    "--community-hover-dark": hex(hover),
+    // The hover surface is the lightest background used for accent text.
+    "--community-accent-dark": readableAccent(color, hover),
+  };
+}
+
+export function postDetailTheme(community) {
+  const color = community?.themeColor;
+  if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) {
+    const [accent, surface, hover] = paletteForId(community?._id);
+    return {
+      "--community-color": accent,
+      "--community-accent-light": accent,
+      ...darkPalette(accent),
+      "--community-surface-light": surface,
+      "--community-hover-light": hover,
+    };
+  }
+
+  return {
+    "--community-color": color,
+    "--community-accent-light": readableAccent(color),
+    ...darkPalette(color),
   };
 }

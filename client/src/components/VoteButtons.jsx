@@ -21,6 +21,7 @@ function Arrow({ filled, down }) {
 export default function VoteButtons({
   postId,
   commentId,
+  onVoteChange,
   initialScore = 0,
   initialVote = 0,
   initialUps = 0,
@@ -55,6 +56,7 @@ export default function VoteButtons({
     if (sending.current) return;
     sending.current = true;
     const path = commentId ? `/comments/${commentId}/vote` : `/votes/${postId}`;
+    const before = savedRef.current;
     try {
       while (voteRef.current !== savedRef.current.vote) {
         const wanted = voteRef.current;
@@ -69,6 +71,10 @@ export default function VoteButtons({
       setError('Vote failed');
     } finally {
       sending.current = false;
+    }
+    // Publish only the last confirmed vote, even if a later click failed.
+    if (commentId && savedRef.current !== before) {
+      onVoteChange?.(commentId, savedRef.current.score, savedRef.current.vote);
     }
   };
 
