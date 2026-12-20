@@ -98,8 +98,24 @@ const getCommunity = async (req, res) => {
       return res.status(404).json({ message: "Community not found" });
     }
 
-    // The creator is the moderator. Fetch only the username.
+    // The creator is the owner. Fetch only the username.
     const creator = await User.findById(community.creator).select("username");
+
+    // Every moderator, for the public "Moderators" card (Reddit shows them to everyone).
+    // Uses the { community: 1 } index, then keeps only the moderators.
+    const modCards = await Membership.find({
+      community: community._id,
+      role: "moderator",
+    })
+      .sort({ createdAt: 1 })
+      .populate("user", "username");
+    const moderators = modCards
+      .filter((m) => m.user) // skip a card whose user was deleted
+      .map((m) => m.user.username)
+      // the owner first, then the others in the order they became members
+      .sort((a, b) =>
+        a === creator?.username ? -1 : b === creator?.username ? 1 : 0,
+      );
 
     // req.user exists only when the visitor is logged in.
     const membership = req.user
@@ -108,7 +124,8 @@ const getCommunity = async (req, res) => {
 
     res.json({
       community,
-      moderator: creator ? creator.username : null,
+      moderator: creator ? creator.username : null, // the owner
+      moderators,
       isMember: Boolean(membership),
       isModerator: membership?.role === "moderator",
       // The owner is the one who made it. Only the owner can demote a moderator.
@@ -333,7 +350,7 @@ const updateCommunity = async (req, res) => {
       return res.status(403).json({ message: "Only the moderator can do this" });
     }
 
-    const { description, themeColor, topic, isMature } = req.body || {};
+    const { description, themeColor, topic, isMature, rules } = req.body || {};
 
     // Logo and banner: { url, publicId } from our own Cloudinary upload, or null to remove.
     const replaced = []; // old Cloudinary files to delete after a successful save
@@ -355,7 +372,29 @@ const updateCommunity = async (req, res) => {
       community[`${field}PublicId`] = newId;
     }
 
-    // Only these two can change. The name is fixed for ever.
+    // Rules: the whole new list replaces the old one, [{ title, description }].
+    if (rules !== undefined) {
+      if (
+        !Array.isArray(rules) ||
+        !rules.every(
+          (r) =>
+            r &&
+            typeof r.title === "string" &&
+            (r.description === undefined || typeof r.description === "string"),
+        )
+      ) {
+        return res
+          .status(400)
+          .json({ message: "Rules must be a list of { title, description }" });
+      }
+      // Only the two known fields are kept; the model checks the lengths.
+      community.rules = rules.map((r) => ({
+        title: r.title,
+        description: r.description || "",
+      }));
+    }
+
+    // The name is fixed for ever, so it is never read from the body.
     if (description !== undefined) {
       if (typeof description !== "string") {
         return res.status(400).json({ message: "Description must be text" });

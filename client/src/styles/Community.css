@@ -376,3 +376,131 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* ---- Right column: rules and moderators (everyone sees these) ---- */
+.community .c-cardtitle {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.community .c-rules,
+.community .c-ruleedit,
+.community .c-modlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* A rule is a button that opens its description (global button styles reset) */
+.community .c-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.community .c-rule:hover {
+  background: var(--hover);
+}
+.community .c-rulenum {
+  flex: 0 0 18px;
+  color: var(--c-muted);
+  font-weight: 600;
+}
+.community .c-ruletitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.community .c-chev {
+  color: var(--c-muted);
+}
+.community .c-ruledesc {
+  margin: 0 0 8px 32px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--c-muted);
+  white-space: pre-wrap;
+}
+.community .c-modlist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+}
+.community .c-modlink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.community .c-modlink:hover {
+  text-decoration: underline;
+}
+
+/* ---- One right card: About, Rules, Moderators, Mod tools, split by thin lines ---- */
+.community .c-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* ---- Mod tools: the last block of the card, split into sections ---- */
+.community .c-section {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+.community .c-section:first-of-type {
+  border-top: none;
+  margin-top: 4px;
+  padding-top: 0;
+}
+.community .c-ruleitem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--c-ink);
+}
+.community .c-addrule {
+  margin-top: 8px;
+}
+.community .c-ruleform {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+.community .c-ruleform input,
+.community .c-ruleform textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.community .c-ruleformbtns {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
