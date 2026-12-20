@@ -317,6 +317,21 @@
     overflow-wrap: anywhere;
 }
 
+a.comment-username {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.comment-username:hover {
+    color: var(--link);
+    text-decoration: underline;
+}
+
+a.comment-avatar {
+    display: block;
+    text-decoration: none;
+}
+
 .comment-meta time {
     color: var(--text-weak);
     font-size: 12px;

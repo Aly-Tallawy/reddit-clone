@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CommentContent, commentText } from "./commentFormatting";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
@@ -114,6 +114,10 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
     const renderComment = (comment, isReply = false, ancestorHidden = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
         const isActive = comment.status === "active";
+        const authorUsername = isActive ? comment.authorId?.username : null;
+        const authorProfilePath = authorUsername
+            ? `/u/${encodeURIComponent(authorUsername)}`
+            : null;
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
@@ -141,18 +145,26 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                 )}
 
                 <div className={isCollapsed ? "comment-body is-collapsed" : "comment-body"}>
-                    <span className="comment-avatar" aria-hidden="true">
-                        {isActive && comment.authorId?.avatarUrl && (
-                            <img
-                                key={comment.authorId.avatarUrl}
-                                src={comment.authorId.avatarUrl}
-                                alt=""
-                                onError={(event) => {
-                                    event.currentTarget.hidden = true;
-                                }}
-                            />
-                        )}
-                    </span>
+                    {authorProfilePath ? (
+                        <Link
+                            to={authorProfilePath}
+                            className="comment-avatar"
+                            aria-label={`u/${authorUsername}`}
+                        >
+                            {comment.authorId?.avatarUrl && (
+                                <img
+                                    key={comment.authorId.avatarUrl}
+                                    src={comment.authorId.avatarUrl}
+                                    alt=""
+                                    onError={(event) => {
+                                        event.currentTarget.hidden = true;
+                                    }}
+                                />
+                            )}
+                        </Link>
+                    ) : (
+                        <span className="comment-avatar" aria-hidden="true" />
+                    )}
 
                     {hasVisibleReplies && !isCollapsed && (
                         <span className="comment-thread-stem" aria-hidden="true" />
@@ -160,11 +172,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
 
                     <div className="comment-main">
                         <div className="comment-meta">
-                            <span className="comment-username">
-                                {!isActive
-                                    ? placeholder
-                                    : comment.authorId?.username || "Unknown user"}
-                            </span>
+                            {authorProfilePath ? (
+                                <Link to={authorProfilePath} className="comment-username">
+                                    {authorUsername}
+                                </Link>
+                            ) : (
+                                <span className="comment-username">
+                                    {!isActive ? placeholder : "Unknown user"}
+                                </span>
+                            )}
 
                             {hasTimestamp && (
                                 <time
