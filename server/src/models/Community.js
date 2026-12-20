@@ -93,6 +93,12 @@ const communitySchema = new mongoose.Schema(
       },
     },
     memberCount: { type: Number, default: 0, min: 0 },
+    // Logo and banner, uploaded to Cloudinary. "" means none.
+    // The publicId is Cloudinary's name for the file, kept so an old file can be deleted.
+    iconUrl: { type: String, default: "" },
+    iconPublicId: { type: String, default: "" },
+    bannerUrl: { type: String, default: "" },
+    bannerPublicId: { type: String, default: "" },
   },
   { timestamps: true }, // adds createdAt, updatedAt
 );
@@ -106,6 +112,8 @@ communitySchema.pre("validate", function () {
 communitySchema.set("toJSON", {
   transform: (doc, ret) => {
     delete ret.__v;
+    delete ret.iconPublicId; // only the server needs these
+    delete ret.bannerPublicId;
     return ret;
   },
 });

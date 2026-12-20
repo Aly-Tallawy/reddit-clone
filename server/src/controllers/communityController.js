@@ -5,6 +5,14 @@ const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const mongoose = require("mongoose");
 const { handleDbError } = require("./authController");
+const {
+  UPLOAD_KINDS,
+  isOurMedia,
+  destroyMedia,
+} = require("../services/mediaService");
+
+// The two pictures a moderator can set, and the upload kind each one must come from.
+const IMAGE_SLOTS = { icon: "community-icon", banner: "community-banner" };
 
 // POST /api/communities   (login required)   body: { name, description }
 const createCommunity = async (req, res) => {
@@ -327,6 +335,26 @@ const updateCommunity = async (req, res) => {
 
     const { description, themeColor, topic, isMature } = req.body || {};
 
+    // Logo and banner: { url, publicId } from our own Cloudinary upload, or null to remove.
+    const replaced = []; // old Cloudinary files to delete after a successful save
+    for (const [field, kind] of Object.entries(IMAGE_SLOTS)) {
+      const value = req.body?.[field];
+      if (value === undefined) continue; // not being changed
+      if (
+        value !== null &&
+        !isOurMedia(value, "image", UPLOAD_KINDS[kind].folder)
+      ) {
+        return res
+          .status(400)
+          .json({ message: "The image must be uploaded through this site" });
+      }
+      const oldId = community[`${field}PublicId`];
+      const newId = value ? value.publicId : "";
+      if (oldId && oldId !== newId) replaced.push(oldId);
+      community[`${field}Url`] = value ? value.url : "";
+      community[`${field}PublicId`] = newId;
+    }
+
     // Only these two can change. The name is fixed for ever.
     if (description !== undefined) {
       if (typeof description !== "string") {
@@ -354,6 +382,10 @@ const updateCommunity = async (req, res) => {
     }
 
     await community.save(); // the model checks the rules
+
+    // Best effort and not awaited: a failed clean-up never blocks the answer.
+    destroyMedia(replaced.map((publicId) => ({ publicId, kind: "image" })));
+
     res.json({ community });
   } catch (err) {
     handleDbError(err, res);
