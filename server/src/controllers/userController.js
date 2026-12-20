@@ -115,7 +115,68 @@ const setFollow = (follow) => async (req, res) => {
     const followers = await Follow.countDocuments({ following: target._id });
     res.json({ isFollowing: follow, followers });
   } catch (err) {
-    if (err.code === 11000) return res.json({ isFollowing: true }); // double click raced itself
+    if (err.code === 11000) {
+      const target = await findByUsername(req.params.username);
+      const followers = target
+        ? await Follow.countDocuments({ following: target._id })
+        : undefined;
+      return res.json({ isFollowing: true, followers }); // double click raced itself
+    }
+    handleDbError(err, res);
+  }
+};
+
+// GET /api/users/:username/followers   and   /following   (public, extra flags when logged in)
+const makeFollowListHandler = (direction) => async (req, res) => {
+  try {
+    const target = await loadTarget(req, res);
+    if (!target) return;
+
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 50);
+    const skip = (page - 1) * limit;
+
+    const isFollowers = direction === "followers";
+    const filter = isFollowers ? { following: target._id } : { follower: target._id };
+    const populateField = isFollowers ? "follower" : "following";
+
+    const rows = await Follow.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .populate(populateField, "username displayName avatarUrl bio")
+      .lean();
+
+    const hasMore = rows.length > limit;
+    const rawUsers = rows
+      .slice(0, limit)
+      .map((r) => r[populateField])
+      .filter(Boolean);
+
+    const viewerId = req.user?._id;
+    let followingSet = new Set();
+    if (viewerId && rawUsers.length > 0) {
+      const viewerFollows = await Follow.find({
+        follower: viewerId,
+        following: { $in: rawUsers.map((u) => u._id) },
+      })
+        .select("following")
+        .lean();
+      followingSet = new Set(viewerFollows.map((f) => String(f.following)));
+    }
+
+    const users = rawUsers.map((u) => ({
+      _id: u._id,
+      username: u.username,
+      displayName: u.displayName || "",
+      avatarUrl: u.avatarUrl || "",
+      bio: u.bio || "",
+      isFollowing: followingSet.has(String(u._id)),
+      isSelf: Boolean(viewerId?.equals(u._id)),
+    }));
+
+    res.json({ users, page, hasMore });
+  } catch (err) {
     handleDbError(err, res);
   }
 };
@@ -240,6 +301,8 @@ module.exports = {
   getUserComments,
   follow: setFollow(true),
   unfollow: setFollow(false),
+  getFollowers: makeFollowListHandler("followers"),
+  getFollowing: makeFollowListHandler("following"),
   getMyList,
   getPostFlags,
   savePost: setPostAction("saved", true),

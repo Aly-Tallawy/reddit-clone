@@ -45,13 +45,17 @@ export default function Sidebar() {
   const params = new URLSearchParams(search);
   const onHome = pathname === '/';
   const tab = params.get('tab');
+  const feed = params.get('feed');
   const onMyProfile = user && pathname === `/u/${user.username}`;
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <nav className="side-group">
-        <SideLink to="/" icon="home" label="Home" active={onHome && params.get('sort') !== 'top'} />
-        <SideLink to="/?sort=top&t=week" icon="popular" label="Popular" active={onHome && params.get('sort') === 'top'} />
+        <SideLink to="/" icon="home" label="Home" active={onHome && feed !== 'following' && params.get('sort') !== 'top'} />
+        <SideLink to="/?sort=top&t=week" icon="popular" label="Popular" active={onHome && feed !== 'following' && params.get('sort') === 'top'} />
+        {user && (
+          <SideLink to="/?feed=following" icon="community" label="Following" active={onHome && feed === 'following'} />
+        )}
         <SideLink
           to={user ? '/communities/new' : '/login'}
           icon="plus"

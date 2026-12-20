@@ -20,6 +20,8 @@ router.get("/:username", optionalAuth, c.getProfile);
 router.get("/:username/overview", optionalAuth, c.getOverview);
 router.get("/:username/posts", optionalAuth, c.getUserPosts);
 router.get("/:username/comments", optionalAuth, c.getUserComments);
+router.get("/:username/followers", optionalAuth, c.getFollowers);
+router.get("/:username/following", optionalAuth, c.getFollowing);
 router.post("/:username/follow", protect, c.follow);
 router.delete("/:username/follow", protect, c.unfollow);
 
