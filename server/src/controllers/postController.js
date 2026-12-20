@@ -4,7 +4,6 @@ const Vote = require("../models/Vote");
 const Comment = require("../models/Comment");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
-const Follow = require("../models/Follow");
 const PostAction = require("../models/PostAction");
 const { attachMyVotes } = require("../services/voteService");
 const { handleDbError } = require("./authController");
@@ -16,7 +15,7 @@ const MAX_LIMIT = 25;
 const SEARCH_LIMIT = 8;
 
 const AUTHOR_FIELDS = "username avatarUrl defaultAvatar";
-const COMMUNITY_FIELDS = "name themeColor iconUrl"; // iconUrl = the community logo
+const COMMUNITY_FIELDS = "name themeColor";
 
 // Removed (by a moderator) and deleted posts never appear in lists.
 // $nin also keeps older posts that were saved before "status" existed.
@@ -168,18 +167,6 @@ const listPosts = async (req, res) => {
 
   try {
     const match = { status: VISIBLE };
-    if (req.query.feed === "following") {
-      if (!req.user) {
-        return res.status(401).json({ message: "Not logged in" });
-      }
-      const followingIds = await Follow.distinct("following", {
-        follower: req.user._id,
-      });
-      if (followingIds.length === 0) {
-        return res.json({ posts: [], page, hasMore: false, sort, t });
-      }
-      match.author = { $in: followingIds };
-    }
     if (req.query.community) {
       const community = await findCommunityByName(req.query.community);
       if (!community)
@@ -342,7 +329,7 @@ const updatePost = async (req, res) => {
       {
         _id: req.params.id,
         author: req.user._id,
-        type: "text",
+        type: { $in: ["text", "media"] },
         status: VISIBLE,
       },
       { body: newBody, edited: true },
@@ -359,10 +346,10 @@ const updatePost = async (req, res) => {
           .status(403)
           .json({ message: "You can only edit your own posts" });
       }
-      if (existing.type !== "text") {
+      if (existing.type === "link") {
         return res
           .status(400)
-          .json({ message: "Only text posts can be edited" });
+          .json({ message: "Link posts can't be edited" });
       }
       return res
         .status(409)

@@ -49,7 +49,10 @@ export default function CreatePost() {
       const payload = { type, communityId, community, title: title.trim() };
       if (type === "text") payload.body = body;
       else if (type === "link") payload.url = url.trim();
-      else payload.media = mediaItems.map((i) => i.result);
+      else {
+        payload.media = mediaItems.map((i) => i.result);
+        payload.body = body; // optional text under the pictures
+      }
 
       await api("/posts", { method: "POST", body: payload });
       navigate("/?sort=new");
@@ -113,7 +116,17 @@ export default function CreatePost() {
             aria-label="Body"
           />
         ) : type === "media" ? (
-          <MediaUploader items={mediaItems} onChange={setMediaItems} />
+          <>
+            <MediaUploader items={mediaItems} onChange={setMediaItems} />
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={4}
+              maxLength={40000}
+              placeholder="Body text (optional)"
+              aria-label="Body"
+            />
+          </>
         ) : (
           <div className="create-field">
             <input
