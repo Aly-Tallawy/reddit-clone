@@ -325,17 +325,23 @@ export default function PostFeed({ community, canModerate = false }) {
             </>
           ) : (
             <>
+              {/* On a community page, Reddit's own wording (Member 2) */}
               <p className="feed-empty-title">
                 {sort === "top" && t !== "all"
                   ? "No posts in this time range"
-                  : "No posts yet"}
+                  : community
+                    ? "This community doesn't have any posts yet"
+                    : "No posts yet"}
               </p>
+              {community && !(sort === "top" && t !== "all") && (
+                <p className="muted">Make one and get this feed started.</p>
+              )}
               {community && user && (
                 <Link
                   to={`/submit?community=${encodeURIComponent(community)}`}
                   className="post-btn post-btn-primary"
                 >
-                  Create the first post
+                  Create Post
                 </Link>
               )}
             </>
