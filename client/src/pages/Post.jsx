@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import CommentForm from "../components/CommentForm";
 import CommentList from "../components/CommentList";
 import { useAuth } from "../context/AuthContext";
@@ -13,7 +13,10 @@ function Post() {
     const { user } = useAuth();
     const currentUserId = user?._id;
     const location = useLocation();
+    const navigate = useNavigate();
     const [comments, setComments] = useState([]);
+    // true when the reader moderates this post's community (Member 2's API decides)
+    const [canModerate, setCanModerate] = useState(false);
     const [post, setPost] = useState(null);
     const { id } = useParams();
     const [error, setError] = useState("");
@@ -58,6 +61,27 @@ function Post() {
         };
     }, [id]);
 
+    // Ask the communities API whether the reader moderates this community.
+    // The server checks again on every removal, so this only shows or hides buttons.
+    const communityName = post?.community?.name;
+    useEffect(() => {
+        if (!currentUserId || !communityName) {
+            setCanModerate(false);
+            return undefined;
+        }
+        let active = true;
+        api(`/communities/${encodeURIComponent(communityName)}`)
+            .then((result) => {
+                if (active) setCanModerate(Boolean(result.isModerator));
+            })
+            .catch(() => {
+                if (active) setCanModerate(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [currentUserId, communityName]);
+
   const addComment = async (content, parentCommentId = null) => {
     if (!currentUserId) return;
     setError("");
@@ -95,6 +119,38 @@ function Post() {
     }
   };
   
+  // A moderator removes someone's comment: it stays in the thread, marked as removed.
+  const removeComment = async (commentId) => {
+    if (!currentUserId || !communityName) return;
+    setError("");
+    try {
+        await api(
+            `/communities/${encodeURIComponent(communityName)}/comments/${commentId}`,
+            { method: "DELETE" }
+        );
+
+        setComments((prev) =>
+            prev.map((comment) =>
+                comment._id === commentId
+                    ? { ...comment, content: "[removed by moderator]", status: "removed", authorId: null }
+                    : comment
+            )
+        );
+    } catch (error) {
+        setError(error.message);
+        throw error;
+    }
+  };
+
+  // PostCard calls this after "Delete" (the author) or "Remove post" (a moderator).
+  const handlePostGone = () => {
+    if (post.author?._id === currentUserId) {
+        navigate(`/r/${communityName}`);
+    } else {
+        setPost((prev) => ({ ...prev, status: "removed" }));
+    }
+  };
+
   const editComment = async (commentId, newContent) => {
     if (!currentUserId) return;
     setError("");
@@ -133,7 +189,17 @@ function Post() {
                 <p className="post-detail-message post-detail-error" role="alert">{loadError}</p>
             ) : (
                 <>
-                    {post && <PostCard key={post._id} post={post} full commentCount={commentCount} onEdited={setPost} />}
+                    {post && (
+                        <PostCard
+                            key={`${post._id}:${post.status}`}
+                            post={post}
+                            full
+                            commentCount={commentCount}
+                            canModerate={canModerate}
+                            onEdited={setPost}
+                            onDeleted={handlePostGone}
+                        />
+                    )}
                     {post && <SummarizeButton key={`${post._id}:${post.body}`} postId={post._id} />}
                     <section id="comments" aria-labelledby="comments-heading">
                         <h2 id="comments-heading" className="comments-heading">
@@ -156,6 +222,8 @@ function Post() {
                             onReply={addComment}
                             onDelete={deleteComment}
                             onEdit={editComment}
+                            onRemove={removeComment}
+                            canModerate={canModerate}
                             currentUserId={currentUserId}
                         />
                     </section>
