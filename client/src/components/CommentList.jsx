@@ -47,7 +47,7 @@ function searchCommentIds(comments, query) {
     return visible;
 }
 
-function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, currentUserId }) {
+function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemove, canModerate = false, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
     const [sortBy, setSortBy] = useState("new");
@@ -120,6 +120,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
             : null;
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
+        // A moderator removes other people's comments; their own they simply delete.
+        const canRemove = canModerate && !isOwner && !!onRemove;
         const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
         const isCollapsed = hasVisibleReplies && (visibleIds ? collapsedResults : collapsedThreads).has(comment._id);
         const filteredOut = visibleIds !== null && !visibleIds.has(comment._id);
@@ -287,6 +289,42 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, curren
                                             }}
                                         >
                                             Delete
+                                        </button>
+                                    </div>
+                                </>
+                            )}
+
+                            {/* Moderator menu (Member 2): only on other people's comments */}
+                            {canRemove && isActive && (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="comment-action comment-more"
+                                        popoverTarget={menuId}
+                                        aria-label="More comment actions"
+                                    >
+                                        <span aria-hidden="true">⋯</span>
+                                    </button>
+
+                                    <div
+                                        className="comment-menu"
+                                        id={menuId}
+                                        popover="auto"
+                                        aria-label="Comment actions"
+                                    >
+                                        <button
+                                            type="button"
+                                            popoverTarget={menuId}
+                                            popoverTargetAction="hide"
+                                            onClick={async () => {
+                                                try {
+                                                    await onRemove(comment._id);
+                                                } catch (error) {
+                                                    // Error is displayed in Post.jsx.
+                                                }
+                                            }}
+                                        >
+                                            Remove comment
                                         </button>
                                     </div>
                                 </>

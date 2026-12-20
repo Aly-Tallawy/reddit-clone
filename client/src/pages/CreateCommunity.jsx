@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
+import { notifyCommunitiesChanged } from "../utils/communityEvents";
 import "../styles/CreateCommunity.css";
 
 const NAME_MAX = 21;
@@ -42,6 +43,7 @@ export default function CreateCommunity() {
           isMature,
         },
       });
+      notifyCommunitiesChanged(); // the new community appears in the sidebar
       navigate(`/r/${data.community.name}`);
     } catch (err) {
       setError(err.message); // the server's own message

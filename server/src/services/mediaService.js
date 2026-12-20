@@ -31,6 +31,17 @@ const UPLOAD_KINDS = {
     maxBytes: 10 * MB,
     formats: IMAGE_FORMATS,
   },
+  // Community logo and banner (Member 2): any image format, so no "formats" list.
+  "community-icon": {
+    folder: `${ROOT_FOLDER}/communities`,
+    resourceType: "image",
+    maxBytes: 10 * MB,
+  },
+  "community-banner": {
+    folder: `${ROOT_FOLDER}/communities`,
+    resourceType: "image",
+    maxBytes: 10 * MB,
+  },
 };
 
 const MAX_POST_IMAGES = 10;
@@ -42,8 +53,9 @@ const signUpload = (kind) => {
   const params = {
     timestamp: Math.floor(Date.now() / 1000),
     folder: rule.folder,
-    allowed_formats: rule.formats.join(","),
   };
+  // Without a list, Cloudinary accepts any format of that resource type.
+  if (rule.formats) params.allowed_formats = rule.formats.join(",");
   const signature = cloudinary.utils.api_sign_request(
     params,
     process.env.CLOUDINARY_API_SECRET,

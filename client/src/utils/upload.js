@@ -24,12 +24,29 @@ export const UPLOAD_RULES = {
     maxBytes: 10 * MB,
     label: "Image up to 10 MB",
   },
+  // Community logo and banner (Member 2): any image type
+  "community-icon": {
+    accept: "image/*",
+    maxBytes: 10 * MB,
+    label: "Any image up to 10 MB",
+  },
+  "community-banner": {
+    accept: "image/*",
+    maxBytes: 10 * MB,
+    label: "Any image up to 10 MB",
+  },
 };
 
 // Returns an error message, or '' if the file is fine
 export function checkFile(file, kind) {
   const rule = UPLOAD_RULES[kind];
-  if (!rule.accept.split(",").includes(file.type))
+  // "image/*" = any image. Some formats (like HEIC) arrive with no type at all,
+  // so those are let through and Cloudinary has the final say.
+  const typeOk =
+    rule.accept === "image/*"
+      ? file.type === "" || file.type.startsWith("image/")
+      : rule.accept.split(",").includes(file.type);
+  if (!typeOk)
     return `${file.name}: this file type isn't allowed`;
   if (file.size > rule.maxBytes)
     return `${file.name}: too big (max ${rule.maxBytes / MB} MB)`;
@@ -54,7 +71,8 @@ export async function uploadToCloudinary(file, kind, onProgress) {
   form.append("api_key", sig.apiKey);
   form.append("timestamp", sig.timestamp);
   form.append("folder", sig.folder);
-  form.append("allowed_formats", sig.allowedFormats);
+  // Only sent when the server signed a format list (it must match the signature)
+  if (sig.allowedFormats) form.append("allowed_formats", sig.allowedFormats);
   form.append("signature", sig.signature);
 
   // XMLHttpRequest instead of fetch: fetch can't report upload progress

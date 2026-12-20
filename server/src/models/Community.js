@@ -44,6 +44,26 @@ const RESERVED_NAMES = [
   "admin",
 ];
 
+// One rule of the community, like Reddit's "1. Respect others and be civil".
+// _id: false because a rule is only ever handled as part of the whole list.
+const ruleSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "A rule needs a title"],
+      trim: true,
+      maxlength: [100, "A rule title must be at most 100 characters"],
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: [500, "A rule description must be at most 500 characters"],
+      default: "",
+    },
+  },
+  { _id: false },
+);
+
 // The shape of one community (like a blank registration form for a club).
 const communitySchema = new mongoose.Schema(
   {
@@ -93,6 +113,14 @@ const communitySchema = new mongoose.Schema(
       },
     },
     memberCount: { type: Number, default: 0, min: 0 },
+    // Logo and banner, uploaded to Cloudinary. "" means none.
+    // The publicId is Cloudinary's name for the file, kept so an old file can be deleted.
+    iconUrl: { type: String, default: "" },
+    iconPublicId: { type: String, default: "" },
+    bannerUrl: { type: String, default: "" },
+    bannerPublicId: { type: String, default: "" },
+    // The community's rules, in order. No limit on how many.
+    rules: { type: [ruleSchema], default: [] },
   },
   { timestamps: true }, // adds createdAt, updatedAt
 );
@@ -106,6 +134,8 @@ communitySchema.pre("validate", function () {
 communitySchema.set("toJSON", {
   transform: (doc, ret) => {
     delete ret.__v;
+    delete ret.iconPublicId; // only the server needs these
+    delete ret.bannerPublicId;
     return ret;
   },
 });

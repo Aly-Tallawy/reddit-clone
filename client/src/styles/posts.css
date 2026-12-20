@@ -251,3 +251,12 @@
 .post-detail .post-card-full .post-meta:has(> .post-meta-right) { grid-template-columns: repeat(2, var(--icon-size)) minmax(0, 1fr) auto; }
 .post-detail .post-card-full .post-meta > .post-meta-right { grid-column: 4; grid-row: 1 / -1; align-self: center; }
 .post-ui.post-card-removed { opacity: 0.6; }
+
+/* Compact view: one short row per post, small picture on the right */
+.post-ui.post-card-compact { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding-top: 6px; padding-bottom: 6px; }
+.post-ui.post-card-compact > * { grid-column: 1; }
+.post-ui.post-card-compact .post-title { font-size: 16px; margin: 2px 0 4px; }
+.post-ui .post-thumb { grid-column: 2; grid-row: 1 / span 3; align-self: center; position: relative; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--pill); color: var(--text-weak); display: flex; align-items: center; justify-content: center; }
+.post-ui .post-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.post-ui a.post-thumb:hover { background: var(--pill-hover); color: var(--text); }
+.post-ui .post-thumb-play { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--overlay); color: var(--on-solid); display: flex; align-items: center; justify-content: center; }

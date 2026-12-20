@@ -13,6 +13,21 @@ const SORT_OPTIONS = [
   { value: "top", label: "Top" },
 ];
 
+const VIEW_OPTIONS = [
+  { value: "card", label: "Card" },
+  { value: "compact", label: "Compact" },
+];
+const VIEW_KEY = "feed-view";
+
+// the reader's last choice is kept in this browser
+function readView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "compact" ? "compact" : "card";
+  } catch {
+    return "card";
+  }
+}
+
 const TIME_OPTIONS = [
   { value: "hour", label: "Now" },
   { value: "day", label: "Today" },
@@ -194,7 +209,23 @@ export default function PostFeed({ community, canModerate = false }) {
     setSearchParams(next);
   };
 
+  const [view, setView] = useState(readView);
+  const changeView = (value) => {
+    setView(value);
+    try {
+      localStorage.setItem(VIEW_KEY, value);
+    } catch {
+      // storage can be blocked; the choice still works until the page reloads
+    }
+  };
+
   const removePost = (id) => setPosts((old) => old.filter((p) => p._id !== id));
+
+  // a moderator's removal keeps the post in the list, marked removed
+  const markRemoved = (id) =>
+    setPosts((old) =>
+      old.map((p) => (p._id === id ? { ...p, status: "removed" } : p)),
+    );
 
   const markJoined = (communityId) =>
     setPosts((old) =>
@@ -222,6 +253,12 @@ export default function PostFeed({ community, canModerate = false }) {
             onChange={changeTime}
           />
         )}
+        <Dropdown
+          label="View"
+          value={view}
+          options={VIEW_OPTIONS}
+          onChange={changeView}
+        />
         {user && (
           <Link
             to={
@@ -243,7 +280,9 @@ export default function PostFeed({ community, canModerate = false }) {
             post={post}
             showCommunity={!community}
             canModerate={canModerate}
+            compact={view === "compact"}
             onDeleted={removePost}
+            onRemoved={markRemoved}
             onJoined={markJoined}
           />
         </div>
@@ -286,17 +325,23 @@ export default function PostFeed({ community, canModerate = false }) {
             </>
           ) : (
             <>
+              {/* On a community page, Reddit's own wording (Member 2) */}
               <p className="feed-empty-title">
                 {sort === "top" && t !== "all"
                   ? "No posts in this time range"
-                  : "No posts yet"}
+                  : community
+                    ? "This community doesn't have any posts yet"
+                    : "No posts yet"}
               </p>
+              {community && !(sort === "top" && t !== "all") && (
+                <p className="muted">Make one and get this feed started.</p>
+              )}
               {community && user && (
                 <Link
                   to={`/submit?community=${encodeURIComponent(community)}`}
                   className="post-btn post-btn-primary"
                 >
-                  Create the first post
+                  Create Post
                 </Link>
               )}
             </>
