@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { CommentContent, commentText } from "./commentFormatting";
 import CommentForm from "./CommentForm";
 import VoteButtons from "./VoteButtons";
 import "../styles/comments.css";
@@ -32,7 +33,7 @@ function searchCommentIds(comments, query) {
     const byId = new Map(comments.map(comment => [comment._id, comment]));
     const visible = new Set();
     for (const comment of comments) {
-        if (comment.status !== "active" || !comment.content.normalize().toLowerCase().includes(term)) {
+        if (comment.status !== "active" || !commentText(comment.content).normalize().toLowerCase().includes(term)) {
             continue;
         }
 
@@ -46,7 +47,7 @@ function searchCommentIds(comments, query) {
     return visible;
 }
 
-function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerate = false, currentUserId }) {
+function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemove, canModerate = false, currentUserId }) {
     const [activeForm, setActiveForm] = useState(null);
     const [collapsedThreads, setCollapsedThreads] = useState(() => new Set());
     const [sortBy, setSortBy] = useState("new");
@@ -110,15 +111,21 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
 
     const rootComments = commentsByParent.get(null) ?? [];
 
-    const renderComment = (comment, isReply = false) => {
+    const renderComment = (comment, isReply = false, ancestorHidden = false) => {
         const replies = commentsByParent.get(comment._id) ?? [];
         const isActive = comment.status === "active";
+        const authorUsername = isActive ? comment.authorId?.username : null;
+        const authorProfilePath = authorUsername
+            ? `/u/${encodeURIComponent(authorUsername)}`
+            : null;
         const placeholder = comment.status === "removed" ? "[removed by moderator]" : "[deleted]";
         const isOwner = !!currentUserId && comment.authorId?._id === currentUserId;
         // A moderator removes other people's comments; their own they simply delete.
         const canRemove = canModerate && !isOwner && !!onRemove;
         const hasVisibleReplies = replies.some(reply => !visibleIds || visibleIds.has(reply._id));
         const isCollapsed = hasVisibleReplies && (visibleIds ? collapsedResults : collapsedThreads).has(comment._id);
+        const filteredOut = visibleIds !== null && !visibleIds.has(comment._id);
+        const composerHidden = ancestorHidden || filteredOut || isCollapsed;
 
         const formMode =
             activeForm?.commentId === comment._id
@@ -133,25 +140,33 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
 
         return (
             // Keep filtered rows mounted so local votes and form drafts survive a search.
-            <div key={comment._id} className="comment-item" hidden={visibleIds !== null && !visibleIds.has(comment._id)}>
+            <div key={comment._id} className="comment-item" hidden={filteredOut}>
 
                 {isReply && (
                     <span className="comment-branch" aria-hidden="true" />
                 )}
 
                 <div className={isCollapsed ? "comment-body is-collapsed" : "comment-body"}>
-                    <span className="comment-avatar" aria-hidden="true">
-                        {isActive && comment.authorId?.avatarUrl && (
-                            <img
-                                key={comment.authorId.avatarUrl}
-                                src={comment.authorId.avatarUrl}
-                                alt=""
-                                onError={(event) => {
-                                    event.currentTarget.hidden = true;
-                                }}
-                            />
-                        )}
-                    </span>
+                    {authorProfilePath ? (
+                        <Link
+                            to={authorProfilePath}
+                            className="comment-avatar"
+                            aria-label={`u/${authorUsername}`}
+                        >
+                            {comment.authorId?.avatarUrl && (
+                                <img
+                                    key={comment.authorId.avatarUrl}
+                                    src={comment.authorId.avatarUrl}
+                                    alt=""
+                                    onError={(event) => {
+                                        event.currentTarget.hidden = true;
+                                    }}
+                                />
+                            )}
+                        </Link>
+                    ) : (
+                        <span className="comment-avatar" aria-hidden="true" />
+                    )}
 
                     {hasVisibleReplies && !isCollapsed && (
                         <span className="comment-thread-stem" aria-hidden="true" />
@@ -159,11 +174,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
 
                     <div className="comment-main">
                         <div className="comment-meta">
-                            <span className="comment-username">
-                                {!isActive
-                                    ? placeholder
-                                    : comment.authorId?.username || "Unknown user"}
-                            </span>
+                            {authorProfilePath ? (
+                                <Link to={authorProfilePath} className="comment-username">
+                                    {authorUsername}
+                                </Link>
+                            ) : (
+                                <span className="comment-username">
+                                    {!isActive ? placeholder : "Unknown user"}
+                                </span>
+                            )}
 
                             {hasTimestamp && (
                                 <time
@@ -180,9 +199,9 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
                             )}
                         </div>
 
-                        <p className="comment-content" dir="auto">
-                            {isActive ? comment.content : placeholder}
-                        </p>
+                        <div className="comment-content" dir="auto">
+                            {isActive ? <CommentContent text={comment.content} /> : placeholder}
+                        </div>
 
                         <div className="comment-actions">
                             {hasVisibleReplies && (
@@ -208,6 +227,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
                                     commentId={comment._id}
                                     initialScore={comment.score}
                                     initialVote={comment.myVote}
+                                    onVoteChange={onVoteChange}
                                 />
                             )}
 
@@ -313,7 +333,11 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
 
                         {!!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
-                                placeholder="Write a reply..."
+                                hidden={composerHidden}
+                                isReply
+                                placeholder={comment.authorId?.username
+                                    ? `Reply to u/${comment.authorId.username}`
+                                    : "Write a reply..."}
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
                                 onSubmit={async (content) => {
@@ -325,6 +349,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
 
                         {isOwner && isActive && formMode === "edit" && (
                             <CommentForm
+                                hidden={composerHidden}
                                 initialContent={comment.content}
                                 placeholder="Edit your comment"
                                 submitLabel="Save"
@@ -344,7 +369,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onRemove, canModerat
                         className="comment-replies"
                         hidden={isCollapsed}
                     >
-                        {replies.map((reply) => renderComment(reply, true))}
+                        {replies.map((reply) => renderComment(reply, true, composerHidden))}
                     </div>
                 )}
             </div>

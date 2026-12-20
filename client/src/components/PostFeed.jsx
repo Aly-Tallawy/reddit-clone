@@ -113,7 +113,7 @@ function PostSkeleton() {
 }
 
 export default function PostFeed({ community, canModerate = false }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const sort = SORT_OPTIONS.some((o) => o.value === searchParams.get("sort"))
@@ -122,6 +122,10 @@ export default function PostFeed({ community, canModerate = false }) {
   const t = TIME_OPTIONS.some((o) => o.value === searchParams.get("t"))
     ? searchParams.get("t")
     : "all";
+  const feed =
+    !community && searchParams.get("feed") === "following"
+      ? "following"
+      : null;
 
   const [view, setView] = useState(readView);
   const [posts, setPosts] = useState([]);
@@ -146,6 +150,7 @@ export default function PostFeed({ community, canModerate = false }) {
       });
       if (sort === "top") params.set("t", t);
       if (community) params.set("community", community);
+      if (feed) params.set("feed", feed);
 
       try {
         const data = await api(`/posts?${params}`);
@@ -166,14 +171,18 @@ export default function PostFeed({ community, canModerate = false }) {
         setStatus("error");
       }
     },
-    [sort, t, community, user?._id],
+    [sort, t, community, feed, user?._id],
   );
 
   useEffect(() => {
     setPosts([]);
     setHasMore(false);
+    if (feed === "following" && !user) {
+      setStatus(authLoading ? "loading" : "idle");
+      return;
+    }
     loadPage(1);
-  }, [loadPage]);
+  }, [loadPage, feed, user, authLoading]);
 
   useEffect(() => {
     if (!hasMore || status !== "idle" || !sentinelRef.current) return;
@@ -286,18 +295,40 @@ export default function PostFeed({ community, canModerate = false }) {
 
       {status === "idle" && posts.length === 0 && (
         <div className="feed-message">
-          <p className="feed-empty-title">
-            {sort === "top" && t !== "all"
-              ? "No posts in this time range"
-              : "No posts yet"}
-          </p>
-          {community && user && (
-            <Link
-              to={`/submit?community=${encodeURIComponent(community)}`}
-              className="post-btn post-btn-primary"
-            >
-              Create the first post
-            </Link>
+          {feed === "following" && !user ? (
+            <>
+              <p className="feed-empty-title">Log in to see your Following feed</p>
+              <Link to="/login" className="post-btn post-btn-primary">
+                Log in
+              </Link>
+            </>
+          ) : feed === "following" ? (
+            <>
+              <p className="feed-empty-title">
+                {sort === "top" && t !== "all"
+                  ? "No posts from people you follow in this time range"
+                  : "No posts from people you follow yet"}
+              </p>
+              <p className="muted">
+                Follow users from their profiles to see their posts here.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="feed-empty-title">
+                {sort === "top" && t !== "all"
+                  ? "No posts in this time range"
+                  : "No posts yet"}
+              </p>
+              {community && user && (
+                <Link
+                  to={`/submit?community=${encodeURIComponent(community)}`}
+                  className="post-btn post-btn-primary"
+                >
+                  Create the first post
+                </Link>
+              )}
+            </>
           )}
         </div>
       )}

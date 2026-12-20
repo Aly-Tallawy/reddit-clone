@@ -209,6 +209,29 @@
 .profile-followers strong {
   color: var(--text);
 }
+.profile-follow-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text-weak);
+  font-size: 0.9rem;
+}
+.profile-follow-link {
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-weak);
+  font-weight: 400;
+  font-size: inherit;
+}
+.profile-follow-link strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.profile-follow-link:hover {
+  text-decoration: underline;
+}
 
 .profile-stats {
   display: grid;
@@ -324,4 +347,76 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* ---- Followers / Following modal ---- */
+.follow-modal {
+  max-height: 80vh;
+}
+.follow-modal-tabs {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.follow-modal-body {
+  overflow-y: auto;
+  max-height: 52vh;
+}
+.follow-modal-empty {
+  text-align: center;
+  padding: 28px 12px;
+  margin: 0;
+}
+.follow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.follow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+}
+.follow-row:hover {
+  background: var(--hover);
+}
+.follow-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.follow-user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.follow-user-text strong,
+.follow-user-text span,
+.follow-user-bio {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.follow-user-text strong {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.follow-user-bio {
+  margin: 2px 0 0;
+}
+.follow-modal-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
 }

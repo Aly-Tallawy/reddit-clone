@@ -9,14 +9,56 @@ import "../styles/post-detail.css";
 import { postDetailTheme } from "./postDetailTheme";
 import SummarizeButton from "../components/SummarizeButton";
 
+// info is GET /api/communities/:name, loaded once by Post (null until it arrives).
+function CommunityPanel({ name, info }) {
+    const community = info?.community;
+    return (
+        <aside className="detail-community" aria-label="About this community">
+            <h2><Link to={`/r/${name}`}>r/{name}</Link></h2>
+            {community && (
+                <>
+                    {community.description && <p dir="auto">{community.description}</p>}
+                    {community.createdAt && (
+                        <div className="detail-created">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="16" rx="3" />
+                                <path d="M7 2v6m10-6v6M3 11h18" />
+                            </svg>
+                            Created {new Date(community.createdAt).toLocaleDateString(undefined, {
+                                month: "short", day: "numeric", year: "numeric"
+                            })}
+                        </div>
+                    )}
+                    <div className="detail-stats">
+                        <div>
+                            <strong>{community.memberCount?.toLocaleString() ?? 0}</strong>
+                            {community.memberCount === 1 ? "Member" : "Members"}
+                        </div>
+                        {community.topic && <div><strong>{community.topic}</strong>Topic</div>}
+                    </div>
+                    {info.moderator && (
+                        <div className="detail-moderator">
+                            <h3>Moderator</h3>
+                            <Link to={`/u/${info.moderator}`}>u/{info.moderator}</Link>
+                        </div>
+                    )}
+                </>
+            )}
+            <Link className="detail-visit" to={`/r/${name}`}>View community</Link>
+        </aside>
+    );
+}
+
 function Post() {
     const { user } = useAuth();
     const currentUserId = user?._id;
     const location = useLocation();
     const navigate = useNavigate();
     const [comments, setComments] = useState([]);
-    // true when the reader moderates this post's community (Member 2's API decides)
-    const [canModerate, setCanModerate] = useState(false);
+    // GET /api/communities/:name for this post's community: the side panel shows it,
+    // and isModerator (Member 2's API, read from memberships) unlocks the Remove buttons.
+    const [communityInfo, setCommunityInfo] = useState(null);
+    const canModerate = Boolean(communityInfo?.isModerator);
     const [post, setPost] = useState(null);
     const { id } = useParams();
     const [error, setError] = useState("");
@@ -61,21 +103,20 @@ function Post() {
         };
     }, [id]);
 
-    // Ask the communities API whether the reader moderates this community.
+    // One request for both the side panel and the moderator check.
+    // It runs again when the reader logs in or out, because isModerator depends on who asks.
     // The server checks again on every removal, so this only shows or hides buttons.
     const communityName = post?.community?.name;
     useEffect(() => {
-        if (!currentUserId || !communityName) {
-            setCanModerate(false);
-            return undefined;
-        }
+        if (!communityName) return undefined;
         let active = true;
+        setCommunityInfo(null);
         api(`/communities/${encodeURIComponent(communityName)}`)
             .then((result) => {
-                if (active) setCanModerate(Boolean(result.isModerator));
+                if (active) setCommunityInfo(result);
             })
             .catch(() => {
-                if (active) setCanModerate(false);
+                // The post stays usable with just the community link.
             });
         return () => {
             active = false;
@@ -97,6 +138,12 @@ function Post() {
         throw error;
     }
   };
+
+    const handleVoteChange = (commentId, score, myVote) => {
+        setComments((prev) => prev.map((comment) =>
+            comment._id === commentId ? { ...comment, score, myVote } : comment
+        ));
+    };
 
   const deleteComment = async (commentId) => {
     if (!currentUserId) return;
@@ -183,6 +230,7 @@ function Post() {
 
     return (
         <div className="post-detail" style={postDetailTheme(post?.community)}>
+          <div className="detail-thread">
             {loading ? (
                 <p className="post-detail-message" role="status">Loading post…</p>
             ) : loadError ? (
@@ -222,6 +270,7 @@ function Post() {
                             onReply={addComment}
                             onDelete={deleteComment}
                             onEdit={editComment}
+                            onVoteChange={handleVoteChange}
                             onRemove={removeComment}
                             canModerate={canModerate}
                             currentUserId={currentUserId}
@@ -229,6 +278,8 @@ function Post() {
                     </section>
                 </>
             )}
+          </div>
+          {post?.community?.name && <CommunityPanel key={post.community.name} name={post.community.name} info={communityInfo} />}
         </div>
     );
 }

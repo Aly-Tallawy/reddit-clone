@@ -1,0 +1,347 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+/* ===== Mini games: cartoon style =====
+   Thick dark outlines, bright fills, chunky "pressable" buttons.
+   Page colours still come from theme.css, so light and dark mode both work. */
+.game-page {
+  --ink: #1b1b1b;            /* outline colour of every cartoon shape */
+  --pop: 0 5px 0 var(--ink); /* the solid "3D" shadow under buttons */
+  max-width: 580px;
+  margin: 0 auto;
+  font-family: "Fredoka", "Reddit Sans", system-ui, sans-serif;
+}
+
+/* Header: big logo + title */
+.game-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 20px;
+}
+.game-head .game-logo {
+  flex-shrink: 0;
+  animation: game-wiggle 2.4s ease-in-out infinite;
+}
+.game-head h1 {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.game-head p {
+  margin: 2px 0 0;
+  color: var(--text-weak);
+  font-size: 1.05rem;
+}
+
+/* The board every game sits on (dotted comic-paper background) */
+.game-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background:
+    radial-gradient(var(--border-strong) 1.2px, transparent 1.4px) 0 0 / 16px 16px,
+    var(--surface-2);
+  box-shadow: 0 8px 0 var(--ink);
+}
+/* on a near-black page a black outline would vanish: lift it a little */
+html[data-theme="dark"] .game-box {
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 0 #000000;
+}
+.game-scores {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.game-chip {
+  padding: 6px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fde047;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.game-chip b {
+  margin-left: 4px;
+  font-weight: 700;
+}
+.game-message {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: center;
+}
+.game-win {
+  color: var(--success);
+  animation: game-pop 0.5s ease-out;
+}
+.game-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* Chunky cartoon button: press it and it sinks into its shadow */
+.game-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #60a5fa;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  box-shadow: var(--pop);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.game-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+}
+.game-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.game-btn-green { background: #4ade80; }
+.game-btn-orange { background: #fb923c; }
+
+/* ===== Higher or Lower: the number in a speech bubble ===== */
+.hl-bubble {
+  position: relative;
+  min-width: 170px;
+  padding: 18px 28px;
+  border: 4px solid var(--ink);
+  border-radius: 40px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 4.6rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  animation: game-pop 0.35s ease-out;
+}
+.hl-bubble::after { /* bubble tail */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  background: inherit;
+  border-right: 4px solid var(--ink);
+  border-bottom: 4px solid var(--ink);
+  transform: rotate(45deg);
+}
+.hl-right { background: #bbf7d0; }
+.hl-wrong { background: #fecaca; animation: game-shake 0.4s; }
+
+/* ===== Memory Match: cards that really flip ===== */
+.mm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.mm-card {
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  perspective: 600px;
+}
+.mm-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s;
+}
+.mm-up .mm-inner {
+  transform: rotateY(180deg);
+}
+.mm-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 5px 0 var(--ink);
+  backface-visibility: hidden;
+  font-size: 2.6rem;
+  font-weight: 700;
+}
+.mm-back {
+  background:
+    radial-gradient(#ffffff55 2px, transparent 2.5px) 0 0 / 12px 12px,
+    #8b5cf6;
+  color: #ffffff;
+  -webkit-text-stroke: 2px var(--ink);
+}
+.mm-card:hover:not(.mm-up) .mm-inner {
+  transform: translateY(-3px) rotate(-2deg);
+}
+.mm-front {
+  background: #ffffff;
+  transform: rotateY(180deg);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+.mm-done .mm-front {
+  background: #dcfce7;
+  animation: game-pop 0.4s ease-out;
+}
+
+/* ===== Quick Click: the big pad ===== */
+.qc-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 240px;
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--ink);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.qc-pad:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.qc-idle { background: #60a5fa; }
+.qc-waiting { background: #f87171; }
+.qc-go { background: #4ade80; animation: game-pop 0.25s ease-out; }
+.qc-early { background: #fb923c; animation: game-shake 0.4s; }
+.qc-done { background: #c4b5fd; }
+.qc-waiting .qc-picture { animation: game-wiggle 1s ease-in-out infinite; }
+
+/* ===== Leaderboard under each game ===== */
+.game-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  color: var(--text-weak);
+}
+.game-record {
+  color: var(--success);
+}
+.lb {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 6px 0 var(--ink);
+}
+html[data-theme="dark"] .lb {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 0 #000000;
+}
+.lb-title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.lb-empty,
+.lb-mine {
+  margin: 8px 0 0;
+  color: var(--text-weak);
+}
+.lb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+.lb-row + .lb-row {
+  margin-top: 4px;
+}
+.lb-me {
+  background: var(--brand-soft);
+}
+.lb-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+}
+.lb-rank-1 { background: #facc15; color: var(--ink); } /* gold */
+.lb-rank-2 { background: #d4d4d8; color: var(--ink); } /* silver */
+.lb-rank-3 { background: #f59e0b; color: var(--ink); } /* bronze */
+.lb-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lb-name:hover {
+  text-decoration: underline;
+}
+.lb-score {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ===== Cartoon motion ===== */
+@keyframes game-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes game-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes game-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-page *,
+  .game-head .game-logo {
+    animation: none !important;
+    transition: none !important;
+  }
+}

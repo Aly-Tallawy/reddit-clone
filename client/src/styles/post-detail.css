@@ -1,21 +1,141 @@
+body:has(.post-detail) {
+    background: var(--surface);
+}
+
 main:has(> .post-detail) {
-    max-width: 816px;
-    margin-block: 20px clamp(16px, 4vw, 36px);
-    /* left side leaves room for the sidebar's round toggle button */
-    padding-inline: clamp(16px, 4.5vw, 68px) clamp(16px, 4vw, 32px);
+    padding: 0;
+    container-type: inline-size;
 }
 
 .post-detail {
-    /* local names for the global theme tokens (theme.css) */
+    --detail-accent: var(--community-accent-light);
+    /* accent as text; the theme already keeps --detail-accent readable */
+    --detail-accent-text: var(--detail-accent);
+    /* Keep even white and black community colors distinct from the page. */
+    --detail-tint: color-mix(in srgb, var(--community-color) 55%, var(--detail-accent));
+    --detail-surface: var(--community-surface-light, color-mix(in srgb, var(--detail-tint) 8%, var(--surface)));
+    --detail-hover: var(--community-hover-light, color-mix(in srgb, var(--detail-tint) 15%, var(--surface)));
+    --detail-border: color-mix(in srgb, var(--detail-tint) 35%, var(--surface));
+    --detail-on-accent: var(--surface);
+    --detail-up: #b83710;
+    --detail-down: #414bb2;
+    --detail-error-bg: #fff3f4;
+    --detail-ink: #17252c;
+    --detail-muted: #52636c;
+    --detail-error: #a42432;
+    --detail-page: color-mix(in srgb, var(--detail-tint) 3%, var(--surface));
+    background: var(--detail-page);
+    min-height: calc(100vh - var(--header-h));
+    display: grid;
+    grid-template-columns: minmax(0, 880px);
+    justify-content: center;
+    align-items: start;
+    gap: 28px;
+    padding: 16px clamp(16px, 4cqi, 40px) 48px;
+    font-family: 'Reddit Sans', system-ui, sans-serif;
+    color: var(--detail-ink);
+}
+
+.post-detail .detail-thread { min-width: 0; }
+.post-detail .detail-community { display: none; }
+
+@container (min-width: 760px) {
+    .post-detail { padding-inline: 72px 24px; }
+    .post-detail .post-card-full .post-meta { margin-inline-start: -48px; }
+}
+
+@container (min-width: 1000px) {
+    .post-detail:has(.detail-community) {
+        grid-template-columns: minmax(0, 880px) clamp(264px, 25cqi, 340px);
+    }
+
+    .post-detail .detail-community {
+        display: block;
+        position: sticky;
+        top: calc(var(--header-h) + 16px);
+        max-height: calc(100dvh - var(--header-h) - 32px);
+        overflow: auto;
+        overflow-wrap: anywhere;
+        padding: 20px;
+        border-radius: 16px;
+        background: var(--detail-surface);
+        color: var(--detail-accent);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+.post-detail .detail-community a { color: inherit; text-decoration: none; }
+.post-detail .detail-community a:hover { text-decoration: underline; }
+.post-detail .detail-community h2 { margin: 0 0 12px; color: var(--detail-ink); font-size: 20px; }
+.post-detail .detail-community p { margin: 0 0 20px; white-space: pre-wrap; }
+.post-detail .detail-created { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.post-detail .detail-stats { display: flex; gap: 24px; margin: 20px 0; font-size: 12px; }
+.post-detail .detail-stats strong { display: block; color: var(--detail-ink); font-size: 16px; }
+.post-detail .detail-moderator { border-top: 1px solid var(--detail-border); padding: 16px 0; }
+.post-detail .detail-moderator h3 { margin: 0 0 8px; text-transform: uppercase; font-size: 12px; }
+.post-detail .detail-community .detail-visit {
+    display: block;
+    text-align: center;
+    padding: 9px;
+    border-radius: 999px;
+    background: var(--detail-hover);
+    color: var(--detail-ink);
+    font-weight: 600;
+}
+
+html[data-theme="dark"] .post-detail {
     --detail-ink: var(--text);
-    --detail-muted: var(--text-weak);
-    --detail-surface: var(--pill);
-    --detail-hover: var(--pill-hover);
-    --detail-accent: var(--link);
-    --detail-border: var(--border-strong);
-    /* accent as text: pulled toward the text colour so it reads in both themes */
-    --detail-accent-text: color-mix(in srgb, var(--detail-accent) 60%, var(--text));
-    --detail-error: var(--danger);
+    --detail-muted: color-mix(in srgb, var(--text) 75%, var(--detail-surface));
+    --detail-accent: var(--community-accent-dark);
+    --detail-page: var(--community-page-dark);
+    --detail-surface: var(--community-surface-dark);
+    --detail-hover: var(--community-hover-dark);
+    --detail-border: color-mix(in srgb, var(--detail-accent) 24%, var(--detail-surface));
+    --detail-on-accent: var(--detail-page);
+    /* Keep shared menus and composer controls tinted only inside this page. */
+    --surface: var(--detail-surface);
+    --detail-up: #ff9876;
+    --detail-down: #a5b6ff;
+    --detail-error: #ffaaaa;
+    --detail-error-bg: color-mix(in srgb, var(--detail-error) 12%, var(--surface));
+}
+
+html[data-theme="dark"] .post-detail .post-ui.post-card-full,
+html[data-theme="dark"] .post-detail .post-ui.post-card-full:hover {
+    --rd-pill: var(--community-action-dark);
+    --rd-pill-hover: var(--detail-hover);
+    --rd-link: var(--detail-accent);
+    --rd-text-weak: var(--detail-muted);
+    background: var(--detail-page);
+}
+
+.post-detail .comment-menu,
+.post-detail .post-ui .post-modal {
+    background: var(--surface);
+    border-color: var(--detail-border);
+    color: var(--detail-ink);
+}
+
+.post-detail .comment-menu button {
+    color: inherit;
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary) {
+    background: var(--detail-surface);
+    border-color: var(--detail-border);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .post-back, .comment-mic, .comment-language, .comment-cancel):not(:hover) {
+    background: var(--community-action-dark);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-summary-title) {
+    color: var(--detail-accent);
+}
+
+html[data-theme="dark"] .post-detail :is(.ai-btn, .ai-close):hover {
+    background: var(--detail-hover);
     color: var(--detail-ink);
 }
 
@@ -24,30 +144,29 @@ main:has(> .post-detail) {
     outline-offset: 2px;
 }
 
-.post-detail .post-card-full {
-    padding: 0;
+.post-detail .post-ui.post-card-full,
+.post-detail .post-ui.post-card-full:hover {
+    background: transparent;
+    /* Keep title and comments on the same inset while padding the card. */
+    padding: 12px;
+    margin-inline: -12px;
     color: inherit;
-    --rd-pill: var(--detail-surface);
-    --rd-pill-hover: var(--detail-hover);
-    --rd-link: var(--detail-accent-text);
+    --rd-text: var(--detail-ink);
+    --rd-pill: var(--detail-hover);
+    --rd-pill-hover: color-mix(in srgb, var(--detail-tint) 23%, var(--surface));
+    --rd-link: var(--detail-accent);
     --rd-text-weak: var(--detail-muted);
 }
 
 .post-detail .post-card-full .post-meta {
-    --icon-size: 32px;
-    --icon-gap: 8px;
+    --icon-size: 38px;
+    --icon-gap: 10px;
     display: grid;
     grid-template-columns: var(--icon-size) minmax(0, 1fr);
     column-gap: var(--icon-gap);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 14px;
+    line-height: 19px;
     overflow-wrap: anywhere;
-}
-
-@media (min-width: 864px) {
-    .post-detail .post-card-full .post-meta {
-        margin-inline-start: calc(-1 * (var(--icon-size) + var(--icon-gap)));
-    }
 }
 
 .post-detail .post-meta:has(.post-community-icon) {
@@ -65,7 +184,7 @@ main:has(> .post-detail) {
     padding: 0;
     border-radius: 50%;
     background: var(--detail-surface);
-    color: var(--text);
+    color: var(--detail-ink);
 }
 
 .post-detail .post-meta .post-back:hover {
@@ -94,14 +213,39 @@ main:has(> .post-detail) {
 }
 
 .post-detail .post-meta > .post-author {
+    color: var(--detail-accent);
     justify-self: start;
     font-weight: 400;
 }
 
 .post-detail .post-card-full .post-title {
-    font-size: clamp(20px, 4vw, 24px);
+    font-size: clamp(21px, 3.4cqi, 28px);
     line-height: 1.2;
-    margin: 6px 0 12px;
+    margin: 10px 0 18px;
+}
+
+.post-detail .post-card-full .post-media-full {
+    isolation: isolate;
+    border-radius: 18px;
+    max-height: min(580px, 72dvh);
+    margin: 0 0 28px;
+}
+
+.post-detail .post-media-full :is(img, video) {
+    width: 100%;
+    max-height: min(580px, 72dvh);
+    object-fit: contain;
+}
+
+.post-detail .post-media-full .detail-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.15);
+    filter: blur(28px) brightness(.32);
+    pointer-events: none;
 }
 
 .post-detail .post-card-full .post-body {
@@ -110,14 +254,21 @@ main:has(> .post-detail) {
 }
 
 .post-detail .post-actions {
+    gap: 12px;
     flex-wrap: wrap;
     align-items: flex-start;
     margin-top: 16px;
 }
 
-.post-detail .post-actions .post-pill {
-    height: 36px;
+.post-detail .post-actions :is(.post-pill, .vote-col) {
+    height: 38px;
     font-size: 13px;
+}
+
+@container (max-width: 520px) {
+    .post-detail .post-card-full .post-meta { --icon-size: 30px; --icon-gap: 6px; font-size: 12px; }
+    .post-detail .post-actions { gap: 6px; }
+    .post-detail .post-media-full:has(img) { margin-bottom: 16px; }
 }
 
 .post-detail .vote-col {
@@ -152,14 +303,18 @@ main:has(> .post-detail) {
     font-size: 13px;
 }
 
+.post-detail .comment-actions .vote-col .vote-arrow:hover {
+    background: var(--detail-hover);
+}
+
 .post-detail .vote-arrow.up:is(:hover, .active),
 .post-detail .vote-score.up {
-    color: var(--brand-text);
+    color: var(--detail-up);
 }
 
 .post-detail .vote-arrow.down:is(:hover, .active),
 .post-detail .vote-score.down {
-    color: var(--downvote);
+    color: var(--detail-down);
 }
 
 .post-detail .vote-error {
@@ -197,11 +352,11 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.up:is(:hover, .active) {
-    color: var(--brand-text);
+    color: var(--detail-up);
 }
 
 .post-detail .comment-actions .vote-col .vote-arrow.down:is(:hover, .active) {
-    color: var(--downvote);
+    color: var(--detail-down);
 }
 
 .post-detail #comments {
@@ -224,6 +379,29 @@ main:has(> .post-detail) {
 
 .post-detail .comment-form:focus-within {
     border-color: var(--detail-accent);
+}
+
+.post-detail .comment-form.comment-reply-form {
+    margin-top: 16px;
+    padding: 12px 12px 8px;
+    border-radius: 24px;
+    background: var(--detail-page);
+}
+
+.post-detail .comment-reply-form:not(:focus-within) {
+    border-color: color-mix(in srgb, var(--detail-ink) 55%, var(--detail-page));
+}
+
+.post-detail .comment-reply-form textarea {
+    min-height: 44px;
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+}
+
+.post-detail .comment-reply-form textarea::placeholder {
+    color: var(--detail-accent);
+    opacity: 1;
 }
 
 .post-detail .comment-form textarea:focus-visible {
@@ -259,6 +437,7 @@ main:has(> .post-detail) {
 
 .post-detail .comment-form .comment-submit {
     background: var(--detail-accent);
+    color: var(--detail-on-accent);
 }
 
 .post-detail .comment-form .comment-submit:disabled {
@@ -307,6 +486,7 @@ main:has(> .post-detail) {
 }
 
 .post-detail .comment-meta {
+    color: var(--detail-ink);
     min-height: var(--comment-avatar-size);
     align-items: baseline;
     align-content: center;
@@ -323,7 +503,7 @@ main:has(> .post-detail) {
 .post-detail .post-meta time,
 .post-detail .post-meta .post-dot,
 .post-detail .comment-meta time {
-    color: var(--detail-accent-text);
+    color: var(--detail-accent);
 }
 
 .post-detail .comment-meta time::before {
@@ -363,9 +543,9 @@ main:has(> .post-detail) {
     padding-bottom: 0;
 }
 
-.comment-body.is-collapsed > .comment-avatar,
-.comment-body.is-collapsed .comment-main > :not(.comment-meta, .comment-actions),
-.comment-body.is-collapsed .comment-actions > :not(.comment-thread-toggle) {
+.post-detail .comment-body.is-collapsed > .comment-avatar,
+.post-detail .comment-body.is-collapsed .comment-main > :not(.comment-meta, .comment-actions),
+.post-detail .comment-body.is-collapsed .comment-actions > :not(.comment-thread-toggle) {
     display: none;
 }
 
@@ -373,12 +553,12 @@ main:has(> .post-detail) {
     margin-bottom: 0;
 }
 
-.is-collapsed .comment-actions {
+.post-detail .is-collapsed .comment-actions {
     position: static;
     min-height: 0;
 }
 
-.is-collapsed .comment-actions > .comment-thread-toggle {
+.post-detail .is-collapsed .comment-actions > .comment-thread-toggle {
     top: calc(var(--comment-avatar-size) / 2);
     left: calc((var(--comment-avatar-size) - var(--comment-toggle-size)) / 2);
 }
@@ -399,7 +579,7 @@ main:has(> .post-detail) {
 .post-detail .post-error {
     padding: 10px 12px;
     border-radius: 8px;
-    background: var(--danger-soft);
+    background: var(--detail-error-bg);
     color: var(--detail-error);
     font-size: 14px;
 }
