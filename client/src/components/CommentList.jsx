@@ -72,7 +72,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
 
     const targetId = location.hash.match(/^#comment-([\w-]+)$/)?.[1];
     const target = targetId && comments.find(comment => comment._id === targetId);
-    const openReply = Boolean(currentUserId && target?.status === "active"
+    const openReply = Boolean(onReply && currentUserId && target?.status === "active"
         && new URLSearchParams(location.search).get("reply") === "1");
 
     // Run once per navigation, after the thread loads. Votes and edits must
@@ -263,7 +263,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                                 />
                             )}
 
-                            {isActive && (
+                            {onReply && isActive && (
                                 <button
                                     type="button"
                                     className="comment-action"
@@ -363,7 +363,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                             )}
                         </div>
 
-                        {!!currentUserId && isActive && formMode === "reply" && (
+                        {onReply && !!currentUserId && isActive && formMode === "reply" && (
                             <CommentForm
                                 hidden={composerHidden}
                                 isReply

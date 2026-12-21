@@ -59,6 +59,9 @@ const createComment = async (req,res,next) => {
         if (!post){
             return res.status(404).json({ message: "Post not found" });
         }
+        if (post.status === "removed") {
+            return res.status(403).json({ message: "Comments are closed on removed posts" });
+        }
     
         if (parentCommentId) {
             const parentComment = await Comment.findById(parentCommentId);
