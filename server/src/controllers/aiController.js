@@ -21,8 +21,9 @@ async function prepare(req, res) {
   if (!mongoose.isValidObjectId(postId)) return void res.status(400).json({ message: 'Invalid post id' });
   if (!LANGS[lang]) return void res.status(400).json({ message: 'lang must be en or ar' });
 
-  const post = await Post.findById(postId).select('title body').lean();
+  const post = await Post.findById(postId).select('title body status').lean();
   if (!post) return void res.status(404).json({ message: 'Post not found' });
+  if (post.status === 'removed') return void res.status(403).json({ message: 'Removed posts cannot be summarized' });
 
   const source = `${post.title}\n\n${post.body || ''}`.trim().slice(0, MAX_CHARS);
   if (source.length < MIN_CHARS) {

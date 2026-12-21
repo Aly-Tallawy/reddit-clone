@@ -19,10 +19,31 @@ async function request(handler, user = authorId, edits = {}) {
   await handler({
     params: { postId: String(postId), commentId: String(root._id) },
     user: { _id: user },
+    query: {},
     body: { content: "new text", parentCommentId: String(root._id), ...edits },
   }, response, (error) => { throw error; });
   return response;
 }
+
+test("removed posts reject new comments and replies", async (t) => {
+  t.mock.method(Post, "findById", async () => ({ status: "removed" }));
+  for (const parentCommentId of [null, String(root._id)]) {
+    assert.equal((await request(createComment, authorId, { parentCommentId })).code, 403);
+  }
+});
+
+test("removed posts reject both summary endpoints before cache lookup", async (t) => {
+  const { summarizePost, streamSummary } = require("../src/controllers/aiController");
+  t.mock.method(Post, "findById", () => ({
+    select(fields) {
+      assert.match(fields, /\bstatus\b/);
+      return { lean: async () => ({ status: "removed", title: "x".repeat(60) }) };
+    },
+  }));
+  for (const handler of [summarizePost, streamSummary]) {
+    assert.equal((await request(handler)).code, 403);
+  }
+});
 
 test("status defaults, validation, and legacy hydration", async () => {
   assert.equal(new Comment(root).status, "active");

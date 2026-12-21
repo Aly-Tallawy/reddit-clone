@@ -271,13 +271,13 @@ function Post() {
                             onRemoved={handlePostRemoved}
                         />
                     )}
-                    {post && <SummarizeButton key={`${post._id}:${post.body}`} postId={post._id} />}
+                    {post && post.status !== "removed" && <SummarizeButton key={`${post._id}:${post.body}`} postId={post._id} />}
                     <section id="comments" aria-labelledby="comments-heading">
                         <h2 id="comments-heading" className="comments-heading">
                             Comments ({commentCount})
                         </h2>
                         {error && <p className="comments-error" role="alert">{error}</p>}
-                        {currentUserId ? (
+                        {post?.status !== "removed" && (currentUserId ? (
                             <CommentForm onSubmit={addComment} />
                         ) : (
                             <Link
@@ -287,10 +287,10 @@ function Post() {
                             >
                                 <span className="comment-composer-placeholder">Join the conversation</span>
                             </Link>
-                        )}
+                        ))}
                         <CommentList
                             comments={comments}
-                            onReply={addComment}
+                            onReply={post?.status === "removed" ? undefined : addComment}
                             onDelete={deleteComment}
                             onEdit={editComment}
                             onVoteChange={handleVoteChange}
