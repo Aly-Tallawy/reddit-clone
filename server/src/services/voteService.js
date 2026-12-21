@@ -33,7 +33,8 @@ const tally = (counts) => {
 async function castVote(userId, postId, value) {
   if (!mongoose.isValidObjectId(postId)) throw new VoteError(400, 'Invalid post id');
   if (![-1, 0, 1].includes(value)) throw new VoteError(400, 'value must be -1, 0 or 1');
-  if (!(await Post.exists({ _id: postId }))) throw new VoteError(404, 'Post not found');
+  const activePost = { _id: postId, status: { $in: ['active', null] } };
+  if (!(await Post.exists(activePost))) throw new VoteError(404, 'Post not found');
 
   const filter = { user: userId, post: postId };
   const update = { $set: { value } };
@@ -49,14 +50,16 @@ async function castVote(userId, postId, value) {
 
   const delta = value - (before ? before.value : 0);
 
-  const post = await Post.findByIdAndUpdate(
-    postId,
+  const post = await Post.findOneAndUpdate(
+    activePost,
     { $inc: { score: delta } },
     { returnDocument: 'after', timestamps: false }
   ).select('score author');
 
   if (!post) {
-    await Vote.deleteOne(filter);
+    const pending = { ...filter, value };
+    if (before) await Vote.updateOne(pending, { $set: { value: before.value } });
+    else await Vote.deleteOne(pending);
     throw new VoteError(404, 'Post not found');
   }
 

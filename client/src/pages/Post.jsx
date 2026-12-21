@@ -204,13 +204,8 @@ function Post() {
     }
   };
 
-  // PostCard calls this after "Delete" (the author) or "Remove post" (a moderator).
-  const handlePostGone = () => {
-    if (post.author?._id === currentUserId) {
-        navigate(`/r/${communityName}`);
-    } else {
-        setPost((prev) => ({ ...prev, status: "removed" }));
-    }
+  const handlePostRemoved = () => {
+    setPost((prev) => ({ ...prev, status: "removed" }));
   };
 
   const editComment = async (commentId, newContent, removeImage) => {
@@ -260,7 +255,8 @@ function Post() {
                             commentCount={commentCount}
                             canModerate={canModerate}
                             onEdited={setPost}
-                            onDeleted={handlePostGone}
+                            onDeleted={() => navigate(`/r/${communityName}`)}
+                            onRemoved={handlePostRemoved}
                         />
                     )}
                     {post && <SummarizeButton key={`${post._id}:${post.body}`} postId={post._id} />}

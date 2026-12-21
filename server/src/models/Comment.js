@@ -59,8 +59,11 @@ commentSchema.pre("init", normalizeStatus);
 
 // Recheck visibility at write time in case a moderator removed the comment.
 commentSchema.statics.activeFilter = function (id) {
+  return { _id: id, ...this.activeStatusFilter() };
+};
+
+commentSchema.statics.activeStatusFilter = function () {
   return {
-    _id: id,
     $or: [
       { status: "active" },
       { status: null, isDeleted: { $ne: true } },

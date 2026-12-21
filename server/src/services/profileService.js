@@ -36,6 +36,8 @@ const parsePaging = (query) => {
   return { page, limit, skip: (page - 1) * limit };
 };
 
+const activeCommentsBy = (authorId) => ({ authorId, ...Comment.activeStatusFilter() });
+
 const getProfileStats = async (userId) => {
   const [
     karmaAgg,
@@ -58,13 +60,13 @@ const getProfileStats = async (userId) => {
         ])
       : [],
     isModel(Comment)
-      ? Comment.countDocuments({ authorId: userId, isDeleted: false })
+      ? Comment.countDocuments(activeCommentsBy(userId))
       : 0,
     Follow.countDocuments({ following: userId }),
     Follow.countDocuments({ follower: userId }),
     isModel(Post) ? Post.distinct("community", { author: userId }) : [],
     isModel(Comment)
-      ? Comment.distinct("postId", { authorId: userId, isDeleted: false })
+      ? Comment.distinct("postId", activeCommentsBy(userId))
       : [],
   ]);
 
@@ -107,8 +109,9 @@ const toCommentItem = (c) => ({
   kind: "comment",
   _id: c._id,
   content: c.content,
+  imageUrl: c.image?.url,
   createdAt: c.createdAt,
-  edited: Boolean(c.updatedAt && c.updatedAt - c.createdAt > 1000),
+  edited: Boolean(c.editedAt),
   post: c.postId
     ? {
         _id: c.postId._id,
@@ -132,7 +135,7 @@ const findUserPosts = (userId, skip, limit) =>
 const findUserComments = (userId, skip, limit) =>
   !isModel(Comment)
     ? Promise.resolve([])
-    : Comment.find({ authorId: userId, isDeleted: false })
+    : Comment.find(activeCommentsBy(userId))
     .sort({ createdAt: -1, _id: -1 })
     .skip(skip)
     .limit(limit)

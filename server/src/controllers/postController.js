@@ -326,7 +326,7 @@ const createPost = async (req, res) => {
   }
 };
 
-// PATCH /api/posts/:id   body: { body }
+// PATCH /api/posts/:id   body: { body, media? }
 const updatePost = async (req, res) => {
   if (!isValidId(req.params.id))
     return res.status(404).json({ message: "Post not found" });
@@ -336,18 +336,31 @@ const updatePost = async (req, res) => {
     return res.status(400).json({ message: "Body is required" });
   }
 
+  const changes = { body: newBody, edited: true };
+  const media = req.body.media;
+  if (media !== undefined) {
+    if (Array.isArray(media) && media.length === 0) {
+      changes.type = "text";
+      changes.media = [];
+    } else {
+      const checked = cleanPostMedia(media);
+      if (checked.error) return res.status(400).json({ message: checked.error });
+      changes.media = checked.media;
+    }
+  }
+
   try {
     // author in the filter: the ownership check and the update are one atomic step
     const post = await Post.findOneAndUpdate(
       {
         _id: req.params.id,
         author: req.user._id,
-        type: { $in: ["text", "media"] },
+        type: media === undefined ? { $in: ["text", "media"] } : "media",
         status: VISIBLE,
       },
-      { body: newBody, edited: true },
+      { $set: changes },
       { returnDocument: "after", runValidators: true },
-    ).select("body edited updatedAt");
+    ).select("body type media edited updatedAt");
 
     if (!post) {
       const existing = await Post.findById(req.params.id).select(
@@ -363,6 +376,9 @@ const updatePost = async (req, res) => {
         return res
           .status(400)
           .json({ message: "Link posts can't be edited" });
+      }
+      if (media !== undefined && existing.type !== "media") {
+        return res.status(409).json({ message: "Only media posts can change attachments" });
       }
       return res
         .status(409)

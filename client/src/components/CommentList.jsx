@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CommentContent, commentText } from "./commentFormatting";
 import CommentForm from "./CommentForm";
@@ -69,6 +69,30 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
     const threadId = useId();
     const location = useLocation();
     const navigate = useNavigate();
+
+    const targetId = location.hash.match(/^#comment-([\w-]+)$/)?.[1];
+    const target = targetId && comments.find(comment => comment._id === targetId);
+    const openReply = Boolean(currentUserId && target?.status === "active"
+        && new URLSearchParams(location.search).get("reply") === "1");
+
+    // Run once per navigation, after the thread loads. Votes and edits must
+    // not scroll the reader back or reopen a cancelled reply.
+    const targetLoaded = Boolean(target);
+    useLayoutEffect(() => {
+        if (!targetLoaded) return;
+        setQuery("");
+        setCollapsedThreads(new Set());
+        setActiveForm(openReply ? { commentId: targetId, mode: "reply" } : null);
+        const frame = requestAnimationFrame(() => {
+            const body = document.getElementById(`comment-${targetId}`);
+            if (!body) return;
+            body.scrollIntoView({ block: "center", inline: "nearest" });
+            if (openReply) {
+                body.querySelector(".comment-reply-form textarea")?.focus({ preventScroll: true });
+            }
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [location.key, targetId, targetLoaded, openReply]);
 
     const startReply = (commentId) => {
         if (!currentUserId) {
@@ -146,7 +170,7 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                     <span className="comment-branch" aria-hidden="true" />
                 )}
 
-                <div className={isCollapsed ? "comment-body is-collapsed" : "comment-body"}>
+                <div id={`comment-${comment._id}`} className={isCollapsed ? "comment-body is-collapsed" : "comment-body"}>
                     {authorProfilePath ? (
                         <Link
                             to={authorProfilePath}
