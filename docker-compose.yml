@@ -1,0 +1,44 @@
+# Runs the whole app on one computer with one command:
+#   docker compose up --build
+# Then open http://localhost:8080
+# Stop with Ctrl+C. Delete everything (database too) with: docker compose down -v
+
+services:
+  # 1. The database. Uses its own MongoDB inside Docker, NOT the one
+  #    installed on your PC, so your real local data is never touched.
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db   # keeps the data between restarts
+
+  # 2. The API server, built from server/Dockerfile.
+  server:
+    build: ./server
+    depends_on:
+      - mongo
+    # Secrets (JWT_SECRET, Cloudinary, Gemini, SMTP) come from server/.env.
+    env_file:
+      - ./server/.env
+    # These three override server/.env, because inside Docker the
+    # addresses are different from the ones used with "npm run dev".
+    environment:
+      MONGO_URI: mongodb://mongo:27017/reddit-clone
+      CLIENT_URL: http://localhost:8080
+      PORT: "5000"
+    ports:
+      - "5000:5000"
+
+  # 3. The website, built from client/Dockerfile and served by Nginx.
+  client:
+    build:
+      context: ./client
+      args:
+        # The browser calls the API on your own computer.
+        VITE_API_URL: http://localhost:5000/api
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:
