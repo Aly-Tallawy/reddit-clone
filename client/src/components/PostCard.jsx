@@ -7,6 +7,7 @@ import MediaGallery from "./MediaGallery";
 import MediaUploader from "./MediaUploader";
 import VoteButtons from "./VoteButtons";
 import { notifyCommunitiesChanged } from "../utils/communityEvents";
+import { publish, subscribe } from "../utils/viewEvents";
 import "../styles/posts.css";
 
 // compact = "3h ago" (post page), otherwise "3 hr. ago" (feed)
@@ -190,6 +191,14 @@ export default function PostCard({
   const [hidden, setHidden] = useState(Boolean(initialPost.hidden));
   const menuRef = useRef(null);
 
+  useEffect(() => setSaved(Boolean(initialPost.saved)), [initialPost._id, initialPost.saved]);
+  useEffect(() => setHidden(Boolean(initialPost.hidden)), [initialPost._id, initialPost.hidden]);
+  useEffect(() => subscribe("post-flag", ({ userId, postId, list, value }) => {
+    if (userId !== user?._id || postId !== post._id) return;
+    if (list === "saved") setSaved(value);
+    if (list === "hidden") setHidden(value);
+  }), [post._id, user?._id]);
+
   const isAuthor = Boolean(user && post.author && post.author._id === user._id);
   const isRemoved = post.status === "removed" || post.status === "deleted";
   useEffect(() => {
@@ -340,9 +349,10 @@ export default function PostCard({
     setValue(next);
     setError("");
     try {
-      await api(`/users/me/${list}/${post._id}`, {
+      const result = await api(`/users/me/${list}/${post._id}`, {
         method: next ? "PUT" : "DELETE",
       });
+      publish("post-flag", { userId: user._id, postId: post._id, list, value: result[list] });
     } catch (err) {
       setValue(value);
       setError(err.message);

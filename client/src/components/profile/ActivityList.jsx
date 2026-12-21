@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api";
 import { useAuth } from "../../context/AuthContext";
+import { subscribe } from "../../utils/viewEvents";
 
 const PAGE_SIZE = 10;
 export const OWNER_TABS = [
@@ -122,40 +123,48 @@ function CommentItem({ item, username }) {
 }
 
 export default function ActivityList({ username, tab }) {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const alive = useRef(true);
+  const requestId = useRef(0);
 
   const load = async (pageToLoad) => {
+    const current = ++requestId.current;
     setLoading(true);
     setError("");
     try {
       const data = await api(
         `${endpointFor(tab, username)}?page=${pageToLoad}&limit=${PAGE_SIZE}`,
       );
-      if (!alive.current) return;
+      if (current !== requestId.current) return;
       setItems((old) =>
         pageToLoad === 1 ? data.items : [...old, ...data.items],
       );
       setPage(pageToLoad);
       setHasMore(data.hasMore);
     } catch (err) {
-      if (alive.current) setError(err.message);
+      if (current === requestId.current) setError(err.message);
     } finally {
-      if (alive.current) setLoading(false);
+      if (current === requestId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
-    alive.current = true;
     load(1);
     return () => {
-      alive.current = false;
+      requestId.current++;
     };
   }, []); // the parent remounts this list (key) whenever username or tab changes
+
+  useEffect(() => {
+    if (tab !== "saved" && tab !== "hidden") return;
+    return subscribe("post-flag", ({ userId, list }) => {
+      if (userId === user?._id && list === tab) load(1);
+    });
+  }, [tab, user?._id]);
 
   const clearHistory = async () => {
     if (!window.confirm("Clear your viewing history?")) return;
