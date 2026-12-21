@@ -1,0 +1,8 @@
+# Never copy these into the image.
+node_modules
+.env
+.env.*
+!.env.example
+uploads
+tests
+npm-debug.log
