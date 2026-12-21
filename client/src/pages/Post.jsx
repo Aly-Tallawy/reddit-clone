@@ -7,6 +7,7 @@ import { api } from "../api";
 import PostCard from "../components/PostCard";
 import "../styles/post-detail.css";
 import { postDetailTheme } from "./postDetailTheme";
+import { subscribe } from "../utils/viewEvents";
 import SummarizeButton from "../components/SummarizeButton";
 
 // info is GET /api/communities/:name, loaded once by Post (null until it arrives).
@@ -117,16 +118,27 @@ function Post() {
     useEffect(() => {
         if (!communityName) return undefined;
         let active = true;
+        let latestColor;
+        const unsubscribe = subscribe("community-theme", ({ communityId, themeColor }) => {
+            if (communityId !== post.community._id) return;
+            latestColor = themeColor;
+            setCommunityInfo(prev => ({
+                ...prev, community: { ...(prev?.community ?? post.community), themeColor }
+            }));
+        });
         setCommunityInfo(null);
         api(`/communities/${encodeURIComponent(communityName)}`)
             .then((result) => {
-                if (active) setCommunityInfo(result);
+                if (!active) return;
+                if (latestColor !== undefined) result.community.themeColor = latestColor;
+                setCommunityInfo(result);
             })
             .catch(() => {
                 // The post stays usable with just the community link.
             });
         return () => {
             active = false;
+            unsubscribe();
         };
     }, [currentUserId, communityName]);
 
@@ -239,7 +251,7 @@ function Post() {
     const commentCount = comments.filter((comment) => comment.status === "active").length;
 
     return (
-        <div className="post-detail" style={postDetailTheme(post?.community)}>
+        <div className="post-detail" style={postDetailTheme(communityInfo?.community ?? post?.community)}>
           <div className="detail-thread">
             {loading ? (
                 <p className="post-detail-message" role="status">Loading post…</p>

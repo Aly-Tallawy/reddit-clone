@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import PostFeed from "../components/PostFeed";
 import { notifyCommunitiesChanged } from "../utils/communityEvents";
+import { publish, subscribe } from "../utils/viewEvents";
 import { UPLOAD_RULES, uploadToCloudinary } from "../utils/upload";
 import "../styles/Community.css";
 
@@ -183,6 +184,12 @@ export default function Community() {
   const [roleBusy, setRoleBusy] = useState(""); // the username being changed
   const [memberNote, setMemberNote] = useState("");
 
+  useEffect(() => subscribe("community-theme", ({ communityId, themeColor }) => {
+    if (communityId !== data?.community?._id) return;
+    setData((prev) => ({ ...prev, community: { ...prev.community, themeColor } }));
+    setColor(themeColor);
+  }), [data?.community?._id]);
+
   // Load the community when the page opens, or when the name changes.
   useEffect(() => {
     let active = true;
@@ -235,8 +242,10 @@ export default function Community() {
         method: "PATCH",
         body: { themeColor },
       });
-      setData((prev) => ({ ...prev, community: result.community }));
-      setColor(result.community.themeColor || "");
+      publish("community-theme", {
+        communityId: result.community._id,
+        themeColor: result.community.themeColor || "",
+      });
       setColorNote("Saved");
     } catch (err) {
       setColorNote(err.message);
