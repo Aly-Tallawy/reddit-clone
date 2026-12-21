@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
 import MediaGallery from "./MediaGallery";
+import MediaUploader from "./MediaUploader";
 import VoteButtons from "./VoteButtons";
 import { notifyCommunitiesChanged } from "../utils/communityEvents";
 import "../styles/posts.css";
@@ -149,6 +150,12 @@ function PostThumb({ post }) {
   );
 }
 
+// Keep an open feed and a post opened in another tab in sync.
+const removals = typeof BroadcastChannel === "function"
+  ? new BroadcastChannel("post-removals")
+  : null;
+if (import.meta.hot) import.meta.hot.dispose(() => removals?.close());
+
 export default function PostCard({
   post: initialPost,
   full = false,
@@ -165,10 +172,14 @@ export default function PostCard({
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [post, setPost] = useState(initialPost);
+  const [localPost, setPost] = useState(initialPost);
+  const post = initialPost.status === "removed" || initialPost.status === "deleted"
+    ? initialPost
+    : localPost;
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
+  const [draftMedia, setDraftMedia] = useState([]);
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [error, setError] = useState("");
@@ -180,7 +191,17 @@ export default function PostCard({
   const menuRef = useRef(null);
 
   const isAuthor = Boolean(user && post.author && post.author._id === user._id);
-  const isRemoved = post.status === "removed";
+  const isRemoved = post.status === "removed" || post.status === "deleted";
+  useEffect(() => {
+    if (isRemoved || !removals) return;
+    const receive = ({ data }) => {
+      if (data !== post._id) return;
+      setPost((old) => ({ ...old, status: "removed" }));
+      onRemoved?.(data);
+    };
+    removals.addEventListener("message", receive);
+    return () => removals.removeEventListener("message", receive);
+  }, [isRemoved, post._id, onRemoved]);
   const canEdit = isAuthor && post.type !== "link" && !isRemoved;
   const canDelete = isAuthor || (canModerate && !isRemoved);
   const postPath = `/post/${post._id}`;
@@ -238,11 +259,17 @@ export default function PostCard({
     setSaving(true);
     setError("");
     try {
+      const payload = { body: draft };
+      // A caption-only edit should leave the stored attachments untouched.
+      if (post.type === "media" && (draftMedia.length !== post.media.length ||
+          draftMedia.some((item, index) => item.result !== post.media[index]))) {
+        payload.media = draftMedia.map((item) => item.result);
+      }
       const data = await api(`/posts/${post._id}`, {
         method: "PATCH",
-        body: { body: draft },
+        body: payload,
       });
-      const updated = { ...post, body: data.post.body, edited: true };
+      const updated = { ...post, ...data.post };
       setPost(updated);
       onEdited?.(updated);
       setEditing(false);
@@ -279,6 +306,12 @@ export default function PostCard({
     }
   };
 
+  const markRemoved = () => {
+    setPost((old) => ({ ...old, status: "removed" }));
+    onRemoved?.(post._id);
+    removals?.postMessage(post._id);
+  };
+
   const handleDelete = async () => {
     setError("");
     try {
@@ -292,8 +325,7 @@ export default function PostCard({
         onDeleted?.(post._id);
       } else {
         // like Reddit, the moderator still sees the post, greyed out
-        setPost((old) => ({ ...old, status: "removed" }));
-        onRemoved?.(post._id);
+        markRemoved();
       }
     } catch (err) {
       setConfirmingDelete(false);
@@ -452,6 +484,13 @@ export default function PostCard({
                       onClick={() => {
                         setMenuOpen(false);
                         setDraft(post.body);
+                        setDraftMedia((post.media ?? []).map((media, index) => ({
+                          id: `existing-${index}`,
+                          previewUrl: media.url,
+                          kind: media.kind,
+                          status: "done",
+                          result: media,
+                        })));
                         setEditing(true);
                       }}
                     >
@@ -491,7 +530,7 @@ export default function PostCard({
 
       {compact && <PostThumb post={post} />}
 
-      {post.type === "media" && !isRemoved && !compact && (
+      {post.type === "media" && !editing && !isRemoved && !compact && (
         <MediaGallery media={post.media} full={full} />
       )}
 
@@ -506,8 +545,11 @@ export default function PostCard({
         </a>
       )}
 
-      {editing ? (
-        <div className="post-edit">
+      {editing && !isRemoved ? (
+        <div className="post-edit" inert={saving}>
+          {post.type === "media" && (
+            <MediaUploader items={draftMedia} onChange={setDraftMedia} />
+          )}
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -525,7 +567,7 @@ export default function PostCard({
             <button
               className="post-btn post-btn-primary"
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || draftMedia.some((item) => item.status !== "done")}
             >
               {saving ? "Saving..." : "Save"}
             </button>
@@ -544,11 +586,14 @@ export default function PostCard({
       {error && <p className="post-error">{error}</p>}
 
       <footer className="post-actions">
-        <VoteButtons
-          postId={post._id}
-          initialScore={post.score}
-          initialVote={post.myVote}
-        />
+        {!isRemoved && (
+          <VoteButtons
+            postId={post._id}
+            onPostUnavailable={markRemoved}
+            initialScore={post.score}
+            initialVote={post.myVote}
+          />
+        )}
 
         {full ? (
           <a

@@ -22,6 +22,7 @@ export default function VoteButtons({
   postId,
   commentId,
   onVoteChange,
+  onPostUnavailable,
   initialScore = 0,
   initialVote = 0,
   initialUps = 0,
@@ -65,9 +66,13 @@ export default function VoteButtons({
         setSaved(savedRef.current);
         if (data.myVote !== wanted) break; // server disagreed, stop trying
       }
-    } catch {
+    } catch (err) {
       voteRef.current = savedRef.current.vote;
       setVote(voteRef.current);
+      if (postId && err.status === 404 && onPostUnavailable) {
+        onPostUnavailable();
+        return;
+      }
       setError('Vote failed');
     } finally {
       sending.current = false;

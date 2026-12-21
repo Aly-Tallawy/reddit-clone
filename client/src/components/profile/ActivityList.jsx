@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api";
+import { useAuth } from "../../context/AuthContext";
 
 const PAGE_SIZE = 10;
 export const OWNER_TABS = [
@@ -64,7 +65,22 @@ const endpointFor = (tab, username) =>
     : `/users/${encodeURIComponent(username)}/${tab}`;
 
 function CommentItem({ item, username }) {
+  const { user, loading } = useAuth();
   const { post } = item;
+  const target = post && {
+    pathname: `/post/${post._id}`,
+    hash: `#comment-${item._id}`,
+  };
+  const replyTarget = { ...target, search: "?reply=1" };
+  const body = (
+    <>
+      {item.content && <p className="profile-comment-body">{item.content}</p>}
+      {item.imageUrl && (
+        <img src={item.imageUrl} alt="Comment attachment" loading="lazy"
+          style={{ maxWidth: "100%", maxHeight: 320 }} />
+      )}
+    </>
+  );
   return (
     <article className="profile-comment">
       <div className="profile-comment-meta">
@@ -76,7 +92,7 @@ function CommentItem({ item, username }) {
               </Link>
             )}
             <span>•</span>
-            <Link to={`/post/${post._id}`} className="profile-comment-post">
+            <Link to={target} className="profile-comment-post">
               {post.title}
             </Link>
           </>
@@ -91,9 +107,13 @@ function CommentItem({ item, username }) {
         <span>commented {timeAgo(item.createdAt)}</span>
         {item.edited && <span>• edited</span>}
       </div>
-      <p className="profile-comment-body">{item.content}</p>
+      {post ? <Link className="profile-comment-link" to={target}>{body}</Link> : body}
       {post && (
-        <Link to={`/post/${post._id}#comments`} className="profile-pill">
+        <Link
+          to={user || loading ? replyTarget : "/login"}
+          state={!user && !loading ? { from: replyTarget, returnOnCancel: true } : undefined}
+          className="profile-pill"
+        >
           Reply
         </Link>
       )}

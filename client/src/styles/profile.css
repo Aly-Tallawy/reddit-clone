@@ -163,6 +163,11 @@
   white-space: nowrap;
   max-width: 100%;
 }
+.profile-comment-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
 .profile-comment-body {
   margin: 6px 0 10px;
   white-space: pre-wrap;
