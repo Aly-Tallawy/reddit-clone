@@ -4,6 +4,10 @@ const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
+// The host (Render, Azure...) puts a proxy in front of us. Trust ONE proxy hop,
+// so req.ip is the real visitor and the rate limits count each visitor apart.
+app.set("trust proxy", 1);
+
 // 1. Global middleware (runs on every request, in this order)
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
@@ -29,4 +33,4 @@ app.use("/api/ask", require("./routes/ask"));                 // RAG: "Ask the c
 app.use(notFound);
 app.use(errorHandler);
 
-module.exports = app;
+module.exports = app;       
