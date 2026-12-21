@@ -123,13 +123,13 @@ function Post() {
         };
     }, [currentUserId, communityName]);
 
-  const addComment = async (content, parentCommentId = null) => {
+  const addComment = async (content, image, parentCommentId = null) => {
     if (!currentUserId) return;
     setError("");
     try {
         const newComment = await api(`/comments/post/${id}`, {
             method: "POST",
-            body: { content, parentCommentId }
+            body: { content, image, parentCommentId }
         });
 
         setComments((prev) => [...prev, newComment]);
@@ -156,7 +156,7 @@ function Post() {
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? { ...comment, content: "[deleted]", status: "deleted", authorId: null, score: 0, myVote: 0 }
+                    ? { ...comment, image: undefined, content: "[deleted]", status: "deleted", authorId: null, score: 0, myVote: 0 }
                     : comment
             )
         );
@@ -179,7 +179,7 @@ function Post() {
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? { ...comment, content: "[removed by moderator]", status: "removed", authorId: null }
+                    ? { ...comment, image: undefined, content: "[removed by moderator]", status: "removed", authorId: null }
                     : comment
             )
         );
@@ -198,19 +198,19 @@ function Post() {
     }
   };
 
-  const editComment = async (commentId, newContent) => {
+  const editComment = async (commentId, newContent, removeImage) => {
     if (!currentUserId) return;
     setError("");
     try {
         const updatedComment = await api(`/comments/${commentId}`, {
             method: "PATCH",
-            body: { content: newContent }
+            body: { content: newContent, removeImage }
         });
 
         setComments((prev) =>
             prev.map((comment) =>
                 comment._id === commentId
-                    ? { ...comment, ...updatedComment }
+                    ? { ...comment, ...updatedComment, image: updatedComment.image }
                     : comment
             )
         );

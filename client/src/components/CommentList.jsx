@@ -200,7 +200,15 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                         </div>
 
                         <div className="comment-content" dir="auto">
-                            {isActive ? <CommentContent text={comment.content} /> : placeholder}
+                            {isActive ? (
+                                <>
+                                    {comment.content && <CommentContent text={comment.content} />}
+                                    {comment.image && formMode !== "edit" && (
+                                        <img className="comment-image" src={comment.image.url}
+                                            alt="Comment attachment" loading="lazy" />
+                                    )}
+                                </>
+                            ) : placeholder}
                         </div>
 
                         <div className="comment-actions">
@@ -340,8 +348,8 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                                     : "Write a reply..."}
                                 submitLabel="Reply"
                                 onCancel={() => setActiveForm(null)}
-                                onSubmit={async (content) => {
-                                    await onReply(content, comment._id);
+                                onSubmit={async (content, image) => {
+                                    await onReply(content, image, comment._id);
                                     setActiveForm(null);
                                 }}
                             />
@@ -350,12 +358,14 @@ function CommentList({ comments, onReply, onDelete, onEdit, onVoteChange, onRemo
                         {isOwner && isActive && formMode === "edit" && (
                             <CommentForm
                                 hidden={composerHidden}
+                                editing
                                 initialContent={comment.content}
+                                initialImage={comment.image}
                                 placeholder="Edit your comment"
                                 submitLabel="Save"
                                 onCancel={() => setActiveForm(null)}
-                                onSubmit={async (content) => {
-                                    await onEdit(comment._id, content);
+                                onSubmit={async (content, removeImage) => {
+                                    await onEdit(comment._id, content, removeImage);
                                     setActiveForm(null);
                                 }}
                             />

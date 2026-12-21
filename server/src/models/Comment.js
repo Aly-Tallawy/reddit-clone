@@ -16,8 +16,19 @@ const commentSchema = new mongoose.Schema(
 
     content: {
       type: String,
-      required: [true, "Comment content is required"],
+      default: "",
+      required: function () { return !(this instanceof mongoose.Query) && !this.image; },
       trim: true,
+    },
+
+    image: {
+      type: new mongoose.Schema({
+        kind: { type: String, enum: ["image"], required: true },
+        url: { type: String, required: true },
+        publicId: { type: String, required: true },
+        width: { type: Number, min: 1 },
+        height: { type: Number, min: 1 },
+      }, { _id: false }),
     },
 
     editedAt: { type: Date, default: null },
@@ -60,6 +71,7 @@ commentSchema.statics.activeFilter = function (id) {
 function publicComment(record) {
   normalizeStatus(record);
   if (record.status !== "active") {
+    delete record.image;
     record.authorId = null;
     record.content = record.status === "removed" ? "[removed by moderator]" : "[deleted]";
   }
