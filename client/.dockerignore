@@ -1,0 +1,5 @@
+# Never copy these into the image.
+node_modules
+dist
+.env
+.env.*

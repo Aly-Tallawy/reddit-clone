@@ -1,0 +1,20 @@
+server {
+  listen ${PORT};
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # Shrink text files before sending them (faster on phones).
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # Built files have a hash in their name, so browsers may keep them for a year.
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+
+  # React Router pages like /r/cats are not real files.
+  # Send index.html for them, so refreshing a page never gives 404.
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
