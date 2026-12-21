@@ -12,6 +12,8 @@ import SummarizeButton from "../components/SummarizeButton";
 // info is GET /api/communities/:name, loaded once by Post (null until it arrives).
 function CommunityPanel({ name, info }) {
     const community = info?.community;
+    // Older answers only had the owner, so fall back to that.
+    const moderators = info?.moderators || (info?.moderator ? [info.moderator] : []);
     return (
         <aside className="detail-community" aria-label="About this community">
             <h2><Link to={`/r/${name}`}>r/{name}</Link></h2>
@@ -36,10 +38,15 @@ function CommunityPanel({ name, info }) {
                         </div>
                         {community.topic && <div><strong>{community.topic}</strong>Topic</div>}
                     </div>
-                    {info.moderator && (
+                    {moderators.length > 0 && (
                         <div className="detail-moderator">
-                            <h3>Moderator</h3>
-                            <Link to={`/u/${info.moderator}`}>u/{info.moderator}</Link>
+                            <h3>{moderators.length === 1 ? "Moderator" : "Moderators"}</h3>
+                            {/* every moderator, owner first (Member 2's API sends them in that order) */}
+                            {moderators.map((username) => (
+                                <div key={username}>
+                                    <Link to={`/u/${username}`}>u/{username}</Link>
+                                </div>
+                            ))}
                         </div>
                     )}
                 </>
@@ -122,6 +129,14 @@ function Post() {
             active = false;
         };
     }, [currentUserId, communityName]);
+
+    // History: a logged-in reader who opens a post adds it to Profile > History
+    // and to the "Recent posts" box. Best effort: a failure never bothers the reader.
+    const loadedPostId = post?._id;
+    useEffect(() => {
+        if (!currentUserId || !loadedPostId) return;
+        api(`/users/me/history/${loadedPostId}`, { method: "PUT" }).catch(() => {});
+    }, [currentUserId, loadedPostId]);
 
   const addComment = async (content, image, parentCommentId = null) => {
     if (!currentUserId) return;

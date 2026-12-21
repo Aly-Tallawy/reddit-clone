@@ -54,8 +54,9 @@ export default function CreatePost() {
         payload.body = body; // optional text under the pictures
       }
 
-      await api("/posts", { method: "POST", body: payload });
-      navigate("/?sort=new");
+      const data = await api("/posts", { method: "POST", body: payload });
+      // Like Reddit, open the new post right away.
+      navigate(`/post/${data.post._id}`);
     } catch (err) {
       setError(err.message);
       setSubmitting(false);
