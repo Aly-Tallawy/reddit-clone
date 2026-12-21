@@ -1,7 +1,20 @@
 const Comment = require("../models/Comment");
+const { isOurMedia, UPLOAD_KINDS } = require("../services/mediaService");
 const Post = require("../models/Post");
 const mongoose = require("mongoose");
 const { attachCommentVotes, castCommentVote } = require("../services/commentVoteService");
+
+function validCommentImage(image) {
+    if (image.kind !== "image" || !isOurMedia(image, "image", UPLOAD_KINDS["post-image"].folder)) {
+        return false;
+    }
+    // Match the entire delivery path, including the optional Cloudinary version.
+    const path = image.url.split("/upload/").slice(1).join("/upload/");
+    const match = path.match(/^(?:v\d+\/)?([a-zA-Z0-9_/-]+)\.(?:jpg|jpeg|png|gif|webp)$/i);
+    return match?.[1] === image.publicId && [image.width, image.height].every(
+        n => n == null || (Number.isSafeInteger(n) && n > 0)
+    );
+}
 
 const getComments = async (req,res,next) => {
     try {
@@ -26,7 +39,10 @@ const createComment = async (req,res,next) => {
     {
         const postId= req.params.postId;
         const authorId= req.user._id;
-        const content = req.body.content;
+        const { content = "", image } = req.body;
+        if (image != null && !validCommentImage(image)) {
+            return res.status(400).json({ message: "Invalid comment image" });
+        }
         const parentCommentId = req.body.parentCommentId;
 
         if (!mongoose.isObjectIdOrHexString(postId)) {
@@ -36,7 +52,7 @@ const createComment = async (req,res,next) => {
           return res.status(400).json({ message: "Invalid parent comment ID" });
         }
 
-        if (typeof content !== "string" || !content.trim()){
+        if (typeof content !== "string" || (!content.trim() && !image)){
         return res.status(400).json({ message: "Invalid comment content" });
         }
         const post = await Post.findById(postId);
@@ -67,6 +83,7 @@ const createComment = async (req,res,next) => {
             postId: postId,
             authorId: authorId,
             content: content,
+            image: image ?? undefined,
             parentCommentId: parentCommentId
         });
 
@@ -86,7 +103,8 @@ const editComment= async (req,res,next) => {
         const authorId= req.user._id;
         const content= req.body.content;
             
-        if (typeof content !== "string" || !content.trim()){
+        const removeImage = req.body.removeImage === true;
+        if (typeof content !== "string"){
             return res.status(400).json({ message: "Invalid comment content" });
         }
         if (!mongoose.isObjectIdOrHexString(commentId)) {
@@ -107,11 +125,16 @@ const editComment= async (req,res,next) => {
         }
 
         const changes = { content: content.trim() };
-        if (changes.content !== comment.content) {
+        if (!changes.content && (removeImage || !comment.image)) {
+            return res.status(400).json({ message: "A comment needs text or an image" });
+        }
+        if (removeImage && comment.image) changes.image = null;
+        if (changes.content !== comment.content || changes.image === null) {
             changes.editedAt = new Date();
         }
         const updated = await Comment.findOneAndUpdate(
-            Comment.activeFilter(commentId),
+            // Guard against another edit removing the image after our read.
+            { ...Comment.activeFilter(commentId), ...(!changes.content && { image: { $ne: null } }) },
             { $set: changes },
             { returnDocument: "after", runValidators: true }
         ).populate("authorId", "username avatarUrl");

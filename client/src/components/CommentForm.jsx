@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { activeFormats, commentFormats, formatSelection } from "./commentFormatting";
 import "../styles/comments.css";
+import { checkFile, UPLOAD_RULES, uploadToCloudinary } from "../utils/upload";
 import Avatar from "./Avatar";
 import useMentions from "./useMentions";
 
@@ -131,12 +132,38 @@ function CommentForm({
   hidden = false,
   isReply = false,
   placeholder = "Join the conversation",
+  editing = false,
+  initialImage,
   initialContent = "",
   submitLabel = "Comment",
 }) {
   const [content, setContent] = useState(initialContent);
   const [isExpanded, setIsExpanded] = useState(Boolean(onCancel));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const picker = useRef(null);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [imageError, setImageError] = useState("");
+  const uploaded = useRef(null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const existingImage = !removeImage && initialImage;
+  const canSubmit = (content.trim() || file || existingImage) && !isSubmitting;
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  function selectImage(next) {
+    const problem = next ? checkFile(next, "post-image") : "";
+    setImageError(problem);
+    if (problem) return;
+    uploaded.current = null;
+    setFile(next);
+    setPreview("");
+  }
+
   const [formatting, setFormatting] = useState(false);
   const [active, setActive] = useState(new Map());
   const selection = useRef(null);
@@ -178,14 +205,25 @@ function CommentForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!content.trim() || isSubmitting || voice.interim) return;
+    if (!canSubmit || voice.interim) return;
 
     mentions.close();
     voice.reset();
     setIsSubmitting(true);
 
     try {
-      await onSubmit(content.trim());
+      if (file && !uploaded.current) {
+        setImageError("");
+        try {
+          uploaded.current = await uploadToCloudinary(file, "post-image");
+        } catch (error) {
+          setImageError(error.message || "Image upload failed");
+          return;
+        }
+      }
+      if (editing) await onSubmit(content.trim(), removeImage);
+      else await onSubmit(content.trim(), uploaded.current ?? undefined);
+      selectImage(null);
       setContent("");
       setFormatting(false);
     } catch (error) {
@@ -227,6 +265,15 @@ function CommentForm({
         disabled={isSubmitting}
       />
 
+      {imageError && <div role="alert">{imageError}</div>}
+      {(preview || existingImage) && (
+        <div className="comment-image-preview">
+          <img className="comment-image" src={preview || existingImage.url} alt="Selected attachment" />
+          <button type="button" className="comment-cancel" disabled={isSubmitting}
+            onClick={() => editing ? setRemoveImage(true) : selectImage(null)}>Remove image</button>
+        </div>
+      )}
+
       {!isExpanded && (
         <svg className="comment-expand-hint" aria-hidden="true" width="12" height="20"
           viewBox="0 0 12 20" fill="currentColor" stroke="currentColor" strokeLinejoin="round">
@@ -243,12 +290,22 @@ function CommentForm({
             </div>
           )}
           <span className="comment-media-icons">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect x="2" y="2" width="16" height="16" rx="3" />
-              <circle cx="7" cy="7" r="1.5" />
-              <path d="m3 16 5-5 2 2 3-4 5 5" strokeLinejoin="round" />
-            </svg>
-            <span aria-hidden="true">GIF</span>
+            {!editing && <>
+              <input hidden type="file" ref={picker} accept={UPLOAD_RULES["post-image"].accept}
+                onChange={event => {
+                  const next = event.target.files[0];
+                  event.target.value = "";
+                  if (next) selectImage(next);
+                }} />
+              <button type="button" className="comment-format-toggle" aria-label="Add image"
+                title="Add image" disabled={isSubmitting || !!file} onClick={() => picker.current.click()}>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="2" y="2" width="16" height="16" rx="3" />
+                  <circle cx="7" cy="7" r="1.5" />
+                  <path d="m3 16 5-5 2 2 3-4 5 5" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </>}
             <button type="button" className="comment-format-toggle" aria-label="Text formatting"
               title="Text formatting" aria-expanded={formatting} disabled={isSubmitting}
               onMouseDown={event => event.preventDefault()}
@@ -284,6 +341,7 @@ function CommentForm({
               mentions.close();
               voice.reset();
               setFormatting(false);
+              selectImage(null);
               if (onCancel) {
                 onCancel();
                 return;
@@ -298,7 +356,7 @@ function CommentForm({
           <button
             type="submit"
             className="comment-submit"
-            disabled={!content.trim() || isSubmitting || !!voice.interim}
+            disabled={!canSubmit || !!voice.interim}
           >
             {isSubmitting ? "Saving..." : submitLabel}
           </button>
