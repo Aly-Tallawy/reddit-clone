@@ -191,6 +191,16 @@ export default function PostCard({
   const [hidden, setHidden] = useState(Boolean(initialPost.hidden));
   const menuRef = useRef(null);
 
+  useEffect(() => subscribe("post-stats", ({ postId, userId, score, myVote, commentCount }) => {
+    if (postId !== post._id) return;
+    setPost(old => ({
+      ...old,
+      score: score ?? old.score,
+      myVote: userId === user?._id ? myVote ?? old.myVote : old.myVote,
+      commentCount: commentCount ?? old.commentCount,
+    }));
+  }), [post._id, user?._id]);
+
   useEffect(() => setSaved(Boolean(initialPost.saved)), [initialPost._id, initialPost.saved]);
   useEffect(() => setHidden(Boolean(initialPost.hidden)), [initialPost._id, initialPost.hidden]);
   useEffect(() => subscribe("post-flag", ({ userId, postId, list, value }) => {

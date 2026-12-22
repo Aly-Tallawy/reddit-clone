@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { publish } from '../utils/viewEvents';
 import '../styles/votes.css';
 
 const compact = (n) =>
@@ -45,7 +46,8 @@ export default function VoteButtons({
   const voteRef = useRef(vote);
   const sending = useRef(false);
 
-  useEffect(() => {
+  // Apply incoming votes before another click can change the pending choice.
+  useLayoutEffect(() => {
     savedRef.current = { score: initialScore, vote: initialVote, ups: initialUps, downs: initialDowns };
     voteRef.current = initialVote;
     setSaved(savedRef.current);
@@ -80,6 +82,9 @@ export default function VoteButtons({
     // Publish only the last confirmed vote, even if a later click failed.
     if (commentId && savedRef.current !== before) {
       onVoteChange?.(commentId, savedRef.current.score, savedRef.current.vote);
+    } else if (postId && savedRef.current !== before) {
+      const { score, vote: myVote } = savedRef.current;
+      publish('post-stats', { postId, userId: user._id, score, myVote });
     }
   };
 
