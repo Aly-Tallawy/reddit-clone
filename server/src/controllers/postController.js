@@ -7,6 +7,7 @@ const Membership = require("../models/Membership");
 const Follow = require("../models/Follow");
 const PostAction = require("../models/PostAction");
 const { attachMyVotes } = require("../services/voteService");
+const { commentCountAndCleanup } = require("../services/postAggregation");
 const { handleDbError } = require("./authController");
 const { cleanPostMedia, destroyMedia } = require("../services/mediaService");
 const { isModerator } = require("./communityController");
@@ -64,30 +65,6 @@ const hotExpression = {
     },
   ],
 };
-
-// Same rule as the comments API: only active comments count (old ones may have no status)
-const ACTIVE_COMMENT = {
-  $or: [{ status: "active" }, { status: null, isDeleted: { $ne: true } }],
-};
-
-// Counts each post's active comments and hides internal fields
-const commentCountAndCleanup = () => [
-  {
-    $lookup: {
-      from: Comment.collection.name,
-      localField: "_id",
-      foreignField: "postId",
-      pipeline: [{ $match: ACTIVE_COMMENT }, { $count: "n" }],
-      as: "commentStats",
-    },
-  },
-  {
-    $addFields: {
-      commentCount: { $ifNull: [{ $arrayElemAt: ["$commentStats.n", 0] }, 0] },
-    },
-  },
-  { $project: { commentStats: 0, summaryHash: 0, hot: 0, __v: 0 } },
-];
 
 const populateRefs = (posts) =>
   Post.populate(posts, [
