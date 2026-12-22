@@ -22,7 +22,7 @@ const TABS = [
 export default function Profile() {
   const { username } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, updateUser } = useAuth();
+  const { user, loading, updateUser } = useAuth();
 
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -37,18 +37,23 @@ export default function Profile() {
   const editing = isOwner && searchParams.get("edit") === "1";
 
   useEffect(() => {
+    if (loading) return;
     let cancelled = false;
     setData(null);
     setError("");
 
     api(`/users/${encodeURIComponent(username)}`)
-      .then((res) => !cancelled && setData(res))
+      .then((res) => {
+        if (!cancelled) {
+          setData({ ...res, isOwner: res.isOwner && res.user._id === user?._id });
+        }
+      })
       .catch((err) => !cancelled && setError(err.message));
 
     return () => {
       cancelled = true;
     };
-  }, [username, user?._id]);
+  }, [username, user?._id, loading]);
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -66,8 +71,8 @@ export default function Profile() {
     closeEdit();
   };
 
-  if (error) return <p className="error profile-message">{error}</p>;
-  if (!data) return <p className="muted profile-message">Loading...</p>;
+  if (!loading && error) return <p className="error profile-message">{error}</p>;
+  if (loading || !data) return <p className="muted profile-message">Loading...</p>;
 
   const profile = data.user;
   const visibleTabs = TABS.filter(
