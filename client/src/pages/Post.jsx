@@ -7,7 +7,7 @@ import { api } from "../api";
 import PostCard from "../components/PostCard";
 import "../styles/post-detail.css";
 import { postDetailTheme } from "./postDetailTheme";
-import { subscribe } from "../utils/viewEvents";
+import { publish, subscribe } from "../utils/viewEvents";
 import SummarizeButton from "../components/SummarizeButton";
 
 // info is GET /api/communities/:name, loaded once by Post (null until it arrives).
@@ -249,6 +249,11 @@ function Post() {
     }, [loading, loadError, location.hash]);
 
     const commentCount = comments.filter((comment) => comment.status === "active").length;
+    useEffect(() => {
+        if (loadedPostId && !loading) {
+            publish("post-stats", { postId: loadedPostId, commentCount });
+        }
+    }, [loadedPostId, loading, commentCount]);
 
     return (
         <div className="post-detail" style={postDetailTheme(communityInfo?.community ?? post?.community)}>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { timeAgo } from "./PostCard";
+import { subscribe } from "../utils/viewEvents";
 
 const LIMIT = 5;
 
@@ -16,11 +17,26 @@ export default function RecentPosts() {
   useEffect(() => {
     if (!user) return undefined;
     let cancelled = false;
+    // Keep confirmed changes that arrive while the initial history read is in flight.
+    const pending = new Map();
+    let loading = true;
+    const unsubscribe = subscribe("post-stats", ({ postId, score, commentCount }) => {
+      const change = score != null ? { score } : { commentCount };
+      if (loading) pending.set(postId, { ...pending.get(postId), ...change });
+      setItems(posts => posts.map(p => p._id === postId ? { ...p, ...change } : p));
+    });
     api(`/users/me/lists/history?limit=${LIMIT}`)
-      .then((data) => !cancelled && setItems(data.items || []))
-      .catch((err) => !cancelled && setError(err.message));
+      .then((data) => {
+        if (!cancelled) setItems((data.items || []).map(p => ({ ...p, ...pending.get(p._id) })));
+      })
+      .catch((err) => !cancelled && setError(err.message))
+      .finally(() => {
+        loading = false;
+        pending.clear();
+      });
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, [user]);
 
