@@ -4,6 +4,7 @@ const Community = require("../models/Community");
 const Vote = require("../models/Vote");
 const Follow = require("../models/Follow");
 const PostAction = require("../models/PostAction");
+const { commentCountAndCleanup } = require("./postAggregation");
 // Member 4's voteService is not in this branch yet. Until it lands, posts are
 // returned without the viewer's own vote attached. Drop the fallback and go back
 // to a plain require once services/voteService.js exists again.
@@ -193,12 +194,16 @@ const listOverview = async (userId, paging, viewerId) => {
 };
 
 // Loads posts by id and keeps the given order; deleted posts just drop out.
-const postsInOrder = async (ids, viewerId) => {
+const postsInOrder = async (ids, viewerId, list) => {
   if (!isModel(Post)) return [];
-  const docs = await Post.find({ _id: { $in: ids } })
-    .select("-summaryHash -__v")
-    .populate(POST_POPULATE)
-    .lean();
+  const match = { _id: { $in: ids } };
+  let docs;
+  if (list === "history") {
+    docs = await Post.aggregate([{ $match: match }, ...commentCountAndCleanup()]);
+    await Post.populate(docs, POST_POPULATE.map(ref => ({ ...ref, options: { lean: true } })));
+  } else {
+    docs = await Post.find(match).select("-summaryHash -__v").populate(POST_POPULATE).lean();
+  }
   const byId = new Map(docs.map((d) => [String(d._id), d]));
   const ordered = ids.map((id) => byId.get(String(id))).filter(Boolean);
   return toPostItems(ordered, viewerId);
@@ -227,6 +232,7 @@ const listMine = async (list, userId, paging) => {
     items: await postsInOrder(
       rows.slice(0, paging.limit).map((r) => r.post),
       userId,
+      list,
     ),
     hasMore: rows.length > paging.limit,
   };
